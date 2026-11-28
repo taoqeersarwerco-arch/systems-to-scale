@@ -624,7 +624,7 @@ export const AuctionExchangeHero: React.FC<AuctionExchangeHeroProps> = ({ topic 
             <span>All Domains</span>
           </Link>
           <span className={styles.breadcrumbDivider}>//</span>
-          <span className={styles.breadcrumbTag}>MKT-02: MARKETING & ADS</span>
+          <span className={styles.breadcrumbTag}>{topic.name.toUpperCase()}</span>
         </div>
 
         {/* Clean, Spacious Editorial Hero Title & Hook */}

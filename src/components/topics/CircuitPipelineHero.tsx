@@ -15,12 +15,6 @@ interface LogEntry {
   highlight?: boolean;
 }
 
-const INITIAL_LOGS: LogEntry[] = [
-  { ts: '00.000s', msg: 'SYS_INIT // Circuit state machine armed' },
-  { ts: '00.002s', msg: 'REDIS_POOL // Connected (idempotency TTL=60s)' },
-  { ts: '00.004s', msg: 'STANDBY // Awaiting webhook ingress trigger' }
-];
-
 type SimStageState =
   | 'idle'
   | 's1_ingress'
@@ -34,141 +28,104 @@ type SimStageState =
   | 's4_settle'
   | 'completed';
 
-interface Ripple {
-  x: number;
-  y: number;
-  r: number;
-  maxR: number;
-  alpha: number;
-}
-
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  alpha: number;
-  r: number;
-}
-
 interface StreamPacket {
-  x: number;
   y: number;
   speed: number;
   r: number;
   a: number;
-  trail: Array<{ x: number; y: number; a: number }>;
 }
+
+const INITIAL_LOGS: LogEntry[] = [
+  { ts: 'Ready', msg: 'Automation is standing by for a new request.' },
+  { ts: 'Safety', msg: 'Duplicate protection and safe retry rules are active.' }
+];
 
 export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Simulation State
   const [stageState, setStageState] = useState<SimStageState>('idle');
-  const [isFaultArmed, setIsFaultArmed] = useState<boolean>(true);
+  const [simulateBusyServer, setSimulateBusyServer] = useState<boolean>(true);
   const [backoffRemaining, setBackoffRemaining] = useState<number>(0);
-  const [tickerMessage, setTickerMessage] = useState<string>(
-    'Circuit state machine on standby. Ready for execution trigger.'
+  const [statusMessage, setStatusMessage] = useState<string>(
+    'Click "Run Automation" to watch a task move safely from start to finish.'
   );
-  const [activeStageToken, setActiveStageToken] = useState<string>('STANDBY');
-  const [stepLatency, setStepLatency] = useState<string>('0ms');
-  const [executionLogs, setExecutionLogs] = useState<LogEntry[]>(INITIAL_LOGS);
+  const [elapsedLabel, setElapsedLabel] = useState<string>('0.0s');
+  const [activityLogs, setActivityLogs] = useState<LogEntry[]>(INITIAL_LOGS);
+
+  const stateRef = useRef<SimStageState>('idle');
+  const busyServerRef = useRef<boolean>(true);
+  const animTimeRef = useRef<number>(0);
 
   const appendLog = (ts: string, msg: string, highlight = false) => {
-    setExecutionLogs((prev) => [...prev.slice(-5), { ts, msg, highlight }]);
+    setActivityLogs((prev) => [...prev.slice(-2), { ts, msg, highlight }]);
   };
-
-  // Animation Refs
-  const stateRef = useRef<SimStageState>('idle');
-  const stateStartTimeRef = useRef<number>(0);
-  const faultArmedRef = useRef<boolean>(true);
-  const animTimeRef = useRef<number>(0);
-  const ripplesRef = useRef<Ripple[]>([]);
-  const sparksRef = useRef<Spark[]>([]);
 
   useEffect(() => {
     stateRef.current = stageState;
-    stateStartTimeRef.current = performance.now();
   }, [stageState]);
 
   useEffect(() => {
-    faultArmedRef.current = isFaultArmed;
-  }, [isFaultArmed]);
+    busyServerRef.current = simulateBusyServer;
+  }, [simulateBusyServer]);
 
-  // Reset Pipeline
   const handleReset = () => {
     setStageState('idle');
     stateRef.current = 'idle';
     setBackoffRemaining(0);
-    setActiveStageToken('STANDBY');
-    setStepLatency('0ms');
-    setTickerMessage('Pipeline state reset. Conduits discharged. Ready for trigger.');
-    setExecutionLogs(INITIAL_LOGS);
-    ripplesRef.current = [];
-    sparksRef.current = [];
+    setElapsedLabel('0.0s');
+    setStatusMessage('Reset complete. Ready for the next run.');
+    setActivityLogs(INITIAL_LOGS);
   };
 
-  // Trigger Execution
   const handleInitiate = () => {
     if (stageState !== 'idle' && stageState !== 'completed') return;
-
     setStageState('s1_ingress');
     stateRef.current = 's1_ingress';
-    setActiveStageToken('01 // INGRESS');
-    setStepLatency('12ms');
-    setTickerMessage('Webhook payload received. Signature HMAC verified against secret key.');
-    setExecutionLogs([{ ts: '00.012s', msg: 'INGRESS // HMAC-SHA256 signature verified', highlight: true }]);
+    setElapsedLabel('0.1s');
+    setStatusMessage('Step 1: New request arrived and passed the security check.');
+    setActivityLogs([{ ts: 'Step 1', msg: 'Incoming request verified and accepted.', highlight: true }]);
   };
 
-  // State Machine Timers & Sequence Orchestrator
+  // Plain-English State Machine Orchestrator
   useEffect(() => {
     if (stageState === 'idle' || stageState === 'completed') return;
-
     let timeoutId: ReturnType<typeof setTimeout>;
 
     if (stageState === 's1_ingress') {
       timeoutId = setTimeout(() => {
         setStageState('s1_to_s2');
-        setActiveStageToken('TRANSIT 1→2');
-        setTickerMessage('Payload schema verified. Streaming encrypted packet to deduplication bus.');
+        setStatusMessage('Passing the request forward to check for duplicates...');
       }, 700);
     } else if (stageState === 's1_to_s2') {
       timeoutId = setTimeout(() => {
         setStageState('s2_dedupe');
-        setActiveStageToken('02 // DEDUPE');
-        setStepLatency('34ms');
-        setTickerMessage('SHA-256 hash generated. Acquiring atomic SETNX lock in Redis cluster.');
-        appendLog('00.046s', 'DEDUPE // Redis SETNX lock acquired (TTL=60s)', true);
+        setElapsedLabel('0.4s');
+        setStatusMessage('Step 2: Checked unique ID — confirmed this task has not run before.');
+        appendLog('Step 2', 'Confirmed unique task (no duplicate work).', true);
       }, 650);
     } else if (stageState === 's2_dedupe') {
       timeoutId = setTimeout(() => {
         setStageState('s2_to_s3');
-        setActiveStageToken('TRANSIT 2→3');
-        setTickerMessage('Idempotency lock granted (TTL=60s). Zero collision detected. Routing to upstream.');
-      }, 750);
+        setStatusMessage('Sending task to the destination app...');
+      }, 700);
     } else if (stageState === 's2_to_s3') {
       timeoutId = setTimeout(() => {
         setStageState('s3_dispatch');
-        setActiveStageToken('03 // DISPATCH');
-        setStepLatency('1,180ms');
-
-        if (faultArmedRef.current) {
-          setTickerMessage('Upstream gateway returned HTTP 503 Service Unavailable (Capacity saturated).');
-          appendLog('01.226s', 'DISPATCH // HTTP 503 Service Unavailable', true);
+        setElapsedLabel('1.2s');
+        if (busyServerRef.current) {
+          setStatusMessage('Step 3: The destination app is temporarily busy. Preparing a safe retry.');
+          appendLog('Step 3', 'Destination busy — pausing instead of crashing.', true);
         } else {
-          setTickerMessage('Upstream gateway acknowledged HTTP 200 OK (Latency: 180ms).');
-          appendLog('00.226s', 'DISPATCH // HTTP 200 OK acknowledged', true);
+          setStatusMessage('Step 3: Destination app received the task immediately.');
+          appendLog('Step 3', 'Destination app accepted the task.', true);
         }
       }, 650);
     } else if (stageState === 's3_dispatch') {
-      if (faultArmedRef.current) {
+      if (busyServerRef.current) {
         timeoutId = setTimeout(() => {
           setStageState('s3_fault_loop');
-          setActiveStageToken('503 // BACKOFF');
-          setStepLatency('BACKPRESSURE: 2.24s');
-          setTickerMessage('Diverting packet to exponential backoff loop: t = 2^1 * 1000ms + uniform_jitter(240ms).');
-          appendLog('01.240s', 'BACKOFF // Exponential jitter sleep (2.24s)', true);
+          setElapsedLabel('Waiting 2.2s');
+          setStatusMessage('Waiting briefly before retrying so we do not overwhelm the busy app.');
           setBackoffRemaining(2.2);
 
           const interval = setInterval(() => {
@@ -184,46 +141,41 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
           setTimeout(() => {
             clearInterval(interval);
             setStageState('s3_retry_burst');
-            setActiveStageToken('RETRY 01 // OK');
-            setTickerMessage('Worker awakened. Retry #1 fired. Upstream acknowledged HTTP 200 OK.');
-            appendLog('03.480s', 'RETRY_01 // Upstream HTTP 200 OK recovered', true);
-          }, 2240);
-        }, 800);
+            setElapsedLabel('3.4s');
+            setStatusMessage('Retry succeeded! The destination app is ready and accepted the task.');
+            appendLog('Retry', 'Automatic retry succeeded on first attempt.', true);
+          }, 2200);
+        }, 750);
       } else {
         timeoutId = setTimeout(() => {
           setStageState('s3_to_s4');
-          setActiveStageToken('TRANSIT 3→4');
-          setTickerMessage('Dispatch successful. Forwarding transaction token to settlement ledger.');
-        }, 800);
+          setStatusMessage('Moving to final save step...');
+        }, 750);
       }
     } else if (stageState === 's3_retry_burst') {
       timeoutId = setTimeout(() => {
         setStageState('s3_to_s4');
-        setActiveStageToken('TRANSIT 3→4');
-        setTickerMessage('Retry successful. Routing transaction token to settlement ledger.');
+        setStatusMessage('Moving to final save step...');
       }, 600);
     } else if (stageState === 's3_to_s4') {
       timeoutId = setTimeout(() => {
         setStageState('s4_settle');
-        setActiveStageToken('04 // SETTLE');
-        setStepLatency('45ms');
-        setTickerMessage('Writing immutable transition to primary DB replica. Releasing Redis lock.');
-        appendLog('03.525s', 'SETTLE // WAL commit & Redis lock released', true);
+        setElapsedLabel('3.8s');
+        setStatusMessage('Step 4: Saved the completed result and closed the task cleanly.');
+        appendLog('Step 4', 'Result saved safely — task complete.', true);
       }, 650);
     } else if (stageState === 's4_settle') {
       timeoutId = setTimeout(() => {
         setStageState('completed');
-        setActiveStageToken('COMPLETED');
-        setStepLatency(faultArmedRef.current ? 'TOTAL: 6.65s' : 'TOTAL: 2.15s');
-        setTickerMessage('Execution complete. All stages committed idempotently without cascade failure.');
-        appendLog(faultArmedRef.current ? '06.650s' : '02.150s', 'DONE // Pipeline settled idempotently');
-      }, 900);
+        setElapsedLabel(busyServerRef.current ? 'Done in 6.2s' : 'Done in 2.4s');
+        setStatusMessage('Finished! Nothing was lost and nothing ran twice.');
+      }, 850);
     }
 
     return () => clearTimeout(timeoutId);
   }, [stageState]);
 
-  // Main Canvas Rendering Loop with Topics Hub Particle Engine
+  // Vertical Signal Spine Canvas Renderer
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -231,454 +183,191 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     if (!ctx) return;
 
     let animId: number;
-
-    // 45 Ambient Stardust Particles (Inspired by TopicCinematicCard)
-    const particles: Array<{
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      r: number;
-      a: number;
-      ta: number;
-      phase: number;
-    }> = [];
-
-    for (let i = 0; i < 45; i++) {
-      particles.push({
-        x: Math.random() * 900,
-        y: Math.random() * 260,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.3 + 0.35,
-        a: 0.15 + Math.random() * 0.25,
-        ta: 0.2 + Math.random() * 0.25,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    // Continuous Traveling Energy Stream Packets along the pipeline track
     let streamPackets: StreamPacket[] = [];
 
     const render = () => {
       animTimeRef.current += 0.016;
       const t = animTimeRef.current;
-      const now = performance.now();
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const displayW = canvas.clientWidth;
-      const displayH = canvas.clientHeight;
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
 
-      if (canvas.width !== displayW * dpr || canvas.height !== displayH * dpr) {
-        canvas.width = displayW * dpr;
-        canvas.height = displayH * dpr;
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
       }
 
       ctx.save();
       ctx.scale(dpr, dpr);
-
-      const W = displayW;
-      const H = displayH;
-
       ctx.clearRect(0, 0, W, H);
 
-      // Node coordinates
-      const x1 = W * 0.12;
-      const x2 = W * 0.37;
-      const x3 = W * 0.63;
-      const x4 = W * 0.88;
-      const baseY = 86;
-      const nodeR = 20;
-
-      const nodes = [
-        { id: 1, x: x1, y: baseY, label: '01', title: 'INGRESS', sub: 'Webhook Gate' },
-        { id: 2, x: x2, y: baseY, label: '02', title: 'DEDUPE', sub: 'SHA-256 Lock' },
-        { id: 3, x: x3, y: baseY, label: '03', title: 'DISPATCH', sub: 'Upstream API' },
-        { id: 4, x: x4, y: baseY, label: '04', title: 'SETTLE', sub: 'State Commit' }
-      ];
+      const spineX = Math.max(46, W * 0.16);
+      const y1 = H * 0.14;
+      const y2 = H * 0.38;
+      const y3 = H * 0.62;
+      const y4 = H * 0.86;
+      const nodeR = 16;
 
       const curState = stateRef.current;
-      const elapsedInState = now - stateStartTimeRef.current;
 
-      // -------------------------------------------------------------
-      // 1. UPDATE & DRAW AMBIENT STARDUST PARTICLES & ATTRACTORS
-      // -------------------------------------------------------------
-      for (let pIdx = 0; pIdx < particles.length; pIdx++) {
-        const p = particles[pIdx];
+      const isStep1Done = curState !== 'idle' && curState !== 's1_ingress';
+      const isStep2Done = ['s2_to_s3', 's3_dispatch', 's3_fault_loop', 's3_retry_burst', 's3_to_s4', 's4_settle', 'completed'].includes(curState);
+      const isStep3Done = ['s3_to_s4', 's4_settle', 'completed'].includes(curState);
+      const isStep4Done = curState === 'completed';
 
-        p.x += p.vx + Math.sin(t * 0.5 + p.phase) * 0.06;
-        p.y += p.vy + Math.cos(t * 0.4 + p.phase) * 0.06;
-
-        // Attractor to pipeline nodes
-        for (let nIdx = 0; nIdx < nodes.length; nIdx++) {
-          const n = nodes[nIdx];
-          const dx = n.x - p.x;
-          const dy = n.y - p.y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 100 && d > 14) {
-            p.vx += (dx / d) * 0.0025;
-            p.vy += (dy / d) * 0.0025;
-          }
-        }
-
-        p.vx *= 0.996;
-        p.vy *= 0.996;
-
-        if (p.x < -10) p.x = W + 10;
-        if (p.x > W + 10) p.x = -10;
-        if (p.y < -10) p.y = H + 10;
-        if (p.y > H + 10) p.y = -10;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${p.a.toFixed(3)})`;
-        ctx.fill();
-      }
-
-      // Constellation filaments linking nearby particles
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 75) {
-            const alpha = (1 - d / 75) * 0.08 * Math.min(particles[i].a, particles[j].a);
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(4)})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Stage completion flags
-      const isStage1Done = curState !== 'idle' && curState !== 's1_ingress';
-      const isStage2Done = [
-        's2_to_s3',
-        's3_dispatch',
-        's3_fault_loop',
-        's3_retry_burst',
-        's3_to_s4',
-        's4_settle',
-        'completed'
-      ].includes(curState);
-      const isStage3Done = ['s3_to_s4', 's4_settle', 'completed'].includes(curState);
-      const isStage4Done = curState === 'completed';
-
-      // -------------------------------------------------------------
-      // 2. MAIN CIRCUIT CONDUIT BUS TRACK
-      // -------------------------------------------------------------
-      // Base inactive conduit track
+      // Subtle background vertical rail
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(x1, baseY);
-      ctx.lineTo(x4, baseY);
+      ctx.moveTo(spineX, y1);
+      ctx.lineTo(spineX, y4);
       ctx.stroke();
 
-      // Progressive Active Luminous Glow Lines
-      if (isStage1Done) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 2;
+      // Active glowing segments
+      const drawActiveSegment = (startY: number, endY: number) => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 2.2;
         ctx.shadowColor = '#FFFFFF';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.moveTo(x1, baseY);
-        ctx.lineTo(x2, baseY);
+        ctx.moveTo(spineX, startY);
+        ctx.lineTo(spineX, endY);
         ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
+        ctx.restore();
+      };
 
-      if (isStage2Done) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 2;
-        ctx.shadowColor = '#FFFFFF';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.moveTo(x2, baseY);
-        ctx.lineTo(x3, baseY);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
+      if (isStep1Done) drawActiveSegment(y1, y2);
+      if (isStep2Done) drawActiveSegment(y2, y3);
+      if (isStep3Done) drawActiveSegment(y3, y4);
 
-      if (isStage3Done) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 2;
-        ctx.shadowColor = '#FFFFFF';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.moveTo(x3, baseY);
-        ctx.lineTo(x4, baseY);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
-
-      // -------------------------------------------------------------
-      // 3. CONTINUOUS TRAVELING STREAM PACKETS (Living Machine Flow)
-      // -------------------------------------------------------------
-      if (Math.random() < 0.12 && streamPackets.length < 8) {
+      // Ambient downward signal packets
+      if (Math.random() < 0.08 && streamPackets.length < 6) {
         streamPackets.push({
-          x: x1,
-          y: baseY,
-          speed: Math.random() * 1.8 + 1.4,
-          a: 0.35 + Math.random() * 0.45,
-          r: Math.random() * 1.5 + 0.6,
-          trail: []
+          y: y1,
+          speed: 1.1 + Math.random() * 1.1,
+          r: 1.5 + Math.random() * 1.2,
+          a: 0.4 + Math.random() * 0.4
         });
       }
+      streamPackets.forEach((p) => {
+        p.y += p.speed;
+        ctx.beginPath();
+        ctx.arc(spineX, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.a.toFixed(2)})`;
+        ctx.fill();
+      });
+      streamPackets = streamPackets.filter((p) => p.y < y4);
 
-      for (let sIdx = 0; sIdx < streamPackets.length; sIdx++) {
-        const s = streamPackets[sIdx];
-        s.x += s.speed;
-        s.trail.push({ x: s.x, y: s.y, a: s.a });
-        if (s.trail.length > 10) s.trail.shift();
-
-        for (let trIdx = 0; trIdx < s.trail.length; trIdx++) {
-          const tr = s.trail[trIdx];
-          const fade = (trIdx / s.trail.length) * tr.a;
-          ctx.beginPath();
-          ctx.arc(tr.x, tr.y, s.r * (0.3 + (0.7 * trIdx) / s.trail.length), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${fade.toFixed(3)})`;
-          ctx.fill();
-        }
-      }
-
-      streamPackets = streamPackets.filter((s) => s.x < x4);
-
-      // -------------------------------------------------------------
-      // 4. EXPONENTIAL BACKOFF RETURN LOOP (Node 03)
-      // -------------------------------------------------------------
-      const loopY = baseY + 66;
-      const loopXStart = x3;
-      const loopXEnd = x3 - 130;
+      // Safe Retry Loop branching right from Step 3
+      const loopCurveX = Math.min(W - 26, spineX + 68);
       const isLoopActive = curState === 's3_fault_loop';
 
       ctx.beginPath();
-      ctx.moveTo(loopXStart, baseY + nodeR);
-      ctx.bezierCurveTo(loopXStart, loopY, loopXEnd, loopY, loopXEnd, baseY + nodeR);
-
+      ctx.moveTo(spineX + nodeR, y3 - 6);
+      ctx.bezierCurveTo(loopCurveX, y3 - 26, loopCurveX, y3 + 26, spineX + nodeR, y3 + 6);
       if (isLoopActive) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.lineWidth = 2.4;
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.2;
         ctx.shadowColor = '#FFFFFF';
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 12;
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.restore();
       } else {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Label below the loop
-      if (isLoopActive) {
-        ctx.font = '600 10px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText('⚡ 503 EXPONENTIAL BACKOFF QUEUE', (loopXStart + loopXEnd) / 2, loopY + 16);
-      } else {
-        ctx.font = '9px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(237, 233, 227, 0.28)';
-        ctx.fillText('FAULT RETRY CONDUIT', (loopXStart + loopXEnd) / 2, loopY + 16);
-      }
-
-      // -------------------------------------------------------------
-      // 5. SMOOTH PHYSICAL TRANSIT PACKET ON "INITIATE PIPELINE"
-      // -------------------------------------------------------------
-      let packetPos: { x: number; y: number } | null = null;
-      const smoothstep = (min: number, max: number, value: number) => {
-        const x = Math.max(0, Math.min(1, (value - min) / (max - min)));
-        return x * x * (3 - 2 * x);
-      };
-
-      if (curState === 's1_to_s2') {
-        const p = smoothstep(0, 650, elapsedInState);
-        packetPos = { x: x1 + (x2 - x1) * p, y: baseY };
-      } else if (curState === 's2_to_s3') {
-        const p = smoothstep(0, 650, elapsedInState);
-        packetPos = { x: x2 + (x3 - x2) * p, y: baseY };
-      } else if (curState === 's3_fault_loop') {
-        const loopDuration = 2240;
-        const p = (elapsedInState % loopDuration) / loopDuration;
-
-        const p0 = { x: loopXStart, y: baseY + nodeR };
-        const p1 = { x: loopXStart, y: loopY };
-        const p2 = { x: loopXEnd, y: loopY };
-        const p3 = { x: loopXEnd, y: baseY + nodeR };
-
-        const tP = p;
-        const oneMinusT = 1 - tP;
-        const bX =
-          Math.pow(oneMinusT, 3) * p0.x +
-          3 * Math.pow(oneMinusT, 2) * tP * p1.x +
-          3 * oneMinusT * Math.pow(tP, 2) * p2.x +
-          Math.pow(tP, 3) * p3.x;
-        const bY =
-          Math.pow(oneMinusT, 3) * p0.y +
-          3 * Math.pow(oneMinusT, 2) * tP * p1.y +
-          3 * oneMinusT * Math.pow(tP, 2) * p2.y +
-          Math.pow(tP, 3) * p3.y;
-
-        packetPos = { x: bX, y: bY };
-
-        // Spawn electrical spark embers during backpressure
-        if (Math.random() < 0.3) {
-          sparksRef.current.push({
-            x: bX,
-            y: bY,
-            vx: (Math.random() - 0.5) * 1.8,
-            vy: (Math.random() - 0.5) * 1.8,
-            alpha: 1,
-            r: Math.random() * 1.5 + 0.6
-          });
+      // Draw each of the 4 steps
+      const steps = [
+        {
+          id: 1,
+          y: y1,
+          title: '1. Request Arrives',
+          sub: curState === 's1_ingress' ? 'Checking security...' : isStep1Done ? 'Verified' : 'Receives incoming trigger',
+          active: curState === 's1_ingress',
+          done: isStep1Done,
+          retrying: false
+        },
+        {
+          id: 2,
+          y: y2,
+          title: '2. Duplicate Check',
+          sub: curState === 's2_dedupe' ? 'Checking ID...' : isStep2Done ? 'Unique task confirmed' : 'Prevents running twice',
+          active: curState === 's2_dedupe',
+          done: isStep2Done,
+          retrying: false
+        },
+        {
+          id: 3,
+          y: y3,
+          title: '3. Send & Retry Safely',
+          sub:
+            curState === 's3_fault_loop'
+              ? `App busy — waiting ${backoffRemaining}s to retry`
+              : curState === 's3_retry_burst'
+              ? 'Retry succeeded!'
+              : curState === 's3_dispatch'
+              ? 'Connecting to app...'
+              : isStep3Done
+              ? 'Delivered cleanly'
+              : 'Waits and retries if app is busy',
+          active: curState === 's3_dispatch' || curState === 's3_retry_burst',
+          done: isStep3Done,
+          retrying: curState === 's3_fault_loop'
+        },
+        {
+          id: 4,
+          y: y4,
+          title: '4. Save & Finish',
+          sub: curState === 's4_settle' ? 'Saving result...' : isStep4Done ? 'Completed safely' : 'Stores final outcome',
+          active: curState === 's4_settle',
+          done: isStep4Done,
+          retrying: false
         }
-      } else if (curState === 's3_retry_burst') {
-        packetPos = { x: x3, y: baseY };
-      } else if (curState === 's3_to_s4') {
-        const p = smoothstep(0, 650, elapsedInState);
-        packetPos = { x: x3 + (x4 - x3) * p, y: baseY };
-      }
+      ];
 
-      // Draw active surge photon packet
-      if (packetPos) {
-        ctx.save();
-        ctx.shadowColor = '#FFFFFF';
-        ctx.shadowBlur = 18;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(packetPos.x, packetPos.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+      steps.forEach((step) => {
+        const pulse = step.active || step.retrying ? 1 + Math.sin(t * 6) * 0.14 : 1;
 
-        ctx.shadowBlur = 6;
-        ctx.beginPath();
-        ctx.arc(packetPos.x, packetPos.y, 8, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // -------------------------------------------------------------
-      // 6. RIPPLE SHOCKWAVES & SPARK BURSTS
-      // -------------------------------------------------------------
-      // Periodic ripples on active node
-      if (curState === 's1_ingress' && Math.random() < 0.08) {
-        ripplesRef.current.push({ x: x1, y: baseY, r: 18, maxR: 38, alpha: 0.8 });
-      } else if (curState === 's2_dedupe' && Math.random() < 0.08) {
-        ripplesRef.current.push({ x: x2, y: baseY, r: 18, maxR: 38, alpha: 0.8 });
-      } else if (curState === 's4_settle' && Math.random() < 0.08) {
-        ripplesRef.current.push({ x: x4, y: baseY, r: 18, maxR: 44, alpha: 0.9 });
-      }
-
-      // Draw & update ripples
-      ripplesRef.current.forEach((rp) => {
-        rp.r += 0.9;
-        rp.alpha *= 0.94;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      });
-      ripplesRef.current = ripplesRef.current.filter((rp) => rp.alpha > 0.05);
-
-      // Draw & update sparks
-      sparksRef.current.forEach((sp) => {
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.alpha *= 0.92;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${sp.alpha.toFixed(3)})`;
-        ctx.fill();
-      });
-      sparksRef.current = sparksRef.current.filter((sp) => sp.alpha > 0.06);
-
-      // -------------------------------------------------------------
-      // 7. DRAW STAGE NODES & MONOCHROMATIC GLYPHS
-      // -------------------------------------------------------------
-      nodes.forEach((n) => {
-        const isActive =
-          (n.id === 1 && curState === 's1_ingress') ||
-          (n.id === 2 && curState === 's2_dedupe') ||
-          (n.id === 3 && (curState === 's3_dispatch' || curState === 's3_fault_loop')) ||
-          (n.id === 4 && curState === 's4_settle');
-
-        const isDone =
-          (n.id === 1 && isStage1Done) ||
-          (n.id === 2 && isStage2Done) ||
-          (n.id === 3 && isStage3Done) ||
-          (n.id === 4 && isStage4Done);
-
-        const isFault = n.id === 3 && curState === 's3_fault_loop';
-
-        // Outer halo ring if active
-        if (isActive) {
-          const pulseR = nodeR + 6 + Math.sin(t * 8) * 3;
+        if (step.active || step.retrying) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, pulseR, 0, Math.PI * 2);
-          ctx.strokeStyle = isFault ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.65)';
+          ctx.arc(spineX, step.y, (nodeR + 6) * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
           ctx.lineWidth = 1.2;
           ctx.stroke();
         }
 
-        // Main Node Circle Body
         ctx.beginPath();
-        ctx.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
-        ctx.fillStyle = isActive ? '#14171A' : isDone ? '#101214' : '#0B0D0E';
+        ctx.arc(spineX, step.y, nodeR, 0, Math.PI * 2);
+        ctx.fillStyle = step.done || step.active || step.retrying ? '#FFFFFF' : '#0B0D0E';
         ctx.fill();
-
-        ctx.strokeStyle = isFault
-          ? '#FFFFFF'
-          : isActive
-          ? '#FFFFFF'
-          : isDone
-          ? 'rgba(255, 255, 255, 0.75)'
-          : 'rgba(255, 255, 255, 0.22)';
-        ctx.lineWidth = isActive ? 2.2 : 1.4;
-
-        if (isActive) {
-          ctx.shadowColor = '#FFFFFF';
-          ctx.shadowBlur = 8;
-        }
+        ctx.strokeStyle = step.done || step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.shadowBlur = 0;
 
-        // Stage numerical label in center
-        ctx.font = '600 11px monospace';
+        // Step number inside circle
+        ctx.font = '700 11px "Space Grotesk", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = isActive || isDone ? '#FFFFFF' : 'rgba(237, 233, 227, 0.45)';
-        ctx.fillText(n.label, n.x, n.y);
+        ctx.fillStyle = step.done || step.active || step.retrying ? '#080808' : 'rgba(255, 255, 255, 0.75)';
+        ctx.fillText(`0${step.id}`, spineX, step.y);
 
-        // Header Stage Title above (single clean label)
-        ctx.font = '600 11px monospace';
-        ctx.fillStyle = isActive || isDone ? '#FFFFFF' : 'rgba(237, 233, 227, 0.65)';
-        ctx.fillText(n.title, n.x, baseY - nodeR - 12);
+        // Text label to the right of the spine
+        const textX = spineX + 34 + (step.id === 3 ? 48 : 0);
+        ctx.textAlign = 'left';
+        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = step.done || step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.8)';
+        ctx.fillText(step.title, textX, step.y - 7);
 
-        // Live Contextual Subtitle / Status below (single dynamic label)
-        ctx.font = '10.5px -apple-system, sans-serif';
-        let statusText = n.sub;
-        let statusColor = 'rgba(237, 233, 227, 0.4)';
-
-        if (isFault) {
-          statusText = `503 RETRY (${backoffRemaining}s)`;
-          statusColor = '#FFFFFF';
-        } else if (isActive) {
-          statusText = 'PROCESSING...';
-          statusColor = '#FFFFFF';
-        } else if (isDone) {
-          statusText = 'SETTLED [OK]';
-          statusColor = 'rgba(255, 255, 255, 0.85)';
-        }
-
-        ctx.fillStyle = statusColor;
-        ctx.fillText(statusText, n.x, baseY + nodeR + 15);
+        ctx.font = '400 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.48)';
+        ctx.fillText(step.sub, textX, step.y + 10);
       });
 
       ctx.restore();
@@ -686,178 +375,146 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     };
 
     render();
-
     return () => cancelAnimationFrame(animId);
   }, [backoffRemaining]);
 
   const isExecuting = stageState !== 'idle' && stageState !== 'completed';
 
   return (
-    <section className={styles.heroContainer} ref={containerRef} aria-label={`${topic.name} Observatory Hero`}>
-      {/* 1. Living Background Distortion & Architectural Mesh Canvas (z-index: 1) */}
+    <section className={styles.heroContainer} aria-label={`${topic.name} Hub`}>
+      {/* Living Background Distortion Canvas */}
       <HeroDistortionCanvas />
 
-      {/* 2. Atmospheric Reading Sanctuary Pocket (z-index: 2) */}
+      {/* Atmospheric Reading Sanctuary Pocket */}
       <div className={styles.vignetteOverlay} aria-hidden="true" />
 
-      {/* 3. 4-Corner Observatory Reticles (Exact match to Hub Pages & Article Hero) */}
+      {/* 4-Corner Observatory Reticles */}
       <div className={styles.reticleTl} aria-hidden="true" />
       <div className={styles.reticleTr} aria-hidden="true" />
       <div className={styles.reticleBl} aria-hidden="true" />
       <div className={styles.reticleBr} aria-hidden="true" />
 
       <div className={styles.contentWrapper}>
-        {/* Top Breadcrumb & System Identity */}
+        {/* Minimal Clean Breadcrumb (Zero keepsake codes) */}
         <div className={styles.breadcrumbRow}>
-          <Link to="/topics" className={styles.breadcrumbLink} title="Return to All Domains">
+          <Link to="/topics" className={styles.breadcrumbLink} title="Return to All Topics">
             <ArrowLeft size={14} />
-            <span>All Domains</span>
+            <span>All Topics</span>
           </Link>
-          <div className={styles.breadcrumbRight}>
-            <span>SYS-01: AI &amp; AUTOMATION</span>
-            <span>//</span>
-            <span className={styles.domainTagPill}>DOMAIN HUB</span>
-          </div>
         </div>
 
-        {/* Anchored Editorial Hero Header (Metallic Gradient Matching Hub & Home) */}
-        <div className={styles.headerArea}>
-          <div className={styles.badgeWrapper}>
-            <div className="sts-badge sts-badge-steel">
-              <span>Topic Overview // Autonomous Execution</span>
-            </div>
-          </div>
-          <h1 className={styles.headline}>{topic.name}</h1>
-          <p className={styles.hookText}>{topic.hook}</p>
-          <p className={styles.scopeParagraph}>{topic.scopeParagraph}</p>
-        </div>
-
-        {/* Interactive Telemetry Cockpit (2-Column Tactile Chassis) */}
-        <div className={styles.cockpitChassis}>
-          <div className={styles.cockpitHeader}>
-            <div className={styles.cockpitTitleGroup}>
-              <div>
-                <span className="sts-badge sts-badge-steel">
-                  Circuit State Machine // Live Execution
-                </span>
-              </div>
-              <h2 className={styles.cockpitTitle}>
-                Idempotent Webhook Ingress, Deduplication &amp; Exponential Backoff
-              </h2>
-            </div>
-
-            <div className={styles.controlsArea}>
-              <button
-                type="button"
-                className={`${styles.faultToggleBtn} ${isFaultArmed ? styles.faultToggleActive : ''}`}
-                onClick={() => !isExecuting && setIsFaultArmed(!isFaultArmed)}
-                disabled={isExecuting}
-                title="Toggle upstream HTTP 503 Service Unavailable fault simulation"
-              >
-                <span className={styles.toggleDot} />
-                <span>503 Fault: <strong>{isFaultArmed ? 'ARMED' : 'BYPASS'}</strong></span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.executeButton}
-                onClick={handleInitiate}
-                disabled={isExecuting}
-                title="Execute the living circuit state machine"
-              >
-                {isExecuting ? (
-                  <>
-                    <Activity size={13} className="animate-spin" />
-                    <span>Executing...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play size={12} fill="#080808" />
-                    <span>Initiate Pipeline</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                className={styles.resetButton}
-                onClick={handleReset}
-                title="Reset pipeline to standby"
-              >
-                <RotateCcw size={13} />
-              </button>
-            </div>
-          </div>
-
-          {/* Recessed 2-Column Stage: Left Pipeline Canvas, Right Telemetry Log & Specs */}
-          <div className={styles.cockpitGrid}>
-            <div className={styles.canvasPanel}>
-              <div className={styles.canvasViewport}>
-                <canvas ref={canvasRef} className={styles.pipelineCanvas} />
+        {/* Unorthodox Asymmetric Split-Rail Layout */}
+        <div className={styles.splitGrid}>
+          {/* Left Rail: Title, Novice-Friendly Explanation & Controls */}
+          <div className={styles.leftRail}>
+            <div>
+              <div className={styles.badgeWrapper}>
+                <div className="sts-badge sts-badge-steel">
+                  <span>{topic.name}</span>
+                </div>
               </div>
 
-              <div className={styles.telemetryStrip}>
-                <div className={styles.telemetryArea}>
-                  <span
-                    className={`${styles.telemetryDot} ${
-                      isExecuting ? styles.telemetryDotActive : ''
-                    }`}
-                  />
-                  <span className={styles.telemetryToken}>{activeStageToken}</span>
-                  <span
-                    className={`${styles.telemetryText} ${
-                      stageState === 's3_fault_loop' ? styles.telemetryTextAlert : ''
-                    }`}
+              <h1 className={styles.headline}>{topic.name}</h1>
+
+              <p className={styles.hookText}>
+                How automation runs tasks on autopilot — catching errors, avoiding duplicates, and recovering when apps go down.
+              </p>
+
+              <p className={styles.scopeParagraph}>
+                Behind every reliable automation is a simple set of safety checks. Try the live workflow on the right to see how a single request moves from arrival to completion without getting lost or running twice.
+              </p>
+            </div>
+
+            {/* Plain-English Real-World Gap Insight */}
+            <div className={styles.insightBox}>
+              <div className={styles.insightStat}>
+                <span className={styles.insightNumber}>41% vs 70%</span>
+                <span className={styles.insightSub}>Automation Gap</span>
+              </div>
+              <p className={styles.insightCopy}>
+                Research shows <strong>60–70%</strong> of routine work can be automated, yet most teams only reach <strong>41%</strong> — because tasks break without safe retries.
+              </p>
+            </div>
+
+            {/* Interactive Controls */}
+            <div className={styles.controlDock}>
+              <div className={styles.controlsRow}>
+                <div className={styles.actionButtons}>
+                  <button
+                    type="button"
+                    className={styles.executeButton}
+                    onClick={handleInitiate}
+                    disabled={isExecuting}
                   >
-                    {tickerMessage}
-                  </span>
+                    {isExecuting ? (
+                      <>
+                        <Activity size={14} className="animate-spin" />
+                        <span>Running...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play size={13} fill="#080808" />
+                        <span>Run Automation</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.resetButton}
+                    onClick={handleReset}
+                    title="Reset simulation"
+                    aria-label="Reset simulation"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
                 </div>
-                <span className={styles.latencyBadge}>{stepLatency}</span>
+
+                <button
+                  type="button"
+                  className={`${styles.faultToggleBtn} ${simulateBusyServer ? styles.faultToggleActive : ''}`}
+                  onClick={() => !isExecuting && setSimulateBusyServer(!simulateBusyServer)}
+                  disabled={isExecuting}
+                  title="Test what happens when a connected app is temporarily busy"
+                >
+                  <span className={styles.toggleDot} />
+                  <span>Simulate Busy App: <strong>{simulateBusyServer ? 'ON' : 'OFF'}</strong></span>
+                </button>
+              </div>
+
+              <div className={styles.liveStatusBar}>
+                <span className={`${styles.liveDot} ${isExecuting ? styles.liveDotActive : ''}`} />
+                <span className={styles.liveStatusText}>{statusMessage}</span>
               </div>
             </div>
+          </div>
 
-            <aside className={styles.telemetrySidebar} aria-label="Pipeline Telemetry and Specifications">
-              <div>
-                <div className={styles.sidebarSectionLabel}>// Live Execution Trace</div>
-                <div className={styles.logStream}>
-                  {executionLogs.map((entry, idx) => (
-                    <div
-                      key={`${entry.ts}-${idx}`}
-                      className={`${styles.logLine} ${entry.highlight ? styles.logLineHighlight : ''}`}
-                    >
-                      <span className={styles.logTimestamp}>[{entry.ts}]</span>
-                      <span>{entry.msg}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {/* Right Rail: Vertical 4-Step Signal Spine + Plain-English Activity Feed */}
+          <div className={styles.rightRail}>
+            <div className={styles.railHeader}>
+              <h2 className={styles.railTitle}>Live Automation Flow</h2>
+              <span className={styles.railTimeBadge}>{elapsedLabel}</span>
+            </div>
 
-              <div className={styles.specMatrix}>
-                <div className={styles.sidebarSectionLabel} style={{ marginBottom: '0.2rem' }}>
-                  // Domain Architecture Specs
+            <div className={styles.spineViewport}>
+              <canvas ref={canvasRef} className={styles.pipelineCanvas} />
+            </div>
+
+            <div className={styles.activityFeed} aria-label="Live step activity">
+              {activityLogs.map((entry, idx) => (
+                <div
+                  key={`${entry.ts}-${idx}`}
+                  className={`${styles.activityLine} ${entry.highlight ? styles.activityLineHighlight : ''}`}
+                >
+                  <span>{entry.msg}</span>
+                  <span className={styles.activityTime}>{entry.ts}</span>
                 </div>
-                <div className={styles.specRow}>
-                  <span className={styles.specKey}>Concurrency</span>
-                  <span className={styles.specVal}>Idempotent Mutex + Jitter</span>
-                </div>
-                <div className={styles.specRow}>
-                  <span className={styles.specKey}>Deduplication</span>
-                  <span className={styles.specVal}>SHA-256 + Redis SETNX</span>
-                </div>
-                <div className={styles.specRow}>
-                  <span className={styles.specKey}>Backoff Law</span>
-                  <span className={styles.specVal}>min(M, B·2^n) + Jitter</span>
-                </div>
-                <div className={styles.specRow}>
-                  <span className={styles.specKey}>Containment</span>
-                  <span className={styles.specVal}>DLQ + Atomic WAL Commit</span>
-                </div>
-              </div>
-            </aside>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Minimal Scroll Cue at the base of the Hero */}
+        {/* Scroll Cue */}
         <div className={styles.scrollCueWrapper}>
           <button
             type="button"
@@ -866,9 +523,8 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
               const el = document.getElementById('topic-articles');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            title="Scroll to articles"
           >
-            <span>Explore 5 Articles</span>
+            <span>Explore Articles</span>
             <ChevronDown size={13} className={styles.scrollChevron} />
           </button>
         </div>

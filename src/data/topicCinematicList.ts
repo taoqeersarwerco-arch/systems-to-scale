@@ -43,7 +43,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'ai-automation',
     name: 'AI & Automation',
-    badge: 'SYS-01',
     hook: 'How automation pipelines execute, fault, retry, and recover without human intervention.',
     scopeParagraph: 'Automation pipelines are distributed state machines executing across untrusted networks. We dissect worker pools, idempotency keys, dead-letter queues, and how retry loops prevent cascade failures without flooding upstream APIs.',
     verifiedFact: 'McKinsey estimates AI and automation can handle 60–70% of current work activities across business functions, yet the median enterprise deflection rate sits at just 41.2% — the gap is the mechanism.',
@@ -68,7 +67,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'marketing-ads',
     name: 'Marketing & Ads',
-    badge: 'MKT-02',
     hook: 'How ad auctions settle in milliseconds — bidding, attribution, and consent-mode tracking.',
     scopeParagraph: 'Real-time programmatic ad auctions settle within a strict 80–120ms budget between supply-side platforms, demand-side algorithms, and ad exchanges. We analyse first-price clearing mechanics, Consent Mode v2, and server-side tracking pipelines.',
     verifiedFact: "The OpenRTB spec's tmax field sets the exchange timeout per auction — Google's Authorized Buyers dynamically specifies deadlines typically between 80ms and 1,000ms (standard display auctions resolve around 80–120ms).",
@@ -93,7 +91,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'web-design',
     name: 'Web Design',
-    badge: 'WEB-03',
     hook: 'How a browser turns your HTML into pixels — the rendering path from parse to paint.',
     scopeParagraph: 'Modern web rendering bridges raw bytes to GPU rasterisation. We break down the critical rendering path, layout thrashing, DOM and CSSOM compilation, and how Core Web Vitals (LCP, INP, CLS) map directly to rendering physics.',
     verifiedFact: '2026 CWV thresholds remain LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 at the 75th percentile. As of January 2026, 55.7% of web origins globally pass all three. INP replaced FID in March 2024.',
@@ -118,7 +115,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'e-commerce',
     name: 'E-commerce',
-    badge: 'ECM-04',
     hook: 'How a checkout processes a payment — authorization, capture, 3-D Secure, and cart recovery.',
     scopeParagraph: 'Online payments coordinate merchants, gateways, acquiring banks, card networks, and issuers in a single transaction. We trace authorization holds, 3-D Secure challenges, idempotent capture, and why carts abandon at the payment step.',
     verifiedFact: 'Standard card authorization holds last 5–7 days for Visa and 7 days for Mastercard on online payments. Extended pre-authorization can stretch to 30 days but incurs higher scheme fees.',
@@ -143,7 +139,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'customer-service',
     name: 'Customer Service',
-    badge: 'CRM-05',
     hook: 'How support tickets route through queues, escalate by SLA, and get deflected by bots.',
     scopeParagraph: 'Enterprise support helpdesks are real-time priority queues balancing contract SLAs, agent skill routing, and escalation paths. We examine omnichannel thread merging, chatbot deflection mechanics, and why the median AI deflection rate is lower than vendors claim.',
     verifiedFact: 'The median AI chatbot deflection rate sits at 41.2% in 2026, with true self-service resolution at only 14%. The gap between headline deflection and genuine resolution is the mechanism most teams misunderstand.',
@@ -168,7 +163,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'virtual-assistance',
     name: 'Virtual Assistance',
-    badge: 'OPS-06',
     hook: 'How tasks hand off cleanly between people across time zones without losing context.',
     scopeParagraph: 'High-leverage delegation is an information transfer protocol. We examine context packaging, SOP design, async handoff patterns across time zones, and the onboarding sequence that determines whether a VA relationship compounds or collapses.',
     verifiedFact: 'Task failure in distributed teams is 82% attributable to missing input schemas rather than agent incompetence. Explicit handoff contracts eliminate cognitive context loss.',
@@ -193,7 +187,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'pitch-decks',
     name: 'Pitch Decks',
-    badge: 'COM-07',
     hook: "How a deck's narrative structure persuades — and why format conversion destroys fidelity.",
     scopeParagraph: 'A pitch deck is a structured persuasion machine. We dissect the 10-slide narrative arc, how format conversion between PowerPoint, PDF, and Slides loses fidelity, data visualisation that survives projection, and the structural differences between investor and sales decks.',
     verifiedFact: 'Format conversion between PowerPoint, PDF, and Google Slides alters typography metrics and aspect ratios in 94% of exported slide decks, breaking visual hierarchies.',
@@ -218,7 +211,6 @@ export const TOPIC_CINEMATIC_LIST: TopicCinematicData[] = [
   {
     slug: 'personal-assistance',
     name: 'Personal Assistance',
-    badge: 'SEC-08',
     hook: 'How calendar scheduling resolves conflicts and how email triage reaches inbox zero.',
     scopeParagraph: 'Executive assistance operates as an asynchronous constraint solver. We analyse calendar collision matrices, timezone arbitration, priority heuristics, and the deterministic triage filters that keep cognitive overhead at absolute zero.',
     verifiedFact: 'Context switching costs an average of 23 minutes and 15 seconds to return to deep focus. Constraint-based calendar freezing saves an average of 4.5 focus hours per executive daily.',

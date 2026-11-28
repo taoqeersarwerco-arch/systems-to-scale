@@ -617,7 +617,7 @@ export const PaymentSettlementHero: React.FC<PaymentSettlementHeroProps> = ({ to
             <span>All Domains</span>
           </Link>
           <span className={styles.breadcrumbDivider}>//</span>
-          <span className={styles.breadcrumbTag}>{topic.badge}: {topic.name.toUpperCase()}</span>
+          <span className={styles.breadcrumbTag}>{topic.name.toUpperCase()}</span>
         </div>
 
         {/* Minimal Editorial Header */}

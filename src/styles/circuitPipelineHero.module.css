@@ -1,31 +1,26 @@
 /* ==========================================================================
-   Systems to Scale — AI & Automation Observatory Hero & Telemetry Cockpit
+   Systems to Scale — AI & Automation: Unorthodox Asymmetric Split-Rail Hub
    Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
-   Matches Homepage, Hub Pages & Canonical Article Hero Architecture
    ========================================================================== */
 
 .heroContainer {
   position: relative;
   width: 100%;
-  background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
+  background: radial-gradient(circle at 28% 35%, rgba(255, 255, 255, 0.045) 0%, rgba(8, 8, 8, 0.98) 70%), #050505;
   overflow: hidden;
-  padding-top: calc(var(--sts-header-height, 52px) + 2.75rem);
+  padding-top: calc(var(--sts-header-height, 52px) + 2.5rem);
   padding-bottom: 3.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
 }
 
-/* Atmospheric Reading Sanctuary Pocket (z-index: 2) */
 .vignetteOverlay {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 68% 55% at 50% 35%,
+    ellipse 70% 60% at 35% 45%,
     rgba(8, 8, 8, 0.78) 0%,
-    rgba(8, 8, 8, 0.44) 55%,
+    rgba(8, 8, 8, 0.42) 55%,
     rgba(8, 8, 8, 0) 100%
   );
 }
@@ -68,7 +63,6 @@
   border-width: 0 1px 1px 0;
 }
 
-/* Main Content Layer */
 .contentWrapper {
   position: relative;
   z-index: 5;
@@ -76,20 +70,14 @@
   max-width: var(--sts-max-width, 1280px);
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 32px);
-  display: flex;
-  flex-direction: column;
 }
 
-/* --------------------------------------------------------------------------
-   Navigation Breadcrumb Trail
-   -------------------------------------------------------------------------- */
+/* Breadcrumb Row */
 .breadcrumbRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2rem;
 }
 
 .breadcrumbLink {
@@ -107,134 +95,194 @@
   transform: translateX(-2px);
 }
 
-.breadcrumbRight {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--sts-dim, #737373);
-  text-transform: uppercase;
-}
-
-.domainTagPill {
-  background: #FFFFFF;
-  color: #080808;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  letter-spacing: 0.05em;
-}
-
 /* --------------------------------------------------------------------------
-   Anchored Editorial Hero Header (Metallic Gradient Matching Hub & Home)
+   UNORTHODOX ASYMMETRIC SPLIT-RAIL LAYOUT (56% Left / 44% Right)
    -------------------------------------------------------------------------- */
-.headerArea {
-  max-width: 840px;
-  margin-bottom: 3rem;
+.splitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 2.75rem;
+  align-items: stretch;
+}
+
+/* Left Rail: Editorial Anchor & Simulation Controls */
+.leftRail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
 }
 
 .badgeWrapper {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   display: inline-block;
 }
 
 .headline {
   font-family: var(--sts-font-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  font-size: clamp(2.7rem, 5.2vw, 4.4rem);
   font-weight: 700;
   letter-spacing: -0.035em;
-  line-height: 1.08;
+  line-height: 1.06;
   margin: 0 0 1.25rem 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 40%, #888888 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 42%, #888888 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 4px 28px rgba(0, 0, 0, 0.95);
 }
 
 .hookText {
-  font-family: var(--sts-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   font-size: 1.2rem;
   font-weight: 500;
   color: #FFFFFF;
   line-height: 1.6;
   margin: 0 0 1rem 0;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  max-width: 600px;
 }
 
 .scopeParagraph {
-  font-size: 1rem;
+  font-size: 0.98rem;
   line-height: 1.65;
   color: var(--sts-muted, #A3A3A3);
   margin: 0;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  max-width: 600px;
 }
 
-/* --------------------------------------------------------------------------
-   TACTILE TELEMETRY COCKPIT CHASSIS (Matches Topic & Article Standard)
-   -------------------------------------------------------------------------- */
-.cockpitChassis {
-  background: var(--sts-raised, #111111);
-  border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
-  border-radius: var(--sts-card-radius, 12px);
-  padding: 2rem;
-  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
-}
-
-.cockpitHeader {
-  display: flex;
-  flex-wrap: wrap;
+/* Novice-Friendly Benchmark Insight Strip */
+.insightBox {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--sts-border-subtle, rgba(255, 255, 255, 0.05));
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--sts-card-radius, 12px);
+  background: rgba(17, 17, 17, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(10px);
 }
 
-.cockpitTitleGroup {
+.insightStat {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  padding-right: 1.25rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cockpitTitle {
-  font-size: 1.15rem;
-  font-weight: 600;
+.insightNumber {
+  font-family: var(--sts-font-display, sans-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
   color: #FFFFFF;
-  margin: 0;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-.controlsArea {
+.insightSub {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.68rem;
+  color: var(--sts-dim, #737373);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.2rem;
+}
+
+.insightCopy {
+  font-size: 0.88rem;
+  color: var(--sts-muted, #A3A3A3);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.insightCopy strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Interactive Control Dock on Left Rail */
+.controlDock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--sts-card-radius, 12px);
+  background: var(--sts-raised, #111111);
+  border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
+}
+
+.controlsRow {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: space-between;
+  gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-/* Sleek 503 Fault Toggle Switch */
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.executeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  color: #080808;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.executeButton:hover:not(:disabled) {
+  background: #E5E5E5;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+}
+
+.executeButton:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.resetButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--sts-muted, #A3A3A3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resetButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
 .faultToggleBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
   padding: 0.45rem 0.9rem;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--sts-muted, #A3A3A3);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
+  transition: all 0.2s ease;
 }
 
 .faultToggleBtn:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
@@ -244,17 +292,16 @@
 }
 
 .faultToggleActive {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
   color: #FFFFFF;
 }
 
 .toggleDot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
-  transition: all 0.2s ease;
 }
 
 .faultToggleActive .toggleDot {
@@ -262,75 +309,86 @@
   box-shadow: 0 0 8px #FFFFFF;
 }
 
-.executeButton {
-  display: inline-flex;
+.liveStatusBar {
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.48rem 1.05rem;
-  border-radius: 9999px;
-  background: #FFFFFF;
-  color: #080808;
-  font-family: var(--sts-font-body, sans-serif);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.executeButton:hover:not(:disabled) {
-  background: #E5E5E5;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
-}
-
-.executeButton:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.resetButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.84rem;
   color: var(--sts-muted, #A3A3A3);
-  cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.resetButton:hover {
-  background: rgba(255, 255, 255, 0.1);
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.liveDotActive {
+  background: #FFFFFF;
+  box-shadow: 0 0 8px #FFFFFF;
+  animation: pulseDot 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.liveStatusText {
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.25);
+  font-weight: 500;
 }
 
 /* --------------------------------------------------------------------------
-   Recessed 2-Column Stage Grid (Canvas + Telemetry Log & Specs)
+   Right Rail: Full-Height Vertical Signal Spine
    -------------------------------------------------------------------------- */
-.cockpitGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-.canvasPanel {
-  background: #07090A;
+.rightRail {
+  background: var(--sts-raised, #111111);
   border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
-  border-radius: 8px;
-  padding: 1.25rem;
+  border-radius: var(--sts-card-radius, 12px);
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85);
 }
 
-.canvasViewport {
+.railHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.railTitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.railTimeBadge {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.72rem;
+  color: var(--sts-muted, #A3A3A3);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.spineViewport {
   position: relative;
-  width: 100%;
-  height: 230px;
+  background: #07090A;
+  border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  height: 360px;
   overflow: hidden;
 }
 
@@ -342,158 +400,44 @@
   display: block;
 }
 
-/* Telemetry Status Strip Inside Canvas Panel */
-.telemetryStrip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-top: 0.9rem;
-  margin-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.74rem;
-}
-
-.telemetryArea {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-.telemetryDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
-  flex-shrink: 0;
-}
-
-.telemetryDotActive {
-  background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
-  animation: beaconPulse 1.6s infinite ease-in-out;
-}
-
-@keyframes beaconPulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-.telemetryToken {
-  color: #FFFFFF;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  flex-shrink: 0;
-}
-
-.telemetryText {
-  color: var(--sts-muted, #A3A3A3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.telemetryTextAlert {
-  color: #FFFFFF;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
-}
-
-.latencyBadge {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.7rem;
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 2px 8px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-/* Right Sidebar: Live Execution Log + Architecture Spec Matrix */
-.telemetrySidebar {
+/* Plain-English Activity Feed */
+.activityFeed {
   background: #07090A;
   border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
   border-radius: 8px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.sidebarSectionLabel {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.68rem;
-  color: var(--sts-dim, #737373);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 0.65rem;
-}
-
-.logStream {
+  padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  min-height: 112px;
-  max-height: 124px;
-  overflow-y: auto;
+  min-height: 82px;
 }
 
-.logLine {
+.activityLine {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.78rem;
   color: var(--sts-muted, #A3A3A3);
-  line-height: 1.4;
 }
 
-.logLineHighlight {
+.activityLineHighlight {
   color: #FFFFFF;
+  font-weight: 500;
 }
 
-.logTimestamp {
+.activityTime {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.7rem;
   color: var(--sts-dim, #737373);
   flex-shrink: 0;
 }
 
-.specMatrix {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.specRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-}
-
-.specKey {
-  color: var(--sts-dim, #737373);
-}
-
-.specVal {
-  color: #FFFFFF;
-  font-weight: 600;
-  text-align: right;
-}
-
-/* --------------------------------------------------------------------------
-   Minimal Scroll Cue
-   -------------------------------------------------------------------------- */
+/* Scroll Cue */
 .scrollCueWrapper {
   display: flex;
   justify-content: center;
-  margin-top: 2.25rem;
+  margin-top: 2.5rem;
 }
 
 .scrollCueBtn {
@@ -502,7 +446,7 @@
   gap: 0.45rem;
   font-family: var(--sts-font-mono, monospace);
   font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sts-dim, #737373);
   background: transparent;
@@ -524,14 +468,27 @@
   50% { transform: translateY(3px); }
 }
 
-@media (max-width: 960px) {
-  .cockpitGrid {
+@media (max-width: 980px) {
+  .splitGrid {
     grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .spineViewport {
+    height: 320px;
   }
 }
 
-@media (max-width: 640px) {
-  .cockpitChassis {
-    padding: 1.25rem;
+@media (max-width: 560px) {
+  .insightBox {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .insightStat {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-right: 0;
+    padding-bottom: 0.75rem;
   }
 }

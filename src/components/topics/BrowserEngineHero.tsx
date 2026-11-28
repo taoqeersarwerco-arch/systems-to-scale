@@ -636,7 +636,7 @@ export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) =
             <span>All Domains</span>
           </Link>
           <span className={styles.breadcrumbDivider}>//</span>
-          <span className={styles.breadcrumbTag}>WEB-03: WEB DESIGN</span>
+          <span className={styles.breadcrumbTag}>{topic.name.toUpperCase()}</span>
         </div>
 
         {/* Clean, Spacious Editorial Hero Title & Hook */}

@@ -1,7 +1,7 @@
 export interface TopicData {
   slug: string;
   name: string;
-  badge: string;
+  badge?: string;
   hook: string;
   pillarSlug: string;
   scopeParagraph: string;
@@ -16,7 +16,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'ai-automation',
     name: 'AI & Automation',
-    badge: 'SYS-01',
     hook: 'How automation pipelines execute, fault, retry, and recover without human intervention.',
     pillarSlug: 'automation-pipelines-explained',
     scopeParagraph: 'Automation pipelines are distributed state machines executing across untrusted networks. We dissect worker pools, idempotency keys, dead-letter queues, and how retry loops prevent cascade failures without flooding upstream APIs.',
@@ -29,7 +28,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'marketing-ads',
     name: 'Marketing & Ads',
-    badge: 'MKT-02',
     hook: 'How ad auctions settle in milliseconds — bidding, attribution, and consent-mode tracking.',
     pillarSlug: 'how-ad-auctions-work',
     scopeParagraph: 'Real-time programmatic ad auctions settle within a strict 80–120ms budget between supply-side platforms, demand-side algorithms, and ad exchanges. We analyse first-price clearing mechanics, Consent Mode v2, and server-side tracking pipelines.',
@@ -42,7 +40,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'web-design',
     name: 'Web Design',
-    badge: 'WEB-03',
     hook: 'How a browser turns your HTML into pixels — the rendering path from parse to paint.',
     pillarSlug: 'how-browsers-render-pages',
     scopeParagraph: 'Modern web rendering bridges raw bytes to GPU rasterisation. We break down the critical rendering path, layout thrashing, DOM and CSSOM compilation, and how Core Web Vitals (LCP, INP, CLS) map directly to rendering physics.',
@@ -55,7 +52,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'e-commerce',
     name: 'E-commerce',
-    badge: 'ECM-04',
     hook: 'How a checkout processes a payment — authorization, capture, 3-D Secure, and cart recovery.',
     pillarSlug: 'how-online-checkout-works',
     scopeParagraph: 'Online payments coordinate merchants, gateways, acquiring banks, card networks, and issuers in a single transaction. We trace authorization holds, 3-D Secure challenges, idempotent capture, and why carts abandon at the payment step.',
@@ -68,7 +64,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'customer-service',
     name: 'Customer Service',
-    badge: 'CRM-05',
     hook: 'How customer operating systems resolve identity, route cases, and enforce SLAs.',
     pillarSlug: 'how-enterprise-crm-works',
     scopeParagraph: 'Enterprise CRM is a distributed customer operating system coordinating identity, transactional history, and event-driven workflows across sales, marketing, and service. We dissect unified data models, reverse ETL, dynamic SLA priority queues, and closed-loop retention.',
@@ -81,7 +76,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'virtual-assistance',
     name: 'Virtual Assistance',
-    badge: 'OPS-06',
     hook: 'How tasks hand off cleanly between people across time zones without losing context.',
     pillarSlug: 'how-task-delegation-works',
     scopeParagraph: 'High-leverage delegation is an information transfer protocol. We examine context packaging, SOP design, async handoff patterns across time zones, and the onboarding sequence that determines whether a VA relationship compounds or collapses.',
@@ -93,7 +87,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'pitch-decks',
     name: 'Pitch Decks',
-    badge: 'COM-07',
     hook: "How a deck's narrative structure persuades — and why format conversion destroys fidelity.",
     pillarSlug: 'how-pitch-decks-work',
     scopeParagraph: 'A pitch deck is a structured persuasion machine. We dissect the 10-slide narrative arc, how format conversion between PowerPoint, PDF, and Slides loses fidelity, data visualisation that survives projection, and the structural differences between investor and sales decks.',
@@ -105,7 +98,6 @@ export const TOPICS: TopicData[] = [
   {
     slug: 'personal-assistance',
     name: 'Personal Assistance',
-    badge: 'EXE-08',
     hook: 'How calendar scheduling resolves conflicts and how email triage reaches inbox zero.',
     pillarSlug: 'how-calendar-scheduling-works',
     scopeParagraph: 'Calendar scheduling is a constraint-satisfaction problem. We trace conflict resolution algorithms, email triage workflows, task prioritisation frameworks, and the coordination mechanics of multi-leg travel planning.',
