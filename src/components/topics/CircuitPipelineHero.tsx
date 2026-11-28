@@ -2,11 +2,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { TopicData } from '../../data/topics';
 import { ArrowLeft, Play, RotateCcw, Activity, ChevronDown } from 'lucide-react';
+import { HeroDistortionCanvas } from '../articles/HeroDistortionCanvas';
 import styles from '../../styles/circuitPipelineHero.module.css';
 
 interface CircuitPipelineHeroProps {
   topic: TopicData;
 }
+
+interface LogEntry {
+  ts: string;
+  msg: string;
+  highlight?: boolean;
+}
+
+const INITIAL_LOGS: LogEntry[] = [
+  { ts: '00.000s', msg: 'SYS_INIT // Circuit state machine armed' },
+  { ts: '00.002s', msg: 'REDIS_POOL // Connected (idempotency TTL=60s)' },
+  { ts: '00.004s', msg: 'STANDBY // Awaiting webhook ingress trigger' }
+];
 
 type SimStageState =
   | 'idle'
@@ -60,6 +73,11 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
   );
   const [activeStageToken, setActiveStageToken] = useState<string>('STANDBY');
   const [stepLatency, setStepLatency] = useState<string>('0ms');
+  const [executionLogs, setExecutionLogs] = useState<LogEntry[]>(INITIAL_LOGS);
+
+  const appendLog = (ts: string, msg: string, highlight = false) => {
+    setExecutionLogs((prev) => [...prev.slice(-5), { ts, msg, highlight }]);
+  };
 
   // Animation Refs
   const stateRef = useRef<SimStageState>('idle');
@@ -86,6 +104,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     setActiveStageToken('STANDBY');
     setStepLatency('0ms');
     setTickerMessage('Pipeline state reset. Conduits discharged. Ready for trigger.');
+    setExecutionLogs(INITIAL_LOGS);
     ripplesRef.current = [];
     sparksRef.current = [];
   };
@@ -99,6 +118,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     setActiveStageToken('01 // INGRESS');
     setStepLatency('12ms');
     setTickerMessage('Webhook payload received. Signature HMAC verified against secret key.');
+    setExecutionLogs([{ ts: '00.012s', msg: 'INGRESS // HMAC-SHA256 signature verified', highlight: true }]);
   };
 
   // State Machine Timers & Sequence Orchestrator
@@ -119,6 +139,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         setActiveStageToken('02 // DEDUPE');
         setStepLatency('34ms');
         setTickerMessage('SHA-256 hash generated. Acquiring atomic SETNX lock in Redis cluster.');
+        appendLog('00.046s', 'DEDUPE // Redis SETNX lock acquired (TTL=60s)', true);
       }, 650);
     } else if (stageState === 's2_dedupe') {
       timeoutId = setTimeout(() => {
@@ -134,8 +155,10 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
 
         if (faultArmedRef.current) {
           setTickerMessage('Upstream gateway returned HTTP 503 Service Unavailable (Capacity saturated).');
+          appendLog('01.226s', 'DISPATCH // HTTP 503 Service Unavailable', true);
         } else {
           setTickerMessage('Upstream gateway acknowledged HTTP 200 OK (Latency: 180ms).');
+          appendLog('00.226s', 'DISPATCH // HTTP 200 OK acknowledged', true);
         }
       }, 650);
     } else if (stageState === 's3_dispatch') {
@@ -145,6 +168,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
           setActiveStageToken('503 // BACKOFF');
           setStepLatency('BACKPRESSURE: 2.24s');
           setTickerMessage('Diverting packet to exponential backoff loop: t = 2^1 * 1000ms + uniform_jitter(240ms).');
+          appendLog('01.240s', 'BACKOFF // Exponential jitter sleep (2.24s)', true);
           setBackoffRemaining(2.2);
 
           const interval = setInterval(() => {
@@ -162,6 +186,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
             setStageState('s3_retry_burst');
             setActiveStageToken('RETRY 01 // OK');
             setTickerMessage('Worker awakened. Retry #1 fired. Upstream acknowledged HTTP 200 OK.');
+            appendLog('03.480s', 'RETRY_01 // Upstream HTTP 200 OK recovered', true);
           }, 2240);
         }, 800);
       } else {
@@ -183,13 +208,15 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         setActiveStageToken('04 // SETTLE');
         setStepLatency('45ms');
         setTickerMessage('Writing immutable transition to primary DB replica. Releasing Redis lock.');
+        appendLog('03.525s', 'SETTLE // WAL commit & Redis lock released', true);
       }, 650);
     } else if (stageState === 's4_settle') {
       timeoutId = setTimeout(() => {
         setStageState('completed');
         setActiveStageToken('COMPLETED');
-        setStepLatency('TOTAL: 6.65s');
+        setStepLatency(faultArmedRef.current ? 'TOTAL: 6.65s' : 'TOTAL: 2.15s');
         setTickerMessage('Execution complete. All stages committed idempotently without cascade failure.');
+        appendLog(faultArmedRef.current ? '06.650s' : '02.150s', 'DONE // Pipeline settled idempotently');
       }, 900);
     }
 
@@ -666,55 +693,60 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
   const isExecuting = stageState !== 'idle' && stageState !== 'completed';
 
   return (
-    <section className={styles.heroContainer} ref={containerRef}>
-      {/* Contrast Atmospheric Vignette */}
-      <div className={styles.vignetteOverlay} />
+    <section className={styles.heroContainer} ref={containerRef} aria-label={`${topic.name} Observatory Hero`}>
+      {/* 1. Living Background Distortion & Architectural Mesh Canvas (z-index: 1) */}
+      <HeroDistortionCanvas />
+
+      {/* 2. Atmospheric Reading Sanctuary Pocket (z-index: 2) */}
+      <div className={styles.vignetteOverlay} aria-hidden="true" />
+
+      {/* 3. 4-Corner Observatory Reticles (Exact match to Hub Pages & Article Hero) */}
+      <div className={styles.reticleTl} aria-hidden="true" />
+      <div className={styles.reticleTr} aria-hidden="true" />
+      <div className={styles.reticleBl} aria-hidden="true" />
+      <div className={styles.reticleBr} aria-hidden="true" />
 
       <div className={styles.contentWrapper}>
         {/* Top Breadcrumb & System Identity */}
         <div className={styles.breadcrumbRow}>
           <Link to="/topics" className={styles.breadcrumbLink} title="Return to All Domains">
-            <ArrowLeft size={13} />
+            <ArrowLeft size={14} />
             <span>All Domains</span>
           </Link>
-          <span className={styles.breadcrumbDivider}>//</span>
-          <span className={styles.breadcrumbTag}>SYS-01: AI & AUTOMATION</span>
+          <div className={styles.breadcrumbRight}>
+            <span>SYS-01: AI &amp; AUTOMATION</span>
+            <span>//</span>
+            <span className={styles.domainTagPill}>DOMAIN HUB</span>
+          </div>
         </div>
 
-        {/* Clean, Spacious Editorial Hero Title & Hook */}
+        {/* Anchored Editorial Hero Header (Metallic Gradient Matching Hub & Home) */}
         <div className={styles.headerArea}>
+          <div className={styles.badgeWrapper}>
+            <div className="sts-badge sts-badge-steel">
+              <span>Topic Overview // Autonomous Execution</span>
+            </div>
+          </div>
           <h1 className={styles.headline}>{topic.name}</h1>
           <p className={styles.hookText}>{topic.hook}</p>
+          <p className={styles.scopeParagraph}>{topic.scopeParagraph}</p>
         </div>
 
-        {/* Ethereal Living Vector Circuit Stage (Sleek & Unboxed) */}
-        <div className={styles.circuitStageWrapper}>
-          {/* Simulation Canvas Viewport */}
-          <div className={styles.canvasViewport}>
-            <canvas ref={canvasRef} className={styles.pipelineCanvas} />
-          </div>
-
-          {/* Integrated Modern Instrument Ribbon (Telemetry + Sleek Controls) */}
-          <div className={styles.instrumentRibbon}>
-            <div className={styles.telemetryArea}>
-              <span
-                className={`${styles.telemetryDot} ${
-                  isExecuting ? styles.telemetryDotActive : ''
-                }`}
-              />
-              <span className={styles.telemetryToken}>{activeStageToken}</span>
-              <span className={styles.telemetryDivider}>·</span>
-              <span
-                className={`${styles.telemetryText} ${
-                  stageState === 's3_fault_loop' ? styles.telemetryTextAlert : ''
-                }`}
-              >
-                {tickerMessage}
-              </span>
+        {/* Interactive Telemetry Cockpit (2-Column Tactile Chassis) */}
+        <div className={styles.cockpitChassis}>
+          <div className={styles.cockpitHeader}>
+            <div className={styles.cockpitTitleGroup}>
+              <div>
+                <span className="sts-badge sts-badge-steel">
+                  Circuit State Machine // Live Execution
+                </span>
+              </div>
+              <h2 className={styles.cockpitTitle}>
+                Idempotent Webhook Ingress, Deduplication &amp; Exponential Backoff
+              </h2>
             </div>
 
             <div className={styles.controlsArea}>
-              {/* Sleek 503 Fault Toggle Switch */}
               <button
                 type="button"
                 className={`${styles.faultToggleBtn} ${isFaultArmed ? styles.faultToggleActive : ''}`}
@@ -726,7 +758,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
                 <span>503 Fault: <strong>{isFaultArmed ? 'ARMED' : 'BYPASS'}</strong></span>
               </button>
 
-              {/* Initiate Pipeline Execution Button */}
               <button
                 type="button"
                 className={styles.executeButton}
@@ -747,7 +778,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
                 )}
               </button>
 
-              {/* Reset Button */}
               <button
                 type="button"
                 className={styles.resetButton}
@@ -757,6 +787,73 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
                 <RotateCcw size={13} />
               </button>
             </div>
+          </div>
+
+          {/* Recessed 2-Column Stage: Left Pipeline Canvas, Right Telemetry Log & Specs */}
+          <div className={styles.cockpitGrid}>
+            <div className={styles.canvasPanel}>
+              <div className={styles.canvasViewport}>
+                <canvas ref={canvasRef} className={styles.pipelineCanvas} />
+              </div>
+
+              <div className={styles.telemetryStrip}>
+                <div className={styles.telemetryArea}>
+                  <span
+                    className={`${styles.telemetryDot} ${
+                      isExecuting ? styles.telemetryDotActive : ''
+                    }`}
+                  />
+                  <span className={styles.telemetryToken}>{activeStageToken}</span>
+                  <span
+                    className={`${styles.telemetryText} ${
+                      stageState === 's3_fault_loop' ? styles.telemetryTextAlert : ''
+                    }`}
+                  >
+                    {tickerMessage}
+                  </span>
+                </div>
+                <span className={styles.latencyBadge}>{stepLatency}</span>
+              </div>
+            </div>
+
+            <aside className={styles.telemetrySidebar} aria-label="Pipeline Telemetry and Specifications">
+              <div>
+                <div className={styles.sidebarSectionLabel}>// Live Execution Trace</div>
+                <div className={styles.logStream}>
+                  {executionLogs.map((entry, idx) => (
+                    <div
+                      key={`${entry.ts}-${idx}`}
+                      className={`${styles.logLine} ${entry.highlight ? styles.logLineHighlight : ''}`}
+                    >
+                      <span className={styles.logTimestamp}>[{entry.ts}]</span>
+                      <span>{entry.msg}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.specMatrix}>
+                <div className={styles.sidebarSectionLabel} style={{ marginBottom: '0.2rem' }}>
+                  // Domain Architecture Specs
+                </div>
+                <div className={styles.specRow}>
+                  <span className={styles.specKey}>Concurrency</span>
+                  <span className={styles.specVal}>Idempotent Mutex + Jitter</span>
+                </div>
+                <div className={styles.specRow}>
+                  <span className={styles.specKey}>Deduplication</span>
+                  <span className={styles.specVal}>SHA-256 + Redis SETNX</span>
+                </div>
+                <div className={styles.specRow}>
+                  <span className={styles.specKey}>Backoff Law</span>
+                  <span className={styles.specVal}>min(M, B·2^n) + Jitter</span>
+                </div>
+                <div className={styles.specRow}>
+                  <span className={styles.specKey}>Containment</span>
+                  <span className={styles.specVal}>DLQ + Atomic WAL Commit</span>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
 

@@ -252,8 +252,8 @@ export const TopicDetailPage: React.FC = () => {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     padding: '2rem',
-                    background: isPillar ? 'rgba(201, 151, 74, 0.04)' : 'var(--sts-raised)',
-                    border: isPillar ? '1px solid rgba(201, 151, 74, 0.25)' : '1px solid var(--sts-border)'
+                    background: isPillar ? '#141414' : 'var(--sts-raised)',
+                    border: isPillar ? '1px solid rgba(255, 255, 255, 0.22)' : '1px solid var(--sts-border)'
                   }}
                 >
                   <div>
