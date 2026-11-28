@@ -18,6 +18,7 @@ import { HandoffSim } from '../components/topics/HandoffSim';
 import { DeckFormatSim } from '../components/topics/DeckFormatSim';
 import { CalendarSim } from '../components/topics/CalendarSim';
 import { ArticleRequestModal } from '../components/topics/ArticleRequestModal';
+import { AiAutomationArchive } from '../components/topics/AiAutomationArchive';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArrowLeft, Search, PlusCircle, ArrowRight, ShieldCheck, FileText } from 'lucide-react';
 
@@ -232,91 +233,95 @@ export const TopicDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '1.5rem',
-              marginBottom: '2rem'
-            }}
-          >
-            {filteredArticles.map((article) => {
-              const isLive = article.status === 'published';
-              const isPillar = article.type === 'Pillar';
-              return (
-                <div
-                  key={article.slug}
-                  className="sts-card"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '2rem',
-                    background: isPillar ? '#141414' : 'var(--sts-raised)',
-                    border: isPillar ? '1px solid rgba(255, 255, 255, 0.22)' : '1px solid var(--sts-border)'
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                      <span className={`sts-badge ${isPillar ? 'sts-badge-brass' : 'sts-badge-steel'}`} style={{ fontSize: '0.68rem' }}>
-                        {isPillar ? 'Foundational Guide' : 'Deep Dive'}
+          {topic.slug === 'ai-automation' ? (
+            <AiAutomationArchive articles={filteredArticles} />
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gap: '1.5rem',
+                marginBottom: '2rem'
+              }}
+            >
+              {filteredArticles.map((article) => {
+                const isLive = article.status === 'published';
+                const isPillar = article.type === 'Pillar';
+                return (
+                  <div
+                    key={article.slug}
+                    className="sts-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      padding: '2rem',
+                      background: isPillar ? '#141414' : 'var(--sts-raised)',
+                      border: isPillar ? '1px solid rgba(255, 255, 255, 0.22)' : '1px solid var(--sts-border)'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                        <span className={`sts-badge ${isPillar ? 'sts-badge-brass' : 'sts-badge-steel'}`} style={{ fontSize: '0.68rem' }}>
+                          {isPillar ? 'Foundational Guide' : 'Deep Dive'}
+                        </span>
+                        {isLive ? (
+                          <span className="sts-badge sts-badge-brass" style={{ fontSize: '0.65rem' }}>
+                            Live
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.68rem', fontFamily: 'var(--sts-font-mono)', color: 'var(--sts-dim)' }}>
+                            Coming Soon
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 style={{ fontSize: '1.25rem', color: 'var(--sts-bone)', lineHeight: 1.3, marginBottom: '0.75rem' }}>
+                        {isLive ? (
+                          <Link to={`/articles/${article.slug}`} style={{ color: 'inherit' }}>
+                            {article.title}
+                          </Link>
+                        ) : (
+                          article.title
+                        )}
+                      </h3>
+
+                      <p style={{ fontSize: '0.85rem', color: 'var(--sts-muted)', lineHeight: 1.5, marginBottom: '1.25rem' }}>
+                        {article.standfirst}
+                      </p>
+                    </div>
+
+                    <div
+                      style={{
+                        paddingTop: '1rem',
+                        borderTop: '1px solid var(--sts-border-subtle)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between'
+                      }}
+                    >
+                      <span className="sts-mono" style={{ fontSize: '0.72rem', color: 'var(--sts-dim)' }}>
+                        {article.publishDate ? article.publishDate : 'Technical Guide'}
                       </span>
                       {isLive ? (
-                        <span className="sts-badge sts-badge-brass" style={{ fontSize: '0.65rem' }}>
-                          Live
-                        </span>
+                        <Link
+                          to={`/articles/${article.slug}`}
+                          style={{ color: 'var(--sts-brass)', fontSize: '0.82rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                        >
+                          <span>Read</span>
+                          <ArrowRight size={13} />
+                        </Link>
                       ) : (
-                        <span style={{ fontSize: '0.68rem', fontFamily: 'var(--sts-font-mono)', color: 'var(--sts-dim)' }}>
-                          Coming Soon
+                        <span style={{ fontSize: '0.75rem', color: 'var(--sts-dim)' }}>
+                          In Queue
                         </span>
                       )}
                     </div>
-
-                    <h3 style={{ fontSize: '1.25rem', color: 'var(--sts-bone)', lineHeight: 1.3, marginBottom: '0.75rem' }}>
-                      {isLive ? (
-                        <Link to={`/articles/${article.slug}`} style={{ color: 'inherit' }}>
-                          {article.title}
-                        </Link>
-                      ) : (
-                        article.title
-                      )}
-                    </h3>
-
-                    <p style={{ fontSize: '0.85rem', color: 'var(--sts-muted)', lineHeight: 1.5, marginBottom: '1.25rem' }}>
-                      {article.standfirst}
-                    </p>
                   </div>
-
-                  <div
-                    style={{
-                      paddingTop: '1rem',
-                      borderTop: '1px solid var(--sts-border-subtle)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between'
-                    }}
-                  >
-                    <span className="sts-mono" style={{ fontSize: '0.72rem', color: 'var(--sts-dim)' }}>
-                      {article.publishDate ? article.publishDate : 'Technical Guide'}
-                    </span>
-                    {isLive ? (
-                      <Link
-                        to={`/articles/${article.slug}`}
-                        style={{ color: 'var(--sts-brass)', fontSize: '0.82rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
-                      >
-                        <span>Read</span>
-                        <ArrowRight size={13} />
-                      </Link>
-                    ) : (
-                      <span style={{ fontSize: '0.75rem', color: 'var(--sts-dim)' }}>
-                        In Queue
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Section 4: 2-Way Article Request Trigger */}
           <div
