@@ -121,6 +121,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'real-time bidding',
     status: 'planned',
     standfirst: 'The OpenRTB protocol: bid requests, floor pricing, and Vickrey second-price auction mechanics.',
+    beginnerStandfirst: 'How advertisers automatically bid on ad space in milliseconds — and why the winner often pays just one cent above second place.',
     focusQuestion: 'Why do you pay 1 cent more than the second-highest bid rather than your max bid?',
     ghostLinks: ['how-ad-auctions-work', 'attribution-models']
   },
@@ -133,6 +134,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'attribution models',
     status: 'planned',
     standfirst: 'Comparing first-touch, last-touch, linear, and Shapley value algorithmic attribution.',
+    beginnerStandfirst: 'When someone sees five different ads before buying, how do marketers figure out which ad actually deserves the credit?',
     focusQuestion: 'Which touchpoint actually caused the purchase when a user clicks five different ads?',
     ghostLinks: ['how-ad-auctions-work', 'consent-mode-conversion-tracking', 'server-side-tracking']
   },
@@ -145,6 +147,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'Consent Mode v2',
     status: 'planned',
     standfirst: 'Cookieless behavioral pings and probabilistic conversion modeling under European privacy regulations.',
+    beginnerStandfirst: 'How analytics tools still estimate sales and signups accurately even when visitors click "Reject Cookies".',
     focusQuestion: 'How does Google Analytics measure conversions when a visitor declines cookie consent?',
     ghostLinks: ['how-ad-auctions-work', 'server-side-tracking', 'how-browsers-render-pages']
   },
@@ -157,6 +160,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'server-side tracking',
     status: 'planned',
     standfirst: 'Bypassing ad-blockers and browser ITP restrictions using first-party reverse proxy collectors.',
+    beginnerStandfirst: 'Why browser-based tracking pixels miss up to 30% of purchases, and how moving tracking to your own server fixes it.',
     focusQuestion: 'Why are client-side tracking pixels losing 30% of purchase data?',
     ghostLinks: ['how-ad-auctions-work', 'consent-mode-conversion-tracking']
   },

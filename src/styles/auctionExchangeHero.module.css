@@ -1,73 +1,95 @@
 /* ==========================================================================
-   Systems to Scale — Sleek Cinematic RTB Auction Exchange Hero
-   Obsidian Palette (#080808 / #FFFFFF)
-   Ethereal Borderless Stage + Precision OpenRTB 3.0 Instrument Ribbon
+   Systems to Scale — Marketing & Ads: 100ms Live Ad Auction Ticker Hero
+   Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
    ========================================================================== */
 
 .heroContainer {
   position: relative;
   width: 100%;
-  min-height: 85vh;
-  background-color: #080808;
+  min-height: 90vh;
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
   overflow: hidden;
-  /* Generous top clearance so floating nav pill (top: 16px, height: 52px) has 60px+ breathing room */
-  padding-top: calc(var(--sts-header-height, 52px) + 4.5rem);
-  padding-bottom: 3.5rem;
+  padding-top: calc(var(--sts-header-height, 52px) + 5rem);
+  padding-bottom: 4.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-/* Atmospheric Subtle Reading Vignette */
 .vignetteOverlay {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 85% 65% at 50% 25%,
-    rgba(8, 8, 8, 0.82) 0%,
-    rgba(8, 8, 8, 0.5) 50%,
-    rgba(8, 8, 8, 0.98) 100%
+    ellipse 72% 56% at 50% 35%,
+    rgba(8, 8, 8, 0.72) 0%,
+    rgba(8, 8, 8, 0.36) 55%,
+    rgba(8, 8, 8, 0) 100%
   );
 }
 
-/* Main Content Layer */
-.contentWrapper {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 0 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  flex: 1;
-  justify-content: center;
+/* 4-Corner Observatory Reticles */
+.reticleTl,
+.reticleTr,
+.reticleBl,
+.reticleBr {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 6;
 }
 
-/* --------------------------------------------------------------------------
-   Navigation Breadcrumb Trail
-   -------------------------------------------------------------------------- */
+.reticleTl {
+  top: calc(var(--sts-header-height, 52px) + 2rem);
+  left: clamp(20px, 3vw, 40px);
+  border-width: 1px 0 0 1px;
+}
+
+.reticleTr {
+  top: calc(var(--sts-header-height, 52px) + 2rem);
+  right: clamp(20px, 3vw, 40px);
+  border-width: 1px 1px 0 0;
+}
+
+.reticleBl {
+  bottom: 2rem;
+  left: clamp(20px, 3vw, 40px);
+  border-width: 0 0 1px 1px;
+}
+
+.reticleBr {
+  bottom: 2rem;
+  right: clamp(20px, 3vw, 40px);
+  border-width: 0 1px 1px 0;
+}
+
+.contentWrapper {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: var(--sts-max-width, 1280px);
+  margin: auto;
+  padding: 0 clamp(20px, 4vw, 40px);
+}
+
 .breadcrumbRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 0.25rem;
+  margin-bottom: 2.75rem;
 }
 
 .breadcrumbLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(237, 233, 227, 0.5);
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--sts-dim, #737373);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .breadcrumbLink:hover {
@@ -75,183 +97,116 @@
   transform: translateX(-2px);
 }
 
-.breadcrumbDivider {
-  color: rgba(255, 255, 255, 0.16);
-  font-size: 11px;
+/* Top Split Editorial Row: Title Left + Controls Right */
+.topHeaderGrid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
 }
 
-.breadcrumbTag {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-/* --------------------------------------------------------------------------
-   Spacious Editorial Hero Header (Clean, Uncrowded)
-   -------------------------------------------------------------------------- */
-.headerArea {
-  margin-bottom: 0.75rem;
-  max-width: 760px;
+.headerText {
+  max-width: 680px;
 }
 
 .headline {
   font-family: var(--sts-font-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(36px, 4.8vw, 54px);
+  font-size: clamp(2.8rem, 5.2vw, 4.5rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  margin: 0 0 0.65rem 0;
-  background: linear-gradient(180deg, #FFFFFF 40%, rgba(255, 255, 255, 0.72) 100%);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  margin: 0 0 1.25rem 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 45%, #888888 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.95);
 }
 
 .hookText {
-  font-family: var(--sts-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(15px, 1.6vw, 17px);
-  font-weight: 400;
-  color: rgba(237, 233, 227, 0.68);
-  line-height: 1.55;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.6;
+  margin: 0 0 0.85rem 0;
+}
+
+.scopeParagraph {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--sts-muted, #A3A3A3);
   margin: 0;
 }
 
-/* --------------------------------------------------------------------------
-   THE LIVING RTB AUCTION EXCHANGE STAGE (Ethereal & Borderless)
-   -------------------------------------------------------------------------- */
-.auctionStageWrapper {
-  position: relative;
-  width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 1.5rem 0 1rem 0;
-  background: radial-gradient(
-    ellipse 90% 80% at 50% 50%,
-    rgba(14, 16, 18, 0.45) 0%,
-    rgba(8, 8, 8, 0) 100%
-  );
+/* Inline Controls Aligned Right on Desktop */
+.controlsColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
 }
 
-/* Canvas Viewport */
-.canvasViewport {
-  position: relative;
-  width: 100%;
-  height: 310px;
-  overflow: hidden;
-}
-
-.auctionCanvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* --------------------------------------------------------------------------
-   Integrated Modern Instrument Ribbon (Telemetry & Precision Controls)
-   -------------------------------------------------------------------------- */
-.instrumentRibbon {
+.controlsRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 0.65rem;
   flex-wrap: wrap;
-  margin-top: 1rem;
-  padding: 8px 16px;
+}
+
+.executeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.68rem 1.35rem;
   border-radius: 9999px;
-  background: rgba(14, 16, 18, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.5);
-}
-
-.telemetryArea {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 11px;
-  color: rgba(237, 233, 227, 0.65);
-  overflow: hidden;
-}
-
-.telemetryDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
-  flex-shrink: 0;
-  transition: all 0.3s ease;
-}
-
-.telemetryDotActive {
   background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
-  animation: beaconPulse 1.8s infinite ease-in-out;
+  color: #080808;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes beaconPulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.15); }
+.executeButton:hover:not(:disabled) {
+  background: #E5E5E5;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.2);
 }
 
-.telemetryToken {
-  color: #FFFFFF;
-  letter-spacing: 0.08em;
-  font-weight: 500;
-  text-transform: uppercase;
-  flex-shrink: 0;
+.executeButton:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
 }
 
-.telemetryDivider {
-  color: rgba(255, 255, 255, 0.2);
-  flex-shrink: 0;
-}
-
-.telemetryText {
-  color: rgba(237, 233, 227, 0.85);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 480px;
-}
-
-.controlsArea {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-/* Pricing Model Pill Toggle (Second-Price vs First-Price) */
 .modelToggleBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
+  gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  color: rgba(237, 233, 227, 0.65);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
+  transition: all 0.2s ease;
 }
 
 .modelToggleBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
 .modelToggleBtn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
+}
+
+.modelToggleActive {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
 }
 
 .toggleDot {
@@ -259,142 +214,276 @@
   height: 6px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
-  transition: all 0.2s;
 }
 
 .modelToggleActive .toggleDot {
   background: #FFFFFF;
-  box-shadow: 0 0 6px #FFFFFF;
-}
-
-.modelToggleActive {
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-/* Action Buttons */
-.executeButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 18px;
-  border-radius: 9999px;
-  background: #FFFFFF;
-  color: #080808;
-  font-family: var(--sts-font-body, sans-serif);
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 2px 14px rgba(255, 255, 255, 0.15);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.executeButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
-  background: #EDEDED;
-}
-
-.executeButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.executeButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  box-shadow: 0 0 8px #FFFFFF;
 }
 
 .resetButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(237, 233, 227, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--sts-muted, #A3A3A3);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .resetButton:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
 }
 
+.liveStatusLine {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.liveDotActive {
+  background: #FFFFFF;
+  box-shadow: 0 0 8px #FFFFFF;
+  animation: pulseDot 1.4s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
 /* --------------------------------------------------------------------------
-   Minimal Scroll Cue at the base of the Hero
+   Airy Translucent 100ms Auction Ticker Arena
    -------------------------------------------------------------------------- */
+.auctionGlassCard {
+  background: rgba(14, 15, 17, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.85);
+}
+
+.tickerTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-wrap: wrap;
+}
+
+.timerGroup {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 240px;
+}
+
+.timerLabel {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.78rem;
+  color: #FFFFFF;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timerTrack {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.timerFill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 9999px;
+  transition: width 0.08s linear;
+}
+
+.clearingPill {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.75rem;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+}
+
+/* 3-Column Horizontal Auction Spread */
+.arenaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) minmax(0, 0.95fr);
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.arenaColumn {
+  background: rgba(7, 9, 10, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 1.25rem;
+  min-height: 182px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.arenaColumnActive {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.colStepLabel {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.68rem;
+  color: var(--sts-dim, #737373);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+
+.colTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0 0 0.45rem 0;
+}
+
+.colDesc {
+  font-size: 0.84rem;
+  color: var(--sts-muted, #A3A3A3);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.colMetaBadge {
+  display: inline-block;
+  margin-top: 1rem;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Competing Bids Race Bars */
+.biddersList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.bidderRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bidderHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+}
+
+.bidderWinner {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.bidBarTrack {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.bidBarFill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.38);
+  border-radius: 9999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.32, 1);
+}
+
+.bidBarFillWinner {
+  background: #FFFFFF;
+}
+
+.winnerPrice {
+  font-family: var(--sts-font-display, sans-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.1;
+  margin: 0.35rem 0;
+}
+
+/* Scroll Cue */
 .scrollCueWrapper {
   display: flex;
   justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 3rem;
 }
 
 .scrollCueBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.45rem;
   font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(237, 233, 227, 0.4);
+  color: var(--sts-dim, #737373);
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 6px 15px;
-  border-radius: 999px;
+  border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .scrollCueBtn:hover {
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.035);
 }
 
 .scrollChevron {
-  animation: bounceDown 2.2s infinite ease-in-out;
+  animation: gentleBounce 2.2s infinite ease-in-out;
 }
 
-@keyframes bounceDown {
+@keyframes gentleBounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }
 }
 
-/* Responsive adjustments */
-@media (max-width: 900px) {
-  .instrumentRibbon {
-    flex-direction: column;
-    align-items: flex-start;
-    border-radius: 12px;
-    padding: 12px 14px;
-  }
-  .telemetryArea {
-    width: 100%;
-  }
-  .controlsArea {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .heroContainer {
-    padding-top: calc(var(--sts-header-height, 52px) + 3.25rem);
-    padding-bottom: 2.5rem;
+    min-height: auto;
+    padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
   }
-  .headline {
-    font-size: 32px;
+
+  .controlsColumn {
+    align-items: flex-start;
   }
-  .canvasViewport {
-    height: 340px;
+
+  .arenaGrid {
+    grid-template-columns: 1fr;
   }
 }
-

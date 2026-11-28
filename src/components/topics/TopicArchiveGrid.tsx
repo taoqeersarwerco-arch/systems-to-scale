@@ -1,0 +1,137 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArticleEntry } from '../../data/slug-registry';
+import { ArrowRight } from 'lucide-react';
+import styles from '../../styles/aiAutomationArchive.module.css';
+
+interface TopicArchiveGridProps {
+  articles: ArticleEntry[];
+  guideHighlights: string[];
+}
+
+export const TopicArchiveGrid: React.FC<TopicArchiveGridProps> = ({
+  articles,
+  guideHighlights
+}) => {
+  const pillar = articles.find((a) => a.type === 'Pillar');
+  const clusters = articles.filter((a) => a.type === 'Cluster');
+
+  if (articles.length === 0) {
+    return (
+      <div className={styles.emptyState}>
+        No guides match your search. Clear the filter or request a topic below.
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.archiveWrapper}>
+      {/* Top Full-Width "Start Here" Foundational Guide */}
+      {pillar && (
+        <article className={styles.pillarBanner}>
+          <div className={styles.pillarContent}>
+            <div className={styles.pillarBadges}>
+              <span className={styles.startHereBadge}>Start Here · Foundational Guide</span>
+              {pillar.status === 'published' && (
+                <span className={styles.livePill}>Live</span>
+              )}
+            </div>
+
+            <h3 className={styles.pillarTitle}>
+              {pillar.status === 'published' ? (
+                <Link to={`/articles/${pillar.slug}`}>{pillar.title}</Link>
+              ) : (
+                pillar.title
+              )}
+            </h3>
+
+            <p className={styles.pillarSummary}>
+              {pillar.beginnerStandfirst || pillar.standfirst}
+            </p>
+
+            <div className={styles.pillarFooter}>
+              <span className={styles.pillarMeta}>
+                {pillar.publishDate ? `${pillar.publishDate} · ` : ''}
+                {pillar.readingTime || '9 min read'}
+              </span>
+
+              {pillar.status === 'published' && (
+                <Link to={`/articles/${pillar.slug}`} className={styles.readButton}>
+                  <span>Read Guide</span>
+                  <ArrowRight size={14} />
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Static Pure-CSS Overview Map */}
+          <div className={styles.stepMapPanel} aria-label="What this guide covers">
+            <div className={styles.stepMapLabel}>What This Guide Covers</div>
+            {guideHighlights.map((item, idx) => (
+              <div key={idx} className={styles.stepMapRow}>
+                <span className={styles.stepMapNum}>{idx + 1}</span>
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </article>
+      )}
+
+      {/* Balanced Grid for Specialized Deep Dives */}
+      {clusters.length > 0 && (
+        <div className={styles.clusterGrid}>
+          {clusters.map((article) => {
+            const isLive = article.status === 'published';
+
+            return (
+              <article
+                key={article.slug}
+                className={`${styles.clusterCard} ${!isLive ? styles.clusterCardPlanned : ''}`}
+              >
+                <div>
+                  <div className={styles.cardTopRow}>
+                    <span className={styles.stepTag}>Deep Dive</span>
+                    {isLive ? (
+                      <span className={styles.livePill}>Live</span>
+                    ) : (
+                      <span className={styles.comingSoonTag}>Coming Soon</span>
+                    )}
+                  </div>
+
+                  <h3 className={styles.clusterTitle}>
+                    {isLive ? (
+                      <Link to={`/articles/${article.slug}`}>{article.title}</Link>
+                    ) : (
+                      article.title
+                    )}
+                  </h3>
+
+                  <p className={styles.clusterSummary}>
+                    {article.beginnerStandfirst || article.standfirst}
+                  </p>
+                </div>
+
+                <div className={styles.clusterFooter}>
+                  <span className={styles.pillarMeta}>
+                    {article.publishDate
+                      ? `${article.publishDate} · ${article.readingTime || '6 min read'}`
+                      : article.readingTime || 'Guide in queue'}
+                  </span>
+
+                  {isLive ? (
+                    <Link to={`/articles/${article.slug}`} className={styles.readLink}>
+                      <span>Read</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  ) : (
+                    <span className={styles.comingSoonTag}>In Queue</span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

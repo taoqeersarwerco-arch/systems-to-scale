@@ -18,7 +18,7 @@ import { HandoffSim } from '../components/topics/HandoffSim';
 import { DeckFormatSim } from '../components/topics/DeckFormatSim';
 import { CalendarSim } from '../components/topics/CalendarSim';
 import { ArticleRequestModal } from '../components/topics/ArticleRequestModal';
-import { AiAutomationArchive } from '../components/topics/AiAutomationArchive';
+import { TopicArchiveGrid } from '../components/topics/TopicArchiveGrid';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArrowLeft, Search, PlusCircle, ArrowRight, ShieldCheck, FileText } from 'lucide-react';
 
@@ -234,7 +234,25 @@ export const TopicDetailPage: React.FC = () => {
           </div>
 
           {topic.slug === 'ai-automation' ? (
-            <AiAutomationArchive articles={filteredArticles} />
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How incoming triggers start a task',
+                'How IDs stop tasks from running twice',
+                'Why waiting before retrying stops crashes',
+                'Where failed tasks go so nothing is lost'
+              ]}
+            />
+          ) : topic.slug === 'marketing-ads' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How an ad slot sells in under 100ms',
+                'Why 2nd-price auctions protect bidders',
+                'How conversions are tracked without cookies',
+                'Why server-side tracking recovers lost sales'
+              ]}
+            />
           ) : (
             <div
               style={{
