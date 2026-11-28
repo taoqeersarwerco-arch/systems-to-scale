@@ -9,12 +9,6 @@ interface CircuitPipelineHeroProps {
   topic: TopicData;
 }
 
-interface LogEntry {
-  ts: string;
-  msg: string;
-  highlight?: boolean;
-}
-
 type SimStageState =
   | 'idle'
   | 's1_ingress'
@@ -35,11 +29,6 @@ interface StreamPacket {
   a: number;
 }
 
-const INITIAL_LOGS: LogEntry[] = [
-  { ts: 'Ready', msg: 'Automation is standing by for a new request.' },
-  { ts: 'Safety', msg: 'Duplicate protection and safe retry rules are active.' }
-];
-
 export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -49,16 +38,11 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
   const [statusMessage, setStatusMessage] = useState<string>(
     'Click "Run Automation" to watch a task move safely from start to finish.'
   );
-  const [elapsedLabel, setElapsedLabel] = useState<string>('0.0s');
-  const [activityLogs, setActivityLogs] = useState<LogEntry[]>(INITIAL_LOGS);
+  const [elapsedLabel, setElapsedLabel] = useState<string>('Standby');
 
   const stateRef = useRef<SimStageState>('idle');
   const busyServerRef = useRef<boolean>(true);
   const animTimeRef = useRef<number>(0);
-
-  const appendLog = (ts: string, msg: string, highlight = false) => {
-    setActivityLogs((prev) => [...prev.slice(-2), { ts, msg, highlight }]);
-  };
 
   useEffect(() => {
     stateRef.current = stageState;
@@ -72,9 +56,8 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     setStageState('idle');
     stateRef.current = 'idle';
     setBackoffRemaining(0);
-    setElapsedLabel('0.0s');
+    setElapsedLabel('Standby');
     setStatusMessage('Reset complete. Ready for the next run.');
-    setActivityLogs(INITIAL_LOGS);
   };
 
   const handleInitiate = () => {
@@ -83,7 +66,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
     stateRef.current = 's1_ingress';
     setElapsedLabel('0.1s');
     setStatusMessage('Step 1: New request arrived and passed the security check.');
-    setActivityLogs([{ ts: 'Step 1', msg: 'Incoming request verified and accepted.', highlight: true }]);
   };
 
   // Plain-English State Machine Orchestrator
@@ -101,7 +83,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         setStageState('s2_dedupe');
         setElapsedLabel('0.4s');
         setStatusMessage('Step 2: Checked unique ID — confirmed this task has not run before.');
-        appendLog('Step 2', 'Confirmed unique task (no duplicate work).', true);
       }, 650);
     } else if (stageState === 's2_dedupe') {
       timeoutId = setTimeout(() => {
@@ -114,10 +95,8 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         setElapsedLabel('1.2s');
         if (busyServerRef.current) {
           setStatusMessage('Step 3: The destination app is temporarily busy. Preparing a safe retry.');
-          appendLog('Step 3', 'Destination busy — pausing instead of crashing.', true);
         } else {
           setStatusMessage('Step 3: Destination app received the task immediately.');
-          appendLog('Step 3', 'Destination app accepted the task.', true);
         }
       }, 650);
     } else if (stageState === 's3_dispatch') {
@@ -143,7 +122,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
             setStageState('s3_retry_burst');
             setElapsedLabel('3.4s');
             setStatusMessage('Retry succeeded! The destination app is ready and accepted the task.');
-            appendLog('Retry', 'Automatic retry succeeded on first attempt.', true);
           }, 2200);
         }, 750);
       } else {
@@ -162,7 +140,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         setStageState('s4_settle');
         setElapsedLabel('3.8s');
         setStatusMessage('Step 4: Saved the completed result and closed the task cleanly.');
-        appendLog('Step 4', 'Result saved safely — task complete.', true);
       }, 650);
     } else if (stageState === 's4_settle') {
       timeoutId = setTimeout(() => {
@@ -202,7 +179,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, W, H);
 
-      const spineX = Math.max(46, W * 0.16);
+      const spineX = Math.max(36, W * 0.11);
       const y1 = H * 0.14;
       const y2 = H * 0.38;
       const y3 = H * 0.62;
@@ -261,7 +238,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
       streamPackets = streamPackets.filter((p) => p.y < y4);
 
       // Safe Retry Loop branching right from Step 3
-      const loopCurveX = Math.min(W - 26, spineX + 68);
+      const loopCurveX = Math.min(W - 24, spineX + 64);
       const isLoopActive = curState === 's3_fault_loop';
 
       ctx.beginPath();
@@ -351,22 +328,20 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Step number inside circle
         ctx.font = '700 11px "Space Grotesk", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = step.done || step.active || step.retrying ? '#080808' : 'rgba(255, 255, 255, 0.75)';
         ctx.fillText(`0${step.id}`, spineX, step.y);
 
-        // Text label to the right of the spine
-        const textX = spineX + 34 + (step.id === 3 ? 48 : 0);
+        const textX = spineX + 34 + (step.id === 3 ? 46 : 0);
         ctx.textAlign = 'left';
-        ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = step.done || step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.8)';
-        ctx.fillText(step.title, textX, step.y - 7);
+        ctx.font = '600 13.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = step.done || step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.85)';
+        ctx.fillText(step.title, textX, step.y - 8);
 
-        ctx.font = '400 11.5px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.48)';
+        ctx.font = '400 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = step.active || step.retrying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.5)';
         ctx.fillText(step.sub, textX, step.y + 10);
       });
 
@@ -395,7 +370,7 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
       <div className={styles.reticleBr} aria-hidden="true" />
 
       <div className={styles.contentWrapper}>
-        {/* Minimal Clean Breadcrumb (Zero keepsake codes) */}
+        {/* Minimal Clean Breadcrumb with generous spacing from navbar */}
         <div className={styles.breadcrumbRow}>
           <Link to="/topics" className={styles.breadcrumbLink} title="Return to All Topics">
             <ArrowLeft size={14} />
@@ -403,17 +378,11 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
           </Link>
         </div>
 
-        {/* Unorthodox Asymmetric Split-Rail Layout */}
+        {/* Spacious Asymmetric Split-Rail Layout */}
         <div className={styles.splitGrid}>
-          {/* Left Rail: Title, Novice-Friendly Explanation & Controls */}
+          {/* Left Rail: Clean Editorial + Unboxed Controls */}
           <div className={styles.leftRail}>
             <div>
-              <div className={styles.badgeWrapper}>
-                <div className="sts-badge sts-badge-steel">
-                  <span>{topic.name}</span>
-                </div>
-              </div>
-
               <h1 className={styles.headline}>{topic.name}</h1>
 
               <p className={styles.hookText}>
@@ -421,54 +390,30 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
               </p>
 
               <p className={styles.scopeParagraph}>
-                Behind every reliable automation is a simple set of safety checks. Try the live workflow on the right to see how a single request moves from arrival to completion without getting lost or running twice.
+                Behind every reliable automation is a simple set of safety checks. Try the live workflow on the right to see how a request finishes safely without getting lost or running twice.
               </p>
             </div>
 
-            {/* Plain-English Real-World Gap Insight */}
-            <div className={styles.insightBox}>
-              <div className={styles.insightStat}>
-                <span className={styles.insightNumber}>41% vs 70%</span>
-                <span className={styles.insightSub}>Automation Gap</span>
-              </div>
-              <p className={styles.insightCopy}>
-                Research shows <strong>60–70%</strong> of routine work can be automated, yet most teams only reach <strong>41%</strong> — because tasks break without safe retries.
-              </p>
-            </div>
-
-            {/* Interactive Controls */}
-            <div className={styles.controlDock}>
+            <div className={styles.controlGroup}>
               <div className={styles.controlsRow}>
-                <div className={styles.actionButtons}>
-                  <button
-                    type="button"
-                    className={styles.executeButton}
-                    onClick={handleInitiate}
-                    disabled={isExecuting}
-                  >
-                    {isExecuting ? (
-                      <>
-                        <Activity size={14} className="animate-spin" />
-                        <span>Running...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play size={13} fill="#080808" />
-                        <span>Run Automation</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={styles.resetButton}
-                    onClick={handleReset}
-                    title="Reset simulation"
-                    aria-label="Reset simulation"
-                  >
-                    <RotateCcw size={14} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className={styles.executeButton}
+                  onClick={handleInitiate}
+                  disabled={isExecuting}
+                >
+                  {isExecuting ? (
+                    <>
+                      <Activity size={14} className="animate-spin" />
+                      <span>Running...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play size={13} fill="#080808" />
+                      <span>Run Automation</span>
+                    </>
+                  )}
+                </button>
 
                 <button
                   type="button"
@@ -480,16 +425,26 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
                   <span className={styles.toggleDot} />
                   <span>Simulate Busy App: <strong>{simulateBusyServer ? 'ON' : 'OFF'}</strong></span>
                 </button>
+
+                <button
+                  type="button"
+                  className={styles.resetButton}
+                  onClick={handleReset}
+                  title="Reset simulation"
+                  aria-label="Reset simulation"
+                >
+                  <RotateCcw size={14} />
+                </button>
               </div>
 
-              <div className={styles.liveStatusBar}>
+              <div className={styles.liveStatusLine}>
                 <span className={`${styles.liveDot} ${isExecuting ? styles.liveDotActive : ''}`} />
                 <span className={styles.liveStatusText}>{statusMessage}</span>
               </div>
             </div>
           </div>
 
-          {/* Right Rail: Vertical 4-Step Signal Spine + Plain-English Activity Feed */}
+          {/* Right Rail: Single Airy Translucent Workflow Card */}
           <div className={styles.rightRail}>
             <div className={styles.railHeader}>
               <h2 className={styles.railTitle}>Live Automation Flow</h2>
@@ -498,18 +453,6 @@ export const CircuitPipelineHero: React.FC<CircuitPipelineHeroProps> = ({ topic 
 
             <div className={styles.spineViewport}>
               <canvas ref={canvasRef} className={styles.pipelineCanvas} />
-            </div>
-
-            <div className={styles.activityFeed} aria-label="Live step activity">
-              {activityLogs.map((entry, idx) => (
-                <div
-                  key={`${entry.ts}-${idx}`}
-                  className={`${styles.activityLine} ${entry.highlight ? styles.activityLineHighlight : ''}`}
-                >
-                  <span>{entry.msg}</span>
-                  <span className={styles.activityTime}>{entry.ts}</span>
-                </div>
-              ))}
             </div>
           </div>
         </div>
