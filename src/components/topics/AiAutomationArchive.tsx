@@ -8,18 +8,9 @@ interface AiAutomationArchiveProps {
   articles: ArticleEntry[];
 }
 
-const STEP_META: Record<string, { order: number; label: string }> = {
-  'webhooks-vs-polling': { order: 1, label: 'Step 1 · Triggering' },
-  'idempotency-keys': { order: 2, label: 'Step 2 · Avoiding Duplicates' },
-  'retry-and-backoff': { order: 3, label: 'Step 3 · Safe Retries' },
-  'dead-letter-queues': { order: 4, label: 'Step 4 · Error Safety Net' }
-};
-
 export const AiAutomationArchive: React.FC<AiAutomationArchiveProps> = ({ articles }) => {
   const pillar = articles.find((a) => a.type === 'Pillar');
-  const clusters = articles
-    .filter((a) => a.type === 'Cluster')
-    .sort((a, b) => (STEP_META[a.slug]?.order ?? 99) - (STEP_META[b.slug]?.order ?? 99));
+  const clusters = articles.filter((a) => a.type === 'Cluster');
 
   if (articles.length === 0) {
     return (
@@ -92,12 +83,11 @@ export const AiAutomationArchive: React.FC<AiAutomationArchiveProps> = ({ articl
         </article>
       )}
 
-      {/* Balanced 2x2 Grid for the 4 Step-Mapped Guides */}
+      {/* Balanced 2x2 Grid for Specialized Guides */}
       {clusters.length > 0 && (
         <div className={styles.clusterGrid}>
           {clusters.map((article) => {
             const isLive = article.status === 'published';
-            const stepLabel = STEP_META[article.slug]?.label || 'Deep Dive';
 
             return (
               <article
@@ -106,7 +96,7 @@ export const AiAutomationArchive: React.FC<AiAutomationArchiveProps> = ({ articl
               >
                 <div>
                   <div className={styles.cardTopRow}>
-                    <span className={styles.stepTag}>{stepLabel}</span>
+                    <span className={styles.stepTag}>Deep Dive</span>
                     {isLive ? (
                       <span className={styles.livePill}>Live</span>
                     ) : (
