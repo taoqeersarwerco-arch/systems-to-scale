@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
@@ -56,7 +57,87 @@ function extractTopics() {
   return topics;
 }
 
-function injectHeadTags(baseHtml, { title, description, canonicalUrl, ogType, jsonLd }) {
+function extractArticleContents() {
+  const src = fs.readFileSync(path.join(ROOT, 'src/data/article-contents.ts'), 'utf8');
+  const marker = 'export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = ';
+  const idx = src.indexOf(marker);
+  if (idx === -1) return {};
+  const objSource = src.slice(idx + marker.length).replace(/;\s*$/, '');
+  const sandbox = {};
+  vm.runInNewContext(`result = ${objSource}`, sandbox);
+  return sandbox.result || {};
+}
+
+function extractCrmFaqs() {
+  const src = fs.readFileSync(path.join(ROOT, 'src/components/articles/CrmFaqSection.tsx'), 'utf8');
+  const marker = 'export const CRM_FAQ_ITEMS: FaqItem[] = ';
+  const start = src.indexOf(marker);
+  if (start === -1) return [];
+  const after = src.slice(start + marker.length);
+  const end = after.indexOf('];');
+  if (end === -1) return [];
+  const arrSource = after.slice(0, end + 1);
+  const sandbox = {};
+  vm.runInNewContext(`result = ${arrSource}`, sandbox);
+  return sandbox.result || [];
+}
+
+function renderSemanticArticleHtml(article, detailed, faqs) {
+  if (!detailed) {
+    return `<main><article><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.standfirst)}</p></article></main>`;
+  }
+
+  const takeawaysHtml = (detailed.keyTakeaways || [])
+    .map((t) => `<li>${escapeHtml(t)}</li>`)
+    .join('');
+
+  const sectionsHtml = (detailed.sections || [])
+    .map((sec) => {
+      const paras = (sec.content || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      const subs = (sec.subsections || [])
+        .map(
+          (sub) =>
+            `<section><h3>${escapeHtml(sub.title)}</h3>${(sub.content || [])
+              .map((p) => `<p>${escapeHtml(p)}</p>`)
+              .join('')}</section>`
+        )
+        .join('');
+      const tableHtml = sec.table
+        ? `<table><thead><tr>${sec.table.headers
+            .map((h) => `<th>${escapeHtml(h)}</th>`)
+            .join('')}</tr></thead><tbody>${sec.table.rows
+            .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`)
+            .join('')}</tbody></table>`
+        : '';
+      const formulaHtml = sec.formula
+        ? `<p><strong>${escapeHtml(sec.formula.expression)}</strong> — ${escapeHtml(
+            sec.formula.explanation
+          )}</p>`
+        : '';
+      const calloutHtml = sec.callout
+        ? `<blockquote><strong>${escapeHtml(sec.callout.title)}:</strong> ${escapeHtml(
+            sec.callout.text
+          )}</blockquote>`
+        : '';
+      return `<section><h2>${escapeHtml(sec.title)}</h2>${paras}${subs}${formulaHtml}${tableHtml}${calloutHtml}</section>`;
+    })
+    .join('');
+
+  const faqHtml =
+    faqs && faqs.length > 0
+      ? `<section><h2>Frequently Asked Questions About Enterprise CRM</h2>${faqs
+          .map((f) => `<article><h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p></article>`)
+          .join('')}</section>`
+      : '';
+
+  return `<main><article><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(
+    article.standfirst
+  )}</p><section><h2>What an Enterprise CRM Actually Does (At a Glance)</h2><p>${escapeHtml(
+    detailed.answerIsland
+  )}</p><ul>${takeawaysHtml}</ul></section>${sectionsHtml}${faqHtml}</article></main>`;
+}
+
+function injectHeadAndBody(baseHtml, { title, description, canonicalUrl, ogType, jsonLd, bodyHtml }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   const safeUrl = escapeHtml(canonicalUrl);
@@ -102,6 +183,11 @@ function injectHeadTags(baseHtml, { title, description, canonicalUrl, ogType, js
     )}</script>\n  </head>`;
     html = html.replace(/<\/head>/i, scriptTag);
   }
+
+  if (bodyHtml) {
+    html = html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
+  }
+
   return html;
 }
 
@@ -120,6 +206,8 @@ function main() {
   const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
   const articles = extractPublishedArticles();
   const topics = extractTopics();
+  const articleContents = extractArticleContents();
+  const crmFaqs = extractCrmFaqs();
   const today = new Date().toISOString().split('T')[0];
 
   const sitemapUrls = [
@@ -135,7 +223,8 @@ function main() {
     {
       path: '/topics',
       title: `Topics | ${SITE_NAME}`,
-      description: 'Explore interactive system deep dives across AI Automation, CRM, Marketing, Web Design, E-Commerce, and Operations.'
+      description:
+        'Explore interactive system deep dives across AI Automation, CRM, Marketing, Web Design, E-Commerce, and Operations.'
     },
     {
       path: '/articles',
@@ -145,7 +234,8 @@ function main() {
     {
       path: '/about',
       title: `About | ${SITE_NAME}`,
-      description: 'How Systems to Scale researches and builds interactive visual guides for modern business and software systems.'
+      description:
+        'How Systems to Scale researches and builds interactive visual guides for modern business and software systems.'
     },
     {
       path: '/community',
@@ -157,7 +247,7 @@ function main() {
   for (const r of staticRoutes) {
     writeRouteHtml(
       r.path,
-      injectHeadTags(baseHtml, {
+      injectHeadAndBody(baseHtml, {
         title: r.title,
         description: r.description,
         canonicalUrl: `${SITE_ORIGIN}${r.path}`,
@@ -172,72 +262,91 @@ function main() {
     sitemapUrls.push({ loc: canonicalUrl, priority: '0.8', changefreq: 'weekly' });
     writeRouteHtml(
       `/topics/${t.slug}`,
-      injectHeadTags(baseHtml, {
+      injectHeadAndBody(baseHtml, {
         title: `${t.title} — How It Works | ${SITE_NAME}`,
         description: t.description,
         canonicalUrl,
-        ogType: 'website'
+        ogType: 'website',
+        bodyHtml: `<main><section><h1>${escapeHtml(t.title)}</h1><p>${escapeHtml(
+          t.description
+        )}</p></section></main>`
       })
     );
   }
 
-  // Published articles
+  // Published articles (with baked @graph JSON-LD + FAQPage + full semantic HTML body)
   for (const a of articles) {
     const canonicalUrl = `${SITE_ORIGIN}/articles/${a.slug}`;
     const isoDate = a.publishDate ? new Date(a.publishDate).toISOString().split('T')[0] : today;
     sitemapUrls.push({ loc: canonicalUrl, priority: '0.9', changefreq: 'monthly' });
 
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Organization',
-          '@id': `${SITE_ORIGIN}/#organization`,
-          name: SITE_NAME,
-          url: SITE_ORIGIN,
-          email: 'corrections@systemstoscale.tech'
-        },
-        {
-          '@type': 'WebPage',
-          '@id': `${canonicalUrl}#webpage`,
-          url: canonicalUrl,
-          name: `${a.title} | ${SITE_NAME}`,
-          description: a.standfirst
-        },
-        {
-          '@type': 'BreadcrumbList',
-          '@id': `${canonicalUrl}#breadcrumb`,
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            { '@type': 'ListItem', position: 2, name: 'Topics', item: `${SITE_ORIGIN}/topics` },
-            { '@type': 'ListItem', position: 3, name: a.topic, item: `${SITE_ORIGIN}/topics/${a.topicSlug}` },
-            { '@type': 'ListItem', position: 4, name: a.title, item: canonicalUrl }
-          ]
-        },
-        {
-          '@type': 'TechArticle',
-          '@id': `${canonicalUrl}#article`,
-          mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
-          headline: a.title,
-          description: a.standfirst,
-          datePublished: isoDate,
-          dateModified: today,
-          articleSection: a.topic,
-          keywords: a.focusKeyword || a.topic,
-          author: { '@id': `${SITE_ORIGIN}/#organization` },
-          publisher: { '@id': `${SITE_ORIGIN}/#organization` }
-        }
-      ]
-    };
+    const detailed = articleContents[a.slug];
+    const faqs = a.slug === 'how-enterprise-crm-works' ? crmFaqs : [];
+
+    const graph = [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_ORIGIN}/#organization`,
+        name: SITE_NAME,
+        url: SITE_ORIGIN,
+        email: 'corrections@systemstoscale.tech'
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: `${a.title} | ${SITE_NAME}`,
+        description: a.standfirst
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Topics', item: `${SITE_ORIGIN}/topics` },
+          { '@type': 'ListItem', position: 3, name: a.topic, item: `${SITE_ORIGIN}/topics/${a.topicSlug}` },
+          { '@type': 'ListItem', position: 4, name: a.title, item: canonicalUrl }
+        ]
+      },
+      {
+        '@type': 'TechArticle',
+        '@id': `${canonicalUrl}#article`,
+        mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
+        headline: a.title,
+        description: a.standfirst,
+        datePublished: isoDate,
+        dateModified: today,
+        articleSection: a.topic,
+        keywords: a.focusKeyword || a.topic,
+        author: { '@id': `${SITE_ORIGIN}/#organization` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` }
+      }
+    ];
+
+    if (faqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer
+          }
+        }))
+      });
+    }
 
     writeRouteHtml(
       `/articles/${a.slug}`,
-      injectHeadTags(baseHtml, {
+      injectHeadAndBody(baseHtml, {
         title: `${a.title} | ${SITE_NAME}`,
         description: a.standfirst,
         canonicalUrl,
         ogType: 'article',
-        jsonLd
+        jsonLd: { '@context': 'https://schema.org', '@graph': graph },
+        bodyHtml: renderSemanticArticleHtml(a, detailed, faqs)
       })
     );
   }
@@ -259,8 +368,25 @@ ${sitemapUrls
 `;
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
+  // Write llms.txt for AI crawlers & retrieval agents
+  const llmsTxt = `# ${SITE_NAME}
+> Interactive visual guides explaining how modern software, CRM, automation, e-commerce, and operations systems work under the hood.
+
+## Core Pages
+- [Home](${SITE_ORIGIN}/): Overview of Systems to Scale.
+- [Topics](${SITE_ORIGIN}/topics): All system topic hubs.
+- [Articles](${SITE_ORIGIN}/articles): Index of published deep-dive guides.
+
+## Topic Hubs
+${topics.map((t) => `- [${t.title}](${SITE_ORIGIN}/topics/${t.slug}): ${t.description}`).join('\n')}
+
+## Published Deep-Dive Guides
+${articles.map((a) => `- [${a.title}](${SITE_ORIGIN}/articles/${a.slug}): ${a.standfirst}`).join('\n')}
+`;
+  fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsTxt, 'utf8');
+
   console.log(
-    `[SEO] Generated dist/sitemap.xml (${sitemapUrls.length} URLs) and static HTML shells for ${topics.length} topics + ${articles.length} published articles.`
+    `[SEO] Generated dist/sitemap.xml (${sitemapUrls.length} URLs), dist/llms.txt, and semantic static HTML shells for ${topics.length} topics + ${articles.length} published articles.`
   );
 }
 
