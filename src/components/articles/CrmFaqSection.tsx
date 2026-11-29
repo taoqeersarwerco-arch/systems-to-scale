@@ -1,132 +1,128 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import styles from '../../styles/crmFaqSection.module.css';
 
 export interface FaqItem {
   question: string;
   answer: string;
+  category: 'Architecture' | 'Data & Sync' | 'AI & Rollout';
 }
 
 export const CRM_FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'What is the difference between a CRM and a Customer Data Platform (CDP)?',
+    category: 'Architecture',
+    question: 'How does an enterprise CRM actually work under the hood?',
     answer:
-      'A CRM is built for frontline teams (sales, support, and account managers) to manage active relationships, deals, and tickets. A CDP focuses on collecting raw behavioral events from websites, apps, and billing systems, stitching them into one unified identity, and feeding clean customer profiles into the CRM and marketing tools.'
+      'An enterprise CRM operates as two connected engines: a System of Record that stores locked customer facts (accounts, contacts, deals, contracts) and a real-time Action Engine that listens to website visits, emails, billing alerts, and support tickets. It stitches incoming signals to one Golden Profile and triggers alerts or priority routing in under a second.'
   },
   {
+    category: 'Architecture',
+    question: 'What is the difference between a CRM, an ERP, and a CDP?',
+    answer:
+      'A CRM manages front-office relationships, sales pipelines, and support tickets. An ERP (Enterprise Resource Planning) manages back-office operations like accounting, inventory, and invoicing. A CDP (Customer Data Platform) collects raw clickstreams and behavioral events, stitches anonymous-to-known identities, and feeds unified customer profiles into the CRM.'
+  },
+  {
+    category: 'Architecture',
+    question: 'Do you still need a CRM if you already have an ERP?',
+    answer:
+      'Yes. While ERPs store basic customer billing records, they are built for double-entry accounting and fulfillment—not for tracking multi-stage sales deals, email threads, or support SLAs. Most enterprises connect both systems so a closed deal in the CRM automatically creates an invoice in the ERP.'
+  },
+  {
+    category: 'Architecture',
+    question: 'What are the core objects in an enterprise CRM data model?',
+    answer:
+      'An enterprise CRM data model centers on five core objects: Accounts (companies), Contacts (individual people), Leads (unqualified inbound interest), Opportunities (active revenue deals), and Cases (support tickets). Large teams also add custom objects like Subscriptions, Licenses, or Service Contracts linked directly to each Account.'
+  },
+  {
+    category: 'Architecture',
+    question: 'What is the difference between operational, analytical, and collaborative CRM?',
+    answer:
+      'Operational CRM automates day-to-day workflows like lead routing, email follow-ups, and ticket queues. Analytical CRM mines historical data—usually inside a cloud data warehouse—to predict churn and Lifetime Value. Collaborative CRM shares those unified notes and alerts across sales, marketing, and support so customers never repeat themselves.'
+  },
+  {
+    category: 'Data & Sync',
     question: 'How does an enterprise CRM prevent duplicate customer records?',
     answer:
-      'Modern CRMs use a two-step Identity Resolution engine. First, they match exact keys like verified email addresses, phone numbers, or billing IDs. Second, they score similarity across company names and domains—automatically linking high-confidence matches (95%+) while routing uncertain matches to a human review queue.'
+      'Modern CRMs prevent duplicates using a two-step Identity Resolution engine. First, it links records with 100% certainty using exact keys like verified email addresses, phone numbers, or Stripe customer IDs. Second, it checks company name and domain similarity—auto-merging 95%+ matches while sending gray-area matches to a human review queue.'
   },
   {
+    category: 'Data & Sync',
     question: 'What is Reverse ETL in CRM architecture, and why is it used?',
     answer:
-      'Reverse ETL is the process of syncing calculated insights—such as churn risk scores, product usage trends, or Customer Lifetime Value—from a cloud data warehouse (like Snowflake or BigQuery) back into frontline CRM fields. It keeps heavy analytics out of the CRM database so rep screens stay fast.'
+      'Reverse ETL syncs calculated insights—such as churn risk scores, product usage drops, or Customer Lifetime Value—from a cloud data warehouse (like Snowflake or BigQuery) back into frontline CRM fields. Keeping heavy analytics outside the CRM database ensures rep screens load fast while surfacing live AI signals.'
   },
   {
-    question: 'Why do over 50% of enterprise CRM rollouts struggle or fail?',
+    category: 'AI & Rollout',
+    question: 'How does AI integrate into modern enterprise CRM systems?',
     answer:
-      'Most CRM failures come from workflow friction rather than software bugs: forcing reps to fill out 30 mandatory fields on every deal, accidental customer merges, infinite sync loops with billing systems, slow nightly updates for urgent alerts, and designing the tool solely for executive reporting instead of rep productivity.'
+      'Modern CRMs use AI in three practical ways: summarizing calls and auto-logging meeting notes so reps save 6+ hours a week, scoring leads and predicting renewal risk from product usage patterns, and deflecting routine support questions while escalating urgent VIP issues straight to senior engineers.'
   }
 ];
 
 export const CrmFaqSection: React.FC = () => {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [filter, setFilter] = useState<'All' | 'Architecture' | 'Data & Sync' | 'AI & Rollout'>('All');
+
+  const visibleItems =
+    filter === 'All' ? CRM_FAQ_ITEMS : CRM_FAQ_ITEMS.filter((item) => item.category === filter);
 
   return (
-    <section
-      id="faq"
-      aria-label="Frequently Asked Questions"
-      style={{
-        background: 'linear-gradient(180deg, #0d0d0d 0%, #070707 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        borderRadius: '14px',
-        padding: '2.75rem 3rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1.5rem',
-        scrollMarginTop: '100px'
-      }}
-    >
-      <h2
-        style={{
-          fontSize: 'clamp(1.55rem, 2.5vw, 2rem)',
-          color: '#FFFFFF',
-          margin: 0,
-          letterSpacing: '-0.025em',
-          lineHeight: 1.2
-        }}
-      >
-        Frequently Asked Questions About Enterprise CRM
-      </h2>
+    <section id="faq" className={styles.faqSection} aria-label="Frequently Asked Questions">
+      <div className={styles.faqHeader}>
+        <div>
+          <h2 className={styles.faqTitle}>Frequently Asked Questions About Enterprise CRM</h2>
+          <p className={styles.faqSubtitle}>
+            Direct, scannable answers to the most searched questions about CRM architecture, data models, and integrations.
+          </p>
+        </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-        {CRM_FAQ_ITEMS.map((item, idx) => {
+        <div className={styles.controlsRow}>
+          {(['All', 'Architecture', 'Data & Sync', 'AI & Rollout'] as const).map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => {
+                setFilter(cat);
+                setOpenIdx(0);
+              }}
+              className={`${styles.filterPill} ${filter === cat ? styles.filterPillActive : ''}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.faqList}>
+        {visibleItems.map((item, idx) => {
           const isOpen = openIdx === idx;
           return (
-            <div
-              key={idx}
-              style={{
-                background: '#090909',
-                border: isOpen
-                  ? '1px solid rgba(255, 255, 255, 0.28)'
-                  : '1px solid rgba(255, 255, 255, 0.09)',
-                borderRadius: '10px',
-                overflow: 'hidden',
-                transition: 'border-color 0.2s ease'
-              }}
+            <article
+              key={item.question}
+              className={`${styles.faqCard} ${isOpen ? styles.faqCardOpen : ''}`}
             >
               <button
                 type="button"
+                className={styles.faqTrigger}
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
                 aria-expanded={isOpen}
-                style={{
-                  width: '100%',
-                  background: 'transparent',
-                  border: 'none',
-                  padding: '1.15rem 1.35rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                  cursor: 'pointer',
-                  textAlign: 'left'
-                }}
               >
-                <h3
-                  style={{
-                    fontSize: '1.02rem',
-                    fontWeight: 600,
-                    color: '#FFFFFF',
-                    margin: 0,
-                    lineHeight: 1.4
-                  }}
-                >
-                  {item.question}
-                </h3>
-                <ChevronDown
-                  size={16}
-                  color="#FFFFFF"
-                  style={{
-                    flexShrink: 0,
-                    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 0.25s ease'
-                  }}
-                />
+                <div className={styles.faqLeft}>
+                  <span className={styles.numCircle}>0{idx + 1}</span>
+                  <h3 className={styles.questionText}>{item.question}</h3>
+                </div>
+                <span className={styles.iconCircle} aria-hidden="true">
+                  <ChevronDown size={16} />
+                </span>
               </button>
 
-              {isOpen && (
-                <div
-                  style={{
-                    padding: '0 1.35rem 1.25rem 1.35rem',
-                    fontSize: '0.96rem',
-                    lineHeight: 1.68,
-                    color: 'rgba(255, 255, 255, 0.76)'
-                  }}
-                >
-                  {item.answer}
+              {/* Answer remains in DOM for full SERP/PAA indexing */}
+              <div className={`${styles.answerCollapse} ${isOpen ? styles.answerCollapseOpen : ''}`}>
+                <div className={styles.answerInner}>
+                  <p className={styles.answerBody}>{item.answer}</p>
                 </div>
-              )}
-            </div>
+              </div>
+            </article>
           );
         })}
       </div>
