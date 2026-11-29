@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TopicData } from '../../data/topics';
-import { ArrowLeft, Play, RotateCcw, Activity, ChevronDown, Check } from 'lucide-react';
+import { ArrowLeft, Play, RotateCcw, Activity, ChevronDown } from 'lucide-react';
 import { HeroDistortionCanvas } from '../articles/HeroDistortionCanvas';
 import styles from '../../styles/paymentSettlementHero.module.css';
 
@@ -9,85 +9,87 @@ interface PaymentSettlementHeroProps {
   topic: TopicData;
 }
 
-type CheckoutStage = 'idle' | 'check' | 'security' | 'hold' | 'captured';
-
 export const PaymentSettlementHero: React.FC<PaymentSettlementHeroProps> = ({ topic }) => {
-  const [stage, setStage] = useState<CheckoutStage>('idle');
-  const [requireSecurityCheck, setRequireSecurityCheck] = useState<boolean>(true);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    'Click "Pay $128.00" to trace what happens after you click Pay Now.'
-  );
+  const [forcedAccount, setForcedAccount] = useState<boolean>(true);
+  const [surpriseShipping, setSurpriseShipping] = useState<boolean>(true);
+  const [slowBankCheck, setSlowBankCheck] = useState<boolean>(false);
+  const [activeStep, setActiveStep] = useState<number>(4);
+  const [isSimulating, setIsSimulating] = useState<boolean>(false);
 
-  const handleReset = () => {
-    setStage('idle');
-    setStatusMessage('Reset complete. Ready for a new checkout.');
+  // Calculate funnel retention dynamically based on friction toggles
+  const gate1Remaining = forcedAccount ? 76 : 94;
+  const gate2Remaining = Math.max(12, gate1Remaining - (surpriseShipping ? 31 : 6));
+  const gate3Remaining = Math.max(8, gate2Remaining - (slowBankCheck ? 16 : 5));
+  const gate4Paid = gate3Remaining;
+
+  const handleRunSimulation = () => {
+    if (isSimulating) return;
+    setActiveStep(1);
+    setIsSimulating(true);
   };
 
-  const handlePay = () => {
-    if (stage !== 'idle' && stage !== 'captured') return;
-    setStage('check');
-    setStatusMessage('Checking card details and locking order ID to prevent double charges...');
+  const handleReset = () => {
+    setIsSimulating(false);
+    setForcedAccount(false);
+    setSurpriseShipping(false);
+    setSlowBankCheck(false);
+    setActiveStep(4);
   };
 
   useEffect(() => {
-    if (stage === 'idle' || stage === 'captured') return;
-    let timer: ReturnType<typeof setTimeout>;
-
-    if (stage === 'check') {
-      timer = setTimeout(() => {
-        if (requireSecurityCheck) {
-          setStage('security');
-          setStatusMessage('Your bank requested a quick FaceID / one-time code check...');
-        } else {
-          setStage('hold');
-          setStatusMessage('Low-risk order! Skipping code check — bank placed a $128.00 hold.');
-        }
-      }, 750);
-    } else if (stage === 'security') {
-      timer = setTimeout(() => {
-        setStage('hold');
-        setStatusMessage('Identity confirmed! Bank reserved $128.00 ("Pending" until order ships).');
-      }, 1000);
-    } else if (stage === 'hold') {
-      timer = setTimeout(() => {
-        setStage('captured');
-        setStatusMessage('Order shipped and payment finalized — $128.00 transferred cleanly.');
-      }, 950);
+    if (!isSimulating) return;
+    if (activeStep >= 4) {
+      setIsSimulating(false);
+      return;
     }
+    const timer = setTimeout(() => {
+      setActiveStep((prev) => prev + 1);
+    }, 650);
 
     return () => clearTimeout(timer);
-  }, [stage, requireSecurityCheck]);
+  }, [isSimulating, activeStep]);
 
-  const isRunning = stage !== 'idle' && stage !== 'captured';
-  const stageNum =
-    stage === 'idle' ? 0 : stage === 'check' ? 1 : stage === 'security' ? 2 : stage === 'hold' ? 3 : 4;
-
-  const receiptSteps = [
+  const gates = [
     {
       id: 1,
-      title: '1. Card Checked',
-      sub: stageNum >= 1 ? 'Card valid · Double-charge lock active' : 'Verifies card & prevents duplicate charges'
+      tag: 'Gate 1',
+      title: 'Cart & Details',
+      count: activeStep >= 1 ? gate1Remaining : 100,
+      drop: activeStep >= 1 ? `-${100 - gate1Remaining} left` : '100 start',
+      note: forcedAccount
+        ? '24 shoppers left because they were forced to create an account.'
+        : 'Guest checkout lets almost everyone move forward smoothly.'
     },
     {
       id: 2,
-      title: '2. Bank Security Check',
-      sub: !requireSecurityCheck && stageNum >= 2
-        ? 'Skipped automatically (trusted low-risk device)'
-        : stage === 'security'
-        ? 'Waiting for 6-digit code / FaceID...'
-        : stageNum > 2
-        ? 'Approved by your bank'
-        : 'Optional FaceID or one-time passcode'
+      tag: 'Gate 2',
+      title: 'Shipping & Fees',
+      count: activeStep >= 2 ? gate2Remaining : 0,
+      drop: activeStep >= 2 ? `-${gate1Remaining - gate2Remaining} left` : '—',
+      note: surpriseShipping
+        ? '31 shoppers abandoned after seeing an unexpected $14 shipping fee.'
+        : 'Upfront shipping keeps drop-off minimal.'
     },
     {
       id: 3,
-      title: '3. Money Held (Pending)',
-      sub: stageNum >= 3 ? '$128.00 reserved (5–7 day hold window)' : 'Reserves funds without taking them yet'
+      tag: 'Gate 3',
+      title: 'Bank Check',
+      count: activeStep >= 3 ? gate3Remaining : 0,
+      drop: activeStep >= 3 ? `-${gate2Remaining - gate3Remaining} left` : '—',
+      note: slowBankCheck
+        ? '16 mobile shoppers closed the tab during a slow 4-second bank prompt.'
+        : 'Fast, frictionless bank approval keeps buyers moving.'
     },
     {
       id: 4,
-      title: '4. Payment Finalized',
-      sub: stageNum === 4 ? 'Order shipped — $128.00 settled cleanly' : 'Transfers money once the store ships'
+      tag: 'Gate 4',
+      title: 'Paid & Confirmed',
+      count: activeStep >= 4 ? gate4Paid : 0,
+      drop: activeStep >= 4 ? `${gate4Paid}% finished` : '—',
+      note:
+        gate4Paid >= 75
+          ? 'Clean checkout! Most shoppers completed their order without friction.'
+          : 'Too many obstacles caused over half of buyers to leave before paying.'
     }
   ];
 
@@ -114,125 +116,122 @@ export const PaymentSettlementHero: React.FC<PaymentSettlementHeroProps> = ({ to
           </Link>
         </div>
 
-        {/* Unorthodox 3-Column Settlement Corridor */}
-        <div className={styles.corridorGrid}>
-          {/* Column 1: Editorial & Controls */}
-          <div className={styles.leftCol}>
-            <div>
-              <h1 className={styles.headline}>{topic.name}</h1>
-              <p className={styles.hookText}>
-                What really happens in the 3 seconds after you click "Pay Now" — and why stores hold your money before charging it.
-              </p>
-              <p className={styles.scopeParagraph}>
-                Online checkout coordinates your browser, the store, and two separate banks in seconds. Run a test purchase on the receipt to see every step clearly.
-              </p>
-            </div>
-
-            <div className={styles.controlsStack}>
-              <div className={styles.controlsRow}>
-                <button
-                  type="button"
-                  className={styles.payButton}
-                  onClick={handlePay}
-                  disabled={isRunning}
-                >
-                  {isRunning ? (
-                    <>
-                      <Activity size={14} className="animate-spin" />
-                      <span>Processing...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play size={13} fill="#080808" />
-                      <span>Pay $128.00</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.securityToggleBtn} ${requireSecurityCheck ? styles.securityToggleActive : ''}`}
-                  onClick={() => !isRunning && setRequireSecurityCheck(!requireSecurityCheck)}
-                  disabled={isRunning}
-                  title="Toggle bank security verification prompt"
-                >
-                  <span className={styles.toggleDot} />
-                  <span>Bank Check: <strong>{requireSecurityCheck ? 'ON' : 'OFF'}</strong></span>
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.resetButton}
-                  onClick={handleReset}
-                  title="Reset checkout"
-                  aria-label="Reset checkout"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              </div>
-
-              <div className={styles.liveStatusLine}>
-                <span className={`${styles.liveDot} ${isRunning ? styles.liveDotActive : ''}`} />
-                <span>{statusMessage}</span>
-              </div>
-            </div>
+        {/* Wide Header Row (Single-Line Title + Primary Action) */}
+        <div className={styles.headerRow}>
+          <div className={styles.headerText}>
+            <h1 className={styles.headline}>{topic.name}</h1>
+            <p className={styles.hookText}>
+              Why shoppers leave right before paying — and how each checkout step affects completed orders.
+            </p>
+            <p className={styles.scopeParagraph}>
+              Flip the friction switches below and watch how 100 shoppers move through an online checkout in real time.
+            </p>
           </div>
 
-          {/* Column 2: Tactile Digital Payment Receipt */}
-          <div className={styles.receiptCard}>
-            <div className={styles.receiptHeader}>
-              <span className={styles.receiptOrder}>ORDER #4821 · CHECKOUT RECEIPT</span>
-              <span className={styles.receiptAmount}>$128.00</span>
-            </div>
-
-            <div className={styles.receiptSteps}>
-              {receiptSteps.map((item) => {
-                const isDone = stageNum > item.id || (item.id === 4 && stageNum === 4);
-                const isActive = stageNum === item.id && stage !== 'captured';
-                return (
-                  <div
-                    key={item.id}
-                    className={`${styles.receiptStep} ${isActive ? styles.receiptStepActive : ''} ${isDone ? styles.receiptStepDone : ''}`}
-                  >
-                    <span className={`${styles.stepBadge} ${isDone || isActive ? styles.stepBadgeDone : ''}`}>
-                      {isDone ? <Check size={12} strokeWidth={3} /> : `0${item.id}`}
-                    </span>
-                    <div>
-                      <h2 className={styles.stepTitle}>{item.title}</h2>
-                      <p className={styles.stepSub}>{item.sub}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className={styles.receiptFooter}>
-              <span>DOUBLE-CHARGE GUARD: ON</span>
-              {stage === 'captured' ? (
-                <span className={styles.paidStamp}>PAID · SETTLED</span>
+          <div className={styles.headerControls}>
+            <button
+              type="button"
+              className={styles.runButton}
+              onClick={handleRunSimulation}
+              disabled={isSimulating}
+            >
+              {isSimulating ? (
+                <>
+                  <Activity size={14} className="animate-spin" />
+                  <span>Simulating...</span>
+                </>
               ) : (
-                <span>{isRunning ? 'IN PROGRESS' : 'READY'}</span>
+                <>
+                  <Play size={13} fill="#080808" />
+                  <span>Run 100 Shoppers</span>
+                </>
               )}
+            </button>
+
+            <button
+              type="button"
+              className={styles.resetButton}
+              onClick={handleReset}
+              title="Turn off all friction and reset"
+              aria-label="Reset funnel"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+
+        {/* Streamlined 4-Gate Checkout Funnel */}
+        <div className={styles.funnelCard}>
+          <div className={styles.frictionBar}>
+            <span className={styles.frictionLabel}>Toggle Checkout Obstacles:</span>
+            <div className={styles.frictionPills}>
+              <button
+                type="button"
+                className={`${styles.frictionToggle} ${forcedAccount ? styles.frictionToggleOn : ''}`}
+                onClick={() => setForcedAccount(!forcedAccount)}
+              >
+                <span className={styles.toggleDot} />
+                <span>Forced Account Signup: <strong>{forcedAccount ? 'ON' : 'OFF'}</strong></span>
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.frictionToggle} ${surpriseShipping ? styles.frictionToggleOn : ''}`}
+                onClick={() => setSurpriseShipping(!surpriseShipping)}
+              >
+                <span className={styles.toggleDot} />
+                <span>Surprise $14 Shipping: <strong>{surpriseShipping ? 'ON' : 'OFF'}</strong></span>
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.frictionToggle} ${slowBankCheck ? styles.frictionToggleOn : ''}`}
+                onClick={() => setSlowBankCheck(!slowBankCheck)}
+              >
+                <span className={styles.toggleDot} />
+                <span>Slow Bank Check (4s): <strong>{slowBankCheck ? 'ON' : 'OFF'}</strong></span>
+              </button>
             </div>
           </div>
 
-          {/* Column 3: Plain-English Bank Hold & Safety Telemetry */}
-          <div className={styles.rightCol}>
-            <div className={styles.telemetryTile}>
-              <div className={styles.tileLabel}>Why It Says "Pending"</div>
-              <div className={styles.tileValue}>5–7 Days</div>
-              <p className={styles.tileDesc}>
-                Stores first place a temporary hold on your card, then finalize the charge only when your package ships.
-              </p>
-            </div>
+          <div className={styles.gatesRow}>
+            {gates.map((gate) => (
+              <div
+                key={gate.id}
+                className={`${styles.gateBox} ${activeStep === gate.id ? styles.gateBoxActive : ''}`}
+              >
+                <div>
+                  <div className={styles.gateHeader}>
+                    <span className={styles.gateStepTag}>{gate.tag}</span>
+                    <span className={styles.gateDropTag}>{gate.drop}</span>
+                  </div>
+                  <h2 className={styles.gateTitle}>{gate.title}</h2>
+                </div>
 
-            <div className={styles.telemetryTile}>
-              <div className={styles.tileLabel}>Double-Click Safety</div>
-              <div className={styles.tileValue}>Protected</div>
-              <p className={styles.tileDesc}>
-                Each checkout gets a unique order key — even if Wi-Fi drops and you click Pay twice, you are charged once.
-              </p>
-            </div>
+                <div>
+                  <div className={styles.gateCount}>
+                    {gate.count}
+                    <span className={styles.gateUnit}>/ 100</span>
+                  </div>
+                  <div className={styles.gateBarTrack} style={{ marginTop: '0.55rem' }}>
+                    <div className={styles.gateBarFill} style={{ width: `${gate.count}%` }} />
+                  </div>
+                </div>
+
+                <p className={styles.gateNote}>{gate.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.summaryStrip}>
+            <span className={styles.summaryText}>
+              {forcedAccount || surpriseShipping || slowBankCheck
+                ? 'Tip: Turn off the obstacles above to see how many more shoppers finish paying.'
+                : 'Optimal flow: Removing surprise fees and forced signups maximizes completed orders.'}
+            </span>
+            <span className={styles.conversionBadge}>
+              Completed: {activeStep >= 4 ? gate4Paid : '—'} / 100
+            </span>
           </div>
         </div>
 

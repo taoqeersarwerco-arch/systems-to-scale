@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Systems to Scale — E-commerce: 3-Column Settlement Corridor & Live Receipt
+   Systems to Scale — E-commerce: Streamlined 4-Gate Checkout Funnel Simulator
    Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
    ========================================================================== */
 
@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
   min-height: 92vh;
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
+  background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
   overflow: hidden;
   padding-top: calc(var(--sts-header-height, 52px) + 5rem);
   padding-bottom: 4.5rem;
@@ -22,8 +22,8 @@
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 72% 58% at 50% 45%,
-    rgba(8, 8, 8, 0.72) 0%,
+    ellipse 72% 56% at 50% 35%,
+    rgba(8, 8, 8, 0.74) 0%,
     rgba(8, 8, 8, 0.36) 55%,
     rgba(8, 8, 8, 0) 100%
   );
@@ -79,7 +79,7 @@
 .breadcrumbRow {
   display: flex;
   align-items: center;
-  margin-bottom: 2.75rem;
+  margin-bottom: 2.5rem;
 }
 
 .breadcrumbLink {
@@ -97,30 +97,28 @@
   transform: translateX(-2px);
 }
 
-/* --------------------------------------------------------------------------
-   3-COLUMN SETTLEMENT CORRIDOR
-   -------------------------------------------------------------------------- */
-.corridorGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.82fr);
-  gap: clamp(1.75rem, 3.2vw, 3rem);
-  align-items: center;
+/* Wide Header Row (Single-Line Title + Primary Action) */
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.75rem;
 }
 
-/* Column 1: Editorial & Payment Trigger Controls */
-.leftCol {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+.headerText {
+  max-width: 680px;
 }
 
 .headline {
   font-family: var(--sts-font-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(2.7rem, 4.8vw, 4.2rem);
+  font-size: clamp(2.8rem, 5.2vw, 4.5rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.06;
-  margin: 0 0 1.25rem 0;
+  margin: 0 0 1.2rem 0;
+  white-space: nowrap;
   background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 45%, #888888 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -128,38 +126,31 @@
 }
 
 .hookText {
-  font-size: 1.18rem;
+  font-size: 1.2rem;
   font-weight: 500;
   color: #FFFFFF;
   line-height: 1.6;
-  margin: 0 0 0.9rem 0;
+  margin: 0 0 0.85rem 0;
 }
 
 .scopeParagraph {
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   line-height: 1.65;
   color: var(--sts-muted, #A3A3A3);
   margin: 0;
 }
 
-.controlsStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.controlsRow {
+.headerControls {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  gap: 0.7rem;
 }
 
-.payButton {
+.runButton {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.68rem 1.35rem;
+  padding: 0.7rem 1.4rem;
   border-radius: 9999px;
   background: #FFFFFF;
   color: #080808;
@@ -169,57 +160,15 @@
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.payButton:hover:not(:disabled) {
+.runButton:hover:not(:disabled) {
   background: #E5E5E5;
   transform: translateY(-1px);
   box-shadow: 0 6px 22px rgba(255, 255, 255, 0.2);
 }
 
-.payButton:disabled {
+.runButton:disabled {
   opacity: 0.72;
   cursor: not-allowed;
-}
-
-.securityToggleBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.05rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.8rem;
-  color: var(--sts-muted, #A3A3A3);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.securityToggleBtn:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #FFFFFF;
-}
-
-.securityToggleBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.securityToggleActive {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #FFFFFF;
-}
-
-.toggleDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.securityToggleActive .toggleDot {
-  background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
 }
 
 .resetButton {
@@ -241,188 +190,197 @@
   color: #FFFFFF;
 }
 
-.liveStatusLine {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.84);
-}
-
-.liveDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-  flex-shrink: 0;
-}
-
-.liveDotActive {
-  background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
-  animation: pulseDot 1.4s infinite ease-in-out;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-
-/* Column 2: Tactile Digital Payment Receipt */
-.receiptCard {
-  background: rgba(14, 15, 17, 0.78);
+/* --------------------------------------------------------------------------
+   Streamlined Glass Funnel Stage
+   -------------------------------------------------------------------------- */
+.funnelCard {
+  background: rgba(14, 15, 17, 0.76);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
-  padding: 1.5rem 1.65rem;
+  padding: 1.65rem 1.85rem;
   box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.5rem;
 }
 
-.receiptHeader {
+/* Friction Switches Top Bar */
+.frictionBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
 }
 
-.receiptOrder {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.76rem;
-  color: var(--sts-muted, #A3A3A3);
-}
-
-.receiptAmount {
-  font-family: var(--sts-font-display, sans-serif);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.receiptSteps {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.receiptStep {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.65rem 0.8rem;
-  border-radius: 8px;
-  background: rgba(7, 9, 10, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.25s ease;
-}
-
-.receiptStepActive {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
-.receiptStepDone {
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.stepBadge {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.7);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.68rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.stepBadgeDone {
-  background: #FFFFFF;
-  color: #080808;
-  border-color: #FFFFFF;
-}
-
-.stepTitle {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  margin: 0 0 0.15rem 0;
-}
-
-.stepSub {
-  font-size: 0.76rem;
-  color: var(--sts-muted, #A3A3A3);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.receiptFooter {
-  padding-top: 0.85rem;
-  border-top: 1px dashed rgba(255, 255, 255, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.frictionLabel {
   font-family: var(--sts-font-mono, monospace);
   font-size: 0.72rem;
   color: var(--sts-dim, #737373);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.paidStamp {
-  color: #FFFFFF;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  padding: 2px 10px;
+.frictionPills {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.frictionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  font-size: 0.78rem;
+  color: var(--sts-muted, #A3A3A3);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-/* Column 3: Plain-English Bank Hold & Safety Telemetry */
-.rightCol {
+.frictionToggle:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+.frictionToggleOn {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+}
+
+.toggleDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.frictionToggleOn .toggleDot {
+  background: #FFFFFF;
+  box-shadow: 0 0 8px #FFFFFF;
+}
+
+/* Horizontal 4-Gate Funnel Row */
+.gatesRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.gateBox {
+  background: #07090A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: border-color 0.25s ease;
 }
 
-.telemetryTile {
-  background: rgba(14, 15, 17, 0.68);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 1.15rem 1.25rem;
+.gateBoxActive {
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
-.tileLabel {
+.gateHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gateStepTag {
   font-family: var(--sts-font-mono, monospace);
   font-size: 0.68rem;
   color: var(--sts-dim, #737373);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 0.35rem;
 }
 
-.tileValue {
+.gateDropTag {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.gateTitle {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.gateCount {
   font-family: var(--sts-font-display, sans-serif);
-  font-size: 1.35rem;
+  font-size: 2rem;
   font-weight: 700;
   color: #FFFFFF;
-  margin-bottom: 0.3rem;
+  line-height: 1;
 }
 
-.tileDesc {
-  font-size: 0.8rem;
+.gateUnit {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--sts-dim, #737373);
+  margin-left: 0.35rem;
+}
+
+.gateBarTrack {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.gateBarFill {
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 9999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.32, 1);
+}
+
+.gateNote {
+  font-size: 0.78rem;
   color: var(--sts-muted, #A3A3A3);
   line-height: 1.45;
   margin: 0;
+  min-height: 2.25rem;
+}
+
+/* Bottom Summary Bar */
+.summaryStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.summaryText {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.conversionBadge {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #080808;
+  background: #FFFFFF;
+  padding: 0.35rem 0.95rem;
+  border-radius: 9999px;
 }
 
 /* Scroll Cue */
@@ -460,14 +418,23 @@
   50% { transform: translateY(3px); }
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 980px) {
   .heroContainer {
     min-height: auto;
     padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
   }
 
-  .corridorGrid {
+  .gatesRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .headline {
+    white-space: normal;
+  }
+
+  .gatesRow {
     grid-template-columns: 1fr;
-    gap: 2rem;
   }
 }
