@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Box, Layers, Radio, RotateCcw, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { Box, Layers, Radio, RotateCcw, Sparkles, UserCheck } from 'lucide-react';
 import styles from '../../styles/crm3DLiveDemo.module.css';
 
 interface TimelineEntry {
@@ -12,6 +12,8 @@ interface TimelineEntry {
 
 export const Crm3DLiveDemo: React.FC = () => {
   const [view3D, setView3D] = useState<'isometric' | 'flat'>('isometric');
+  const [workspaceTab, setWorkspaceTab] = useState<'profile' | 'deals' | 'support'>('profile');
+  const [dealStage, setDealStage] = useState<'Discovery' | 'Proposal' | 'Negotiation' | 'Closed-Won'>('Proposal');
 
   // 3 Live CRM Workarounds
   const [stitchingOn, setStitchingOn] = useState(true);
@@ -243,10 +245,6 @@ export const Crm3DLiveDemo: React.FC = () => {
       {/* Header + 3D View Switcher */}
       <div className={styles.topHeader}>
         <div className={styles.headerLeft}>
-          <div className={styles.eyebrowRow}>
-            <span className={styles.liveDot} />
-            <span>3D Live Demo CRM // Interactive Engine</span>
-          </div>
           <h2 className={styles.demoTitle}>
             Test a Working CRM Under the Hood
           </h2>
@@ -427,55 +425,133 @@ export const Crm3DLiveDemo: React.FC = () => {
             <div className={styles.engineLog}>{engineLog}</div>
           </div>
 
-          {/* RIGHT 3D PLANE: Live Demo CRM Record */}
+          {/* RIGHT 3D PLANE: Real Working Demo CRM Workspace */}
           <div className={styles.planeRight}>
             <div className={styles.planeHeader}>
               <span className={styles.planeTag}>
                 <UserCheck size={13} />
-                <span>3. Live CRM Record</span>
+                <span>3. Live CRM Workspace</span>
               </span>
-              <span className={styles.planeBadge}>
-                <ShieldCheck size={11} style={{ display: 'inline', marginRight: 4 }} />
-                LIVE
-              </span>
-            </div>
-
-            <div className={styles.profileCard}>
-              <div className={styles.profileTop}>
-                <div>
-                  <div className={styles.profileName}>Alex Rivera</div>
-                  <div className={styles.profileCompany}>Acme Global · alex@acmeglobal.com</div>
-                </div>
-                <span className={`${styles.healthBadge} ${healthScore < 70 ? styles.healthBadgeRisk : ''}`}>
-                  Health: {healthScore}%
-                </span>
-              </div>
-
-              <div className={styles.profileMetrics}>
-                <div className={styles.miniMetric}>
-                  <span className={styles.miniLabel}>Contract</span>
-                  <span className={styles.miniVal}>{dealValue}</span>
-                </div>
-                <div className={styles.miniMetric}>
-                  <span className={styles.miniLabel}>Records</span>
-                  <span className={styles.miniVal}>{profileCount}</span>
-                </div>
-                <div className={styles.miniMetric}>
-                  <span className={styles.miniLabel}>Sync</span>
-                  <span className={styles.miniVal}>{syncGuardOn ? 'Protected' : 'At Risk'}</span>
-                </div>
+              <div style={{ display: 'flex', gap: '0.25rem' }}>
+                {(['profile', 'deals', 'support'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setWorkspaceTab(tab)}
+                    style={{
+                      background: workspaceTab === tab ? '#ffffff' : 'rgba(255,255,255,0.07)',
+                      color: workspaceTab === tab ? '#080808' : 'rgba(255,255,255,0.68)',
+                      border: 'none',
+                      borderRadius: '4px',
+                      padding: '0.22rem 0.5rem',
+                      fontSize: '0.66rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textTransform: 'capitalize'
+                    }}
+                  >
+                    {tab}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className={styles.timelineBox}>
-              <div className={styles.timelineTitle}>Live Unified Customer Timeline</div>
-              {timeline.map((item) => (
-                <div key={item.id} className={styles.timelineItem}>
-                  <span>{item.label}</span>
-                  <span className={styles.timelineTag}>{item.impact}</span>
+            {workspaceTab === 'profile' && (
+              <>
+                <div className={styles.profileCard}>
+                  <div className={styles.profileTop}>
+                    <div>
+                      <div className={styles.profileName}>Alex Rivera</div>
+                      <div className={styles.profileCompany}>Acme Global · alex@acmeglobal.com</div>
+                    </div>
+                    <span className={`${styles.healthBadge} ${healthScore < 70 ? styles.healthBadgeRisk : ''}`}>
+                      Health: {healthScore}%
+                    </span>
+                  </div>
+
+                  <div className={styles.profileMetrics}>
+                    <div className={styles.miniMetric}>
+                      <span className={styles.miniLabel}>Contract</span>
+                      <span className={styles.miniVal}>{dealValue}</span>
+                    </div>
+                    <div className={styles.miniMetric}>
+                      <span className={styles.miniLabel}>Records</span>
+                      <span className={styles.miniVal}>{profileCount}</span>
+                    </div>
+                    <div className={styles.miniMetric}>
+                      <span className={styles.miniLabel}>Sync</span>
+                      <span className={styles.miniVal}>{syncGuardOn ? 'Protected' : 'At Risk'}</span>
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
+
+                <div className={styles.timelineBox}>
+                  <div className={styles.timelineTitle}>Live Customer Timeline</div>
+                  {timeline.map((item) => (
+                    <div key={item.id} className={styles.timelineItem}>
+                      <span>{item.label}</span>
+                      <span className={styles.timelineTag}>{item.impact}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {workspaceTab === 'deals' && (
+              <div className={styles.timelineBox}>
+                <div className={styles.profileCard}>
+                  <div className={styles.profileTop}>
+                    <div>
+                      <div className={styles.profileName}>Acme Global Expansion</div>
+                      <div className={styles.profileCompany}>{dealValue} · Stage: {dealStage}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.resetBtn}
+                      onClick={() => {
+                        const stages: Array<'Discovery' | 'Proposal' | 'Negotiation' | 'Closed-Won'> = [
+                          'Discovery',
+                          'Proposal',
+                          'Negotiation',
+                          'Closed-Won'
+                        ];
+                        const next = stages[(stages.indexOf(dealStage) + 1) % stages.length];
+                        setDealStage(next);
+                        triggerPulse();
+                        setEngineLog(`Deal moved to "${next}". ${stageGateOn ? 'Saved cleanly with stage-gate check.' : 'Blocked by 30-field form!'}`);
+                      }}
+                    >
+                      Advance &rarr;
+                    </button>
+                  </div>
+                </div>
+                <div className={styles.timelineItem}>
+                  <span>Starlight Tech — Team Rollout</span>
+                  <span className={styles.timelineTag}>$28,000 · Proposal</span>
+                </div>
+                <div className={styles.timelineItem}>
+                  <span>Vertex Dynamics — Pilot</span>
+                  <span className={styles.timelineTag}>$15,000 · Discovery</span>
+                </div>
+              </div>
+            )}
+
+            {workspaceTab === 'support' && (
+              <div className={styles.timelineBox}>
+                <div className={styles.timelineItem} style={{ borderColor: queueRank.includes('#1') ? 'rgba(255,255,255,0.45)' : undefined }}>
+                  <span>Acme Global: Invoice &amp; Billing</span>
+                  <span className={styles.timelineTag}>{queueRank}</span>
+                </div>
+                <div className={styles.timelineItem}>
+                  <span>Starlight Tech: Add 15 seats</span>
+                  <span className={styles.timelineTag}>#2 Normal</span>
+                </div>
+                <div className={styles.timelineItem}>
+                  <span>Vertex: Receipt download</span>
+                  <span className={styles.timelineTag}>AI Answered</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

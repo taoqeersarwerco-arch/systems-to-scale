@@ -81,12 +81,6 @@ export const ArticleDetailPage: React.FC = () => {
                 id={`mechanism-0${secIdx + 1}`}
                 className={layoutStyles.mechanismCard}
               >
-                {sec.badge && (
-                  <div className={layoutStyles.partBadge}>
-                    <span>{sec.badge}</span>
-                  </div>
-                )}
-
                 <h2 className={layoutStyles.sectionTitle}>
                   {sec.title}
                 </h2>

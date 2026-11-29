@@ -26,37 +26,23 @@ const DEFAULT_SPECS: SpecItem[] = [
 export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = ({
   answerIsland,
   keyTakeaways,
-  specs = DEFAULT_SPECS,
-  rfcCode = 'CRM-CORE'
+  specs = DEFAULT_SPECS
 }) => {
   return (
     <section className={styles.cockpitContainer} aria-label="Executive Architectural Summary">
-      {/* Top Header Row (Matches Topic Sim Headers) */}
+      {/* Top Header Row */}
       <div className={styles.cockpitHeader}>
         <div className={styles.cockpitHeaderLeft}>
-          <div>
-            <span className="sts-badge sts-badge-steel" style={{ marginBottom: '0.4rem' }}>
-              At a Glance // System Blueprint
-            </span>
-          </div>
           <h2 className={styles.cockpitTitle}>
             How an Enterprise CRM Actually Runs Under the Hood
           </h2>
         </div>
-
-        <div className={styles.telemetryStatus}>
-          <span className={styles.statusPulseDot} />
-          <span>LIVE MODEL // INTERACTIVE GUIDE</span>
-        </div>
       </div>
 
-      {/* Recessed Inner Stage (Direct match to Topic Detail Sim Viewport) */}
+      {/* Recessed Inner Stage */}
       <div className={styles.innerStage}>
-        {/* Left Column: Direct LLM/GEO Answer Island Definition */}
+        {/* Left Column: Direct Plain-English Summary */}
         <div className={styles.answerColumn}>
-          <div className={styles.sectionLabel}>
-            // The Plain-English Summary
-          </div>
           <p className={styles.answerText}>
             {answerIsland}
           </p>
@@ -77,12 +63,9 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
           )}
         </div>
 
-        {/* Right Column: Architectural Telemetry Spec Sheet */}
+        {/* Right Column: System Snapshot */}
         <div className={styles.specsColumn}>
           <div>
-            <div className={styles.sectionLabel} style={{ marginBottom: '1rem' }}>
-              // System Snapshot
-            </div>
             <div className={styles.specsList}>
               {specs.map((spec, idx) => (
                 <div key={idx} className={styles.specRow}>
@@ -91,10 +74,6 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className={styles.auditFooter}>
-            GUIDE: {rfcCode} · Built from real-world CRM production patterns.
           </div>
         </div>
       </div>

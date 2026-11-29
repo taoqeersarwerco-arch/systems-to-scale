@@ -290,25 +290,29 @@
 }
 
 /* ============================================================================
-   Right Column: Live 3D Exploded Mechanism Stack
+   Right Column: 3D-Tilted Interactive Mini-CRM Workspace
    ============================================================================ */
 
 .heroRight {
-  perspective: 1300px;
+  perspective: 1400px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 360px;
+  min-height: 380px;
 }
 
-.stack3D {
+.crmWindow3D {
   width: 100%;
-  max-width: 460px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
+  max-width: 500px;
+  background: linear-gradient(155deg, #131313 0%, #070707 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  overflow: hidden;
   transform-style: preserve-3d;
-  transition: transform 0.22s ease-out;
+  transition: transform 0.22s ease-out, box-shadow 0.3s ease;
+  box-shadow:
+    0 34px 72px -20px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   animation: float3D 6.5s ease-in-out infinite;
 }
 
@@ -317,89 +321,192 @@
     margin-top: 0px;
   }
   50% {
-    margin-top: -8px;
+    margin-top: -7px;
   }
 }
 
-.layerCard {
-  background: linear-gradient(145deg, rgba(20, 20, 20, 0.94) 0%, rgba(9, 9, 9, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  padding: 1.15rem 1.35rem;
+.crmTopBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  padding: 0.75rem 1.1rem;
+  background: #0c0c0c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 0.75rem;
+}
+
+.crmBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.crmTabs {
+  display: flex;
+  gap: 0.25rem;
+  background: #050505;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.crmTab {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 4px;
   cursor: pointer;
-  text-align: left;
-  box-shadow:
-    0 22px 42px -18px rgba(0, 0, 0, 0.92),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: all 0.2s ease;
 }
 
-.layerTop {
-  transform: translateZ(48px);
+.crmTab:hover {
+  color: #FFFFFF;
 }
 
-.layerMid {
-  transform: translateZ(26px);
-  border-color: rgba(255, 255, 255, 0.34);
-  background: linear-gradient(145deg, rgba(28, 28, 28, 0.96) 0%, rgba(12, 12, 12, 0.98) 100%);
-  box-shadow:
-    0 28px 56px -16px rgba(0, 0, 0, 0.95),
-    0 0 28px -12px rgba(255, 255, 255, 0.14);
+.crmTabActive {
+  background: #FFFFFF;
+  color: #080808;
 }
 
-.layerBot {
-  transform: translateZ(6px);
-}
-
-.layerCard:hover {
-  border-color: rgba(255, 255, 255, 0.55);
-  transform: translateZ(62px) translateY(-2px);
-}
-
-.layerLeft {
+.crmBody {
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1rem;
+  min-height: 270px;
 }
 
-.layerStep {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.66rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+.contactHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.layerTitle {
-  font-size: 0.98rem;
+.contactName {
+  font-size: 1.08rem;
   font-weight: 700;
   color: #FFFFFF;
 }
 
-.layerDetail {
+.contactMeta {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 0.2rem;
 }
 
-.layerPill {
+.healthPill {
   font-family: var(--sts-font-mono, monospace);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 0.28rem 0.65rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  white-space: nowrap;
+  background: #FFFFFF;
+  color: #080808;
   flex-shrink: 0;
 }
 
-.layerMid .layerPill {
+.contactFields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.fieldBox {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.fieldLabel {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.48);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fieldVal {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-top: 0.15rem;
+}
+
+.activityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.activityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #090909;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.activityTime {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.dealRow {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  padding: 0.8rem 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dealInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dealTitle {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.dealSub {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.stageBtn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.stageBtn:hover {
   background: #FFFFFF;
   color: #080808;
-  border-color: #FFFFFF;
 }

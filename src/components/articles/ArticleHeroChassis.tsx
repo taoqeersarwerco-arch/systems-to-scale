@@ -14,29 +14,32 @@ export interface ArticleHeroChassisProps {
   readingTime?: string;
 }
 
+const DEAL_STAGES = ['Discovery', 'Proposal', 'Negotiation', 'Closed-Won'];
+
 export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   topic,
   topicSlug,
-  type = 'Pillar',
   title,
   standfirst,
   publishDate = 'Nov 02, 2026',
   readingTime = '12 min read'
 }) => {
-  const [tilt, setTilt] = useState({ rotateX: 4, rotateY: -10 });
+  const [tilt, setTilt] = useState({ rotateX: 3, rotateY: -8 });
+  const [crmTab, setCrmTab] = useState<'contacts' | 'deals' | 'support'>('contacts');
+  const [acmeStageIdx, setAcmeStageIdx] = useState(1);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rotateX: Number((-y * 12).toFixed(2)),
-      rotateY: Number((x * 16 - 6).toFixed(2))
+      rotateX: Number((-y * 10).toFixed(2)),
+      rotateY: Number((x * 14 - 5).toFixed(2))
     });
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rotateX: 4, rotateY: -10 });
+    setTilt({ rotateX: 3, rotateY: -8 });
   };
 
   const scrollToSection = (id: string) => {
@@ -53,21 +56,18 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* 1. Living Atmospheric Distortion Canvas in Deep Background */}
+      {/* Living Atmospheric Distortion Canvas */}
       <HeroDistortionCanvas />
-
-      {/* 2. Atmospheric Reading Pocket */}
       <div className={styles.readingPocket} aria-hidden="true" />
 
-      {/* 3. 4-Corner Observatory Reticles */}
+      {/* 4-Corner Observatory Reticles */}
       <div className={styles.reticleTl} aria-hidden="true" />
       <div className={styles.reticleTr} aria-hidden="true" />
       <div className={styles.reticleBl} aria-hidden="true" />
       <div className={styles.reticleBr} aria-hidden="true" />
 
-      {/* 4. Foreground Content */}
       <div className={styles.innerContainer}>
-        {/* Top Breadcrumb + Consolidated Metadata */}
+        {/* Clean Top Breadcrumb + Date/Read Time */}
         <div className={styles.breadcrumbRow}>
           <Link to={`/topics/${topicSlug}`} className={styles.backLink}>
             <ArrowLeft size={14} />
@@ -75,7 +75,6 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           </Link>
 
           <div className={styles.metaCluster}>
-            <span className={styles.pillarTag}>{type} Guide</span>
             <span className={styles.metaInlineItem}>
               <Clock size={13} />
               <span>{readingTime}</span>
@@ -87,15 +86,10 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           </div>
         </div>
 
-        {/* 2-Column 3D-Alive Hero Grid */}
+        {/* 2-Column Hero Grid */}
         <div className={styles.heroGrid}>
-          {/* Left Column: Sharp Editorial Hierarchy */}
+          {/* Left Column: Clean Title, Standfirst & Actions (No Noise Labels) */}
           <div className={styles.heroLeft}>
-            <div className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} />
-              <span>{topic} &amp; CRM Systems</span>
-            </div>
-
             <h1 className={styles.headline}>{title}</h1>
 
             <p className={styles.standfirst}>{standfirst}</p>
@@ -136,52 +130,152 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Mouse-Reactive 3D Exploded CRM Stack */}
+          {/* Right Column: 3D-Tilted Real Mini-CRM Workspace */}
           <div className={styles.heroRight}>
             <div
-              className={styles.stack3D}
+              className={styles.crmWindow3D}
               style={{
                 transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`
               }}
             >
-              <button
-                type="button"
-                className={`${styles.layerCard} ${styles.layerTop}`}
-                onClick={() => scrollToSection('demo-3d')}
-              >
-                <div className={styles.layerLeft}>
-                  <span className={styles.layerStep}>Layer 01 // Ingress</span>
-                  <span className={styles.layerTitle}>Live Customer Signals</span>
-                  <span className={styles.layerDetail}>Web cookies, emails, Stripe &amp; support tickets</span>
+              {/* Mini-CRM Top Navigation */}
+              <div className={styles.crmTopBar}>
+                <div className={styles.crmBrand}>
+                  <span className={styles.eyebrowDot} />
+                  <span>Acme CRM</span>
                 </div>
-                <span className={styles.layerPill}>LIVE STREAM</span>
-              </button>
 
-              <button
-                type="button"
-                className={`${styles.layerCard} ${styles.layerMid}`}
-                onClick={() => scrollToSection('workbench')}
-              >
-                <div className={styles.layerLeft}>
-                  <span className={styles.layerStep}>Layer 02 // Identity Core</span>
-                  <span className={styles.layerTitle}>One Golden Profile</span>
-                  <span className={styles.layerDetail}>Alex Rivera · Acme Global · Health 92%</span>
+                <div className={styles.crmTabs}>
+                  <button
+                    type="button"
+                    className={`${styles.crmTab} ${crmTab === 'contacts' ? styles.crmTabActive : ''}`}
+                    onClick={() => setCrmTab('contacts')}
+                  >
+                    Contacts
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.crmTab} ${crmTab === 'deals' ? styles.crmTabActive : ''}`}
+                    onClick={() => setCrmTab('deals')}
+                  >
+                    Deals
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.crmTab} ${crmTab === 'support' ? styles.crmTabActive : ''}`}
+                    onClick={() => setCrmTab('support')}
+                  >
+                    Support
+                  </button>
                 </div>
-                <span className={styles.layerPill}>STITCHED</span>
-              </button>
+              </div>
 
-              <button
-                type="button"
-                className={`${styles.layerCard} ${styles.layerBot}`}
-                onClick={() => scrollToSection('mechanism-05')}
-              >
-                <div className={styles.layerLeft}>
-                  <span className={styles.layerStep}>Layer 03 // Action Engine</span>
-                  <span className={styles.layerTitle}>Priority Queues &amp; Safe Sync</span>
-                  <span className={styles.layerDetail}>Instant routing + loop-proof updates</span>
-                </div>
-                <span className={styles.layerPill}>PROTECTED</span>
-              </button>
+              {/* Mini-CRM Live Content */}
+              <div className={styles.crmBody}>
+                {crmTab === 'contacts' && (
+                  <>
+                    <div className={styles.contactHeader}>
+                      <div>
+                        <div className={styles.contactName}>Alex Rivera</div>
+                        <div className={styles.contactMeta}>CTO · Acme Global · alex@acmeglobal.com</div>
+                      </div>
+                      <span className={styles.healthPill}>Health 92%</span>
+                    </div>
+
+                    <div className={styles.contactFields}>
+                      <div className={styles.fieldBox}>
+                        <div className={styles.fieldLabel}>Plan</div>
+                        <div className={styles.fieldVal}>$64,000/yr</div>
+                      </div>
+                      <div className={styles.fieldBox}>
+                        <div className={styles.fieldLabel}>Owner</div>
+                        <div className={styles.fieldVal}>Sarah Chen</div>
+                      </div>
+                      <div className={styles.fieldBox}>
+                        <div className={styles.fieldLabel}>Sources</div>
+                        <div className={styles.fieldVal}>4 Linked</div>
+                      </div>
+                    </div>
+
+                    <div className={styles.activityList}>
+                      <div className={styles.activityRow}>
+                        <span>Paid Stripe renewal invoice</span>
+                        <span className={styles.activityTime}>2m ago</span>
+                      </div>
+                      <div className={styles.activityRow}>
+                        <span>Viewed enterprise pricing page (3x)</span>
+                        <span className={styles.activityTime}>18m ago</span>
+                      </div>
+                      <div className={styles.activityRow}>
+                        <span>Support ticket #902 resolved</span>
+                        <span className={styles.activityTime}>1d ago</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {crmTab === 'deals' && (
+                  <>
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>Acme Global — Annual Expansion</span>
+                        <span className={styles.dealSub}>$64,000 · Stage: {DEAL_STAGES[acmeStageIdx]}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.stageBtn}
+                        onClick={() => setAcmeStageIdx((i) => (i + 1) % DEAL_STAGES.length)}
+                      >
+                        Advance Stage &rarr;
+                      </button>
+                    </div>
+
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>Starlight Tech — Team Rollout</span>
+                        <span className={styles.dealSub}>$28,000 · Stage: Proposal</span>
+                      </div>
+                      <span className={styles.activityTime}>Owner: M. Lee</span>
+                    </div>
+
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>Vertex Dynamics — Pilot</span>
+                        <span className={styles.dealSub}>$15,000 · Stage: Discovery</span>
+                      </div>
+                      <span className={styles.activityTime}>Owner: S. Chen</span>
+                    </div>
+                  </>
+                )}
+
+                {crmTab === 'support' && (
+                  <>
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>#1 Urgent: Invoice payment failed</span>
+                        <span className={styles.dealSub}>Acme Global · Routed to Senior Billing</span>
+                      </div>
+                      <span className={styles.healthPill}>P1</span>
+                    </div>
+
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>#2 Add 15 new team seats</span>
+                        <span className={styles.dealSub}>Starlight Tech · Assigned to Account Mgr</span>
+                      </div>
+                      <span className={styles.activityTime}>12m wait</span>
+                    </div>
+
+                    <div className={styles.dealRow}>
+                      <div className={styles.dealInfo}>
+                        <span className={styles.dealTitle}>#3 Where can I download my receipt?</span>
+                        <span className={styles.dealSub}>Vertex Dynamics · Answered by AI</span>
+                      </div>
+                      <span className={styles.activityTime}>Resolved</span>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
