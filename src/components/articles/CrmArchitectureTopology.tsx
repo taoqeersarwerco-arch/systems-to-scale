@@ -15,57 +15,57 @@ interface LayerData {
 const LAYERS: LayerData[] = [
   {
     id: 1,
-    title: 'Omnichannel Ingress & Experience',
-    components: 'Seller Workspace, Agent Desktop, Customer Portal, Telephony CTI, Inbound Webhooks',
-    protocol: 'HTTPS / WSS / GraphQL',
-    p99Latency: '85ms',
-    throughput: '4,200 req/sec',
-    failureMode: 'Session timeout on slow mobile networks'
+    title: '1. Where Teams & Customers Interact',
+    components: 'Sales Workspace, Support Desk, Customer Portal, Phone & Email Sync, Website Forms',
+    protocol: 'Live Browser & API Connections',
+    p99Latency: '~85ms response',
+    throughput: '4,200 actions/sec',
+    failureMode: 'Lost notes or timed-out forms on slow mobile connections'
   },
   {
     id: 2,
-    title: 'Event Streaming & Change Ingestion',
-    components: 'Apache Kafka Event Bus, Debezium CDC Connectors, Avro Schema Registry',
-    protocol: 'Kafka Binary Protocol / TLS',
-    p99Latency: '12ms',
+    title: '2. Live Activity & Event Stream',
+    components: 'Event Bus, Instant Webhooks, Format & Schema Checker',
+    protocol: 'Streaming Event Queue',
+    p99Latency: '~12ms capture',
     throughput: '48,000 events/sec',
-    failureMode: 'Poison pill message halting partition consumer'
+    failureMode: 'One malformed message jamming the queue for other updates'
   },
   {
     id: 3,
-    title: 'Identity Resolution & Entity Graph Engine',
-    components: 'Deterministic Matching Keys, Jaro-Winkler Distance Engine, Survivorship Arbitrator',
-    protocol: 'Graph Traversal / In-Memory Redis Cache',
-    p99Latency: '35ms',
-    throughput: '8,500 reconciliations/sec',
-    failureMode: 'False merge contamination across shared corporate domains'
+    title: '3. Profile Stitching Engine (Identity)',
+    components: 'Exact Email/ID Matcher, Smart Name & Domain Similarity, Conflict-Winner Rules',
+    protocol: 'Fast In-Memory Profile Lookup',
+    p99Latency: '~35ms match',
+    throughput: '8,500 checks/sec',
+    failureMode: 'Accidentally merging two different companies that share a similar name'
   },
   {
     id: 4,
-    title: 'Operational CRM Unified Data Model (System of Record)',
-    components: 'PostgreSQL Relational Tables (Accounts, Contacts, Deals, Cases), Row-Level Locks, WAL',
-    protocol: 'PostgreSQL Wire / ACID Strict Locks',
-    p99Latency: '18ms',
-    throughput: '12,000 transactions/sec',
-    failureMode: 'Deadlock on concurrent deal stage updates'
+    title: '4. Core Customer Records (Vault of Truth)',
+    components: 'Companies (Accounts), People (Contacts), Active Deals, Support Cases, Contracts',
+    protocol: 'Locked Relational Database',
+    p99Latency: '~18ms save',
+    throughput: '12,000 saves/sec',
+    failureMode: 'Two reps editing the same deal stage at the exact same millisecond'
   },
   {
     id: 5,
-    title: 'Cloud Data Warehouse & Analytical Intelligence',
-    components: 'Snowflake / BigQuery, Churn Hazard Predictors, Discounted LTV Calculus',
-    protocol: 'Columnar SQL / Lakehouse Delta Engine',
-    p99Latency: '3.2s (Batch Batching)',
-    throughput: '1.2B rows scanned/hr',
-    failureMode: 'Batch latency mistaken for real-time trigger'
+    title: '5. Analytics & AI Brain (Data Warehouse)',
+    components: 'Snowflake / BigQuery, Churn Risk Predictions, Customer Lifetime Value (LTV) Math',
+    protocol: 'Columnar Analytics Engine',
+    p99Latency: 'Minutes to Hours (Heavy Math)',
+    throughput: '1B+ rows analyzed/hr',
+    failureMode: 'Trying to use slow nightly reports for urgent real-time alerts'
   },
   {
     id: 6,
-    title: 'Reverse ETL Activation & Operational State Machines',
-    components: 'Reverse ETL Workers, SLA Priority Min-Heaps, Automated CPQ Discount Dispatchers',
-    protocol: 'Optimistic Version Vectors / Idempotent Webhooks',
-    p99Latency: '140ms',
-    throughput: '6,400 syncs/min',
-    failureMode: 'Bidirectional sync write loop between CRM and ERP'
+    title: '6. Automated Actions & Sync-Back',
+    components: 'Safe Sync-Back Workers, Support Priority Queues, Automated Renewal Alerts',
+    protocol: 'Version-Checked Safe Sync',
+    p99Latency: '~140ms dispatch',
+    throughput: '6,400 updates/min',
+    failureMode: 'CRM and Billing overwriting each other in an endless ping-pong loop'
   }
 ];
 

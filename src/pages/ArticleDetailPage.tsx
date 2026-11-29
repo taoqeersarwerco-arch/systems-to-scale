@@ -42,11 +42,11 @@ export const ArticleDetailPage: React.FC = () => {
         topicSlug={article.topicSlug}
         type={article.type}
         title={article.title}
-        standfirst={article.standfirst}
-        leadParagraph="Enterprise CRM is a distributed operational transaction engine coordinating identity resolution, event streams, and reverse ETL activation across frontline sales, service, and data warehouse meshes."
+        standfirst={article.beginnerStandfirst || article.standfirst}
+        leadParagraph="Behind every smooth sales call or instant support reply sits an engine connecting website clicks, emails, billing records, and AI risk scores into one living customer profile."
         publishDate={article.publishDate || 'Nov 02, 2026'}
         readingTime={article.readingTime || '12 min read'}
-        rfcSpec="RFC-CRM-2026"
+        rfcSpec="CRM DEEP DIVE"
       />
 
       <div className="sts-container">
@@ -57,7 +57,7 @@ export const ArticleDetailPage: React.FC = () => {
               <ArticleExecutiveCockpit
                 answerIsland={detailed.answerIsland}
                 keyTakeaways={detailed.keyTakeaways}
-                rfcCode="RFC-CRM-2026"
+                rfcCode="CRM-CORE"
               />
             </div>
 
@@ -214,7 +214,7 @@ export const ArticleDetailPage: React.FC = () => {
 
                 {/* Failure Modes Interactive Explorer or Standard Data Table */}
                 {sec.table && (
-                  sec.badge === 'Mechanism 05' ? (
+                  sec.badge === 'Part 05' || sec.badge === 'Mechanism 05' ? (
                     <CrmFailureModesExplorer />
                   ) : (
                     <div style={{ marginTop: '1rem', marginBottom: '1rem', overflowX: 'auto' }}>

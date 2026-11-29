@@ -25,7 +25,7 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   leadParagraph,
   publishDate = 'Nov 02, 2026',
   readingTime = '12 min read',
-  rfcSpec = 'RFC-CRM-2026'
+  rfcSpec = 'DEEP DIVE'
 }) => {
   return (
     <section className={styles.heroChassis} aria-label={`${title} Header`}>
@@ -51,9 +51,9 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           </Link>
 
           <div className={styles.breadcrumbRight}>
-            <span>SPEC: {rfcSpec}</span>
+            <span>{rfcSpec}</span>
             <span>//</span>
-            <span className={styles.pillarTag}>{type}</span>
+            <span className={styles.pillarTag}>{type} Guide</span>
           </div>
         </div>
 
@@ -61,7 +61,7 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
         <div className={styles.heroContent}>
           <div className={styles.badgeWrapper}>
             <div className="sts-badge sts-badge-steel">
-              <span>{topic} // Architecture</span>
+              <span>{topic} // How It Works</span>
             </div>
           </div>
 
@@ -94,7 +94,7 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
 
             <div className={styles.verificationStamp}>
               <CheckCircle2 size={13} color="#FFFFFF" />
-              <span>Verified against production RFC specs</span>
+              <span>Interactive Architecture &amp; Field Guide</span>
             </div>
           </div>
         </div>

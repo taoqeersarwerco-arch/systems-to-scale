@@ -15,19 +15,19 @@ export interface ArticleExecutiveCockpitProps {
 }
 
 const DEFAULT_SPECS: SpecItem[] = [
-  { key: 'System Archetype', value: 'Event-Driven SoR / SoA Hybrid' },
-  { key: 'Identity Engine', value: 'Deterministic Graph (Union-Find)' },
-  { key: 'Ingress Protocol', value: 'Bidirectional gRPC / Webhooks' },
-  { key: 'Activation Protocol', value: 'Reverse ETL / CDC Stream' },
-  { key: 'Latency Profile', value: 'p99 < 85ms Event Dispatch' },
-  { key: 'Primary Hazard', value: 'Split-Brain Identity Divergence' }
+  { key: 'Core Architecture', value: 'Record Vault + Live Action Engine' },
+  { key: 'Profile Stitching', value: 'Exact Keys + Fuzzy Confidence Gate' },
+  { key: 'Data Ingress', value: 'Real-Time Events & Webhooks' },
+  { key: 'Analytics Sync', value: 'Warehouse Math -> CRM Sync-Back' },
+  { key: 'Trigger Speed', value: 'Under 100ms for Urgent Alerts' },
+  { key: 'Biggest Risk', value: 'Duplicate Profiles & Sync Loops' }
 ];
 
 export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = ({
   answerIsland,
   keyTakeaways,
   specs = DEFAULT_SPECS,
-  rfcCode = 'RFC-CRM-2026'
+  rfcCode = 'CRM-CORE'
 }) => {
   return (
     <section className={styles.cockpitContainer} aria-label="Executive Architectural Summary">
@@ -36,17 +36,17 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
         <div className={styles.cockpitHeaderLeft}>
           <div>
             <span className="sts-badge sts-badge-steel" style={{ marginBottom: '0.4rem' }}>
-              Answer Island // Architecture Spec Sheet
+              At a Glance // System Blueprint
             </span>
           </div>
           <h2 className={styles.cockpitTitle}>
-            Mechanical Architecture & Deterministic Constraints
+            How an Enterprise CRM Actually Runs Under the Hood
           </h2>
         </div>
 
         <div className={styles.telemetryStatus}>
           <span className={styles.statusPulseDot} />
-          <span>SYS_STATE: AUDITED // DETERMINISTIC</span>
+          <span>LIVE MODEL // INTERACTIVE GUIDE</span>
         </div>
       </div>
 
@@ -55,7 +55,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
         {/* Left Column: Direct LLM/GEO Answer Island Definition */}
         <div className={styles.answerColumn}>
           <div className={styles.sectionLabel}>
-            // Executive Architectural Definition
+            // The Plain-English Summary
           </div>
           <p className={styles.answerText}>
             {answerIsland}
@@ -65,7 +65,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
             <div className={styles.takeawaysGroup}>
               <div className={styles.takeawaysTitle}>
                 <CheckCircle2 size={13} color="#FFFFFF" />
-                <span>Key Operational Takeaways</span>
+                <span>5 Things Every Team Should Know</span>
               </div>
               {keyTakeaways.map((takeaway, idx) => (
                 <div key={idx} className={styles.takeawayItem}>
@@ -81,7 +81,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
         <div className={styles.specsColumn}>
           <div>
             <div className={styles.sectionLabel} style={{ marginBottom: '1rem' }}>
-              // System Telemetry & Ingress Profile
+              // System Snapshot
             </div>
             <div className={styles.specsList}>
               {specs.map((spec, idx) => (
@@ -94,7 +94,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
           </div>
 
           <div className={styles.auditFooter}>
-            STATUS: Formally verified against {rfcCode} enterprise standard.
+            GUIDE: {rfcCode} · Built from real-world CRM production patterns.
           </div>
         </div>
       </div>

@@ -248,31 +248,31 @@ export const CrmInteractiveWorkbench: React.FC = () => {
   ).toFixed(2);
 
   const baselineTickets = [
-    { rank: '#1', client: 'Acme Corp (Global)', tier: 'P1 Enterprise', ltv: '$420,000', score: 3.85 },
-    { rank: '#2', client: 'Starlight Tech', tier: 'P2 Pro', ltv: '$95,000', score: 2.45 },
-    { rank: '#3', client: 'Vertex Dynamics', tier: 'P3 Growth', ltv: '$45,000', score: 1.6 }
+    { rank: '#1', client: 'Acme Corp (Global)', tier: 'Critical Issue', ltv: '$420,000/yr', score: 3.85 },
+    { rank: '#2', client: 'Starlight Tech', tier: 'High Priority', ltv: '$95,000/yr', score: 2.45 },
+    { rank: '#3', client: 'Vertex Dynamics', tier: 'Standard', ltv: '$45,000/yr', score: 1.6 }
   ];
 
   const userScoreNum = parseFloat(calculatedScore);
   const queueWithUser = [
     ...baselineTickets.map((t) => ({ ...t, isTarget: false })),
-    { rank: '#?', client: 'Active Client (Interactive Test)', tier: `P${severity} Severity`, ltv: `$${(contractLtv / 1000).toFixed(0)}k`, score: userScoreNum, isTarget: true }
+    { rank: '#?', client: 'Your Test Customer (Live)', tier: `P${severity} Urgency`, ltv: `$${(contractLtv / 1000).toFixed(0)}k/yr`, score: userScoreNum, isTarget: true }
   ].sort((a, b) => b.score - a.score);
 
   // --------------------------------------------------------------------------
-  // Tab 3: Reverse ETL & Concurrency Guard (Monochrome)
+  // Tab 3: Warehouse Sync-Back & Loop Guard (Monochrome)
   // --------------------------------------------------------------------------
   const [hasConflict, setHasConflict] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'conflict_caught' | 'committed'>('idle');
   const [telemetryLogs, setTelemetryLogs] = useState<string[]>([
-    '[INIT] Reverse ETL pipeline connected to Snowflake & Salesforce SoR',
-    '[READY] Mutex concurrency guard listening on field level: Account_Health_Score__c'
+    '[READY] Data Warehouse connected to Live CRM Account Records.',
+    '[GUARD] Conflict protection active on Health Score & Renewal Risk fields.'
   ]);
 
   const handleRunSync = () => {
     setSyncStatus('syncing');
     setTelemetryLogs((prev) => [
-      `[T+0ms] Ingesting Snowflake ML churn hazard payload (Score: 87.4%)`,
+      `[START] Warehouse calculated Churn Risk = 87.4% for Acme Corp. Sending to CRM...`,
       ...prev
     ]);
 
@@ -280,15 +280,15 @@ export const CrmInteractiveWorkbench: React.FC = () => {
       if (hasConflict) {
         setSyncStatus('conflict_caught');
         setTelemetryLogs((prev) => [
-          `[FAIL-SAFE] Version Vector Mismatch! Sales Rep concurrent edit detected (Row v3 vs Incoming v2). Write quarantined to audit review. Infinite write-loop prevented!`,
-          `[T+180ms] Optimistic Lock Guard tripped: HTTP 409 Conflict`,
+          `[FAIL-SAFE] Conflict caught! A sales rep just saved a newer edit (v3 vs v2). Sync paused for review so nothing gets overwritten or stuck in a loop.`,
+          `[BLOCKED] Safe Sync Guard stopped an accidental overwrite (Conflict 409).`,
           ...prev
         ]);
       } else {
         setSyncStatus('committed');
         setTelemetryLogs((prev) => [
-          `[SUCCESS] Account_Health_Score__c updated to 87.4% (Version Vector v3 -> v4 committed with WAL). Zero race condition.`,
-          `[T+140ms] Idempotency Key verified: idemp_crm_snow_99182`,
+          `[DONE] CRM Health Score updated cleanly to 87.4% (v3 -> v4). No data lost, no sync loop.`,
+          `[VERIFIED] Duplicate-check key confirmed: update applied once only.`,
           ...prev
         ]);
       }
@@ -301,7 +301,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
       <div className={styles.topBar}>
         <div className={styles.topBarTitle}>
           <span className={styles.pulseDot} />
-          <span>CRM ENGINE LAB // PRODUCTION RFC SPEC</span>
+          <span>CRM ENGINE LAB // INTERACTIVE SANDBOX</span>
         </div>
 
         <div className={styles.tabPills}>
@@ -311,7 +311,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
             onClick={() => setActiveTab('identity')}
           >
             <GitMerge size={12} />
-            <span>01. Identity Resolution</span>
+            <span>01. Profile Stitching</span>
           </button>
           <button
             type="button"
@@ -319,7 +319,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
             onClick={() => setActiveTab('sla')}
           >
             <Sliders size={12} />
-            <span>02. Dynamic SLA Heap</span>
+            <span>02. Live Priority Queue</span>
           </button>
           <button
             type="button"
@@ -327,7 +327,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
             onClick={() => setActiveTab('reverse_etl')}
           >
             <RefreshCw size={12} />
-            <span>03. Reverse ETL Guard</span>
+            <span>03. Safe Sync-Back</span>
           </button>
         </div>
       </div>
@@ -341,7 +341,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
           <div>
             <div className={styles.graphHeader}>
               <div className={styles.graphSubtitle}>
-                Observe how disconnected customer touchpoints resolve deterministically and probabilistically into a single canonical Golden Record.
+                Click each step to watch 4 scattered clues—a web visit, an ebook download, a Stripe payment, and a support ticket—get stitched into one Golden Profile.
               </div>
 
               <div className={styles.stepButtonGroup}>
@@ -350,28 +350,28 @@ export const CrmInteractiveWorkbench: React.FC = () => {
                   className={`${styles.stepButton} ${identityStep === 1 ? styles.stepButtonActive : ''}`}
                   onClick={() => setIdentityStep(1)}
                 >
-                  Step 1: Ingest
+                  1. Scattered Clues
                 </button>
                 <button
                   type="button"
                   className={`${styles.stepButton} ${identityStep === 2 ? styles.stepButtonActive : ''}`}
                   onClick={() => setIdentityStep(2)}
                 >
-                  Step 2: Deterministic
+                  2. Exact Email Match
                 </button>
                 <button
                   type="button"
                   className={`${styles.stepButton} ${identityStep === 3 ? styles.stepButtonActive : ''}`}
                   onClick={() => setIdentityStep(3)}
                 >
-                  Step 3: Probabilistic
+                  3. Smart Clue Match
                 </button>
                 <button
                   type="button"
                   className={`${styles.stepButton} ${identityStep === 4 ? styles.stepButtonActive : ''}`}
                   onClick={() => setIdentityStep(4)}
                 >
-                  Step 4: Golden Record
+                  4. Golden Profile
                 </button>
               </div>
             </div>
@@ -379,10 +379,10 @@ export const CrmInteractiveWorkbench: React.FC = () => {
             {/* Canvas Interactive Visualizer */}
             <div className={styles.canvasWrapper}>
               <div className={styles.canvasOverlayBadge}>
-                {identityStep === 1 && 'STATUS: 4 Fragmented Signals Detected'}
-                {identityStep === 2 && 'STATUS: Email Hash Exact Match [Confidence: 1.00]'}
-                {identityStep === 3 && 'STATUS: Jaro-Winkler IP Cluster [Confidence: 0.94]'}
-                {identityStep === 4 && 'STATUS: Consolidated Master Profile [CUST_7741]'}
+                {identityStep === 1 && '4 Unconnected Customer Clues'}
+                {identityStep === 2 && 'Exact Email Match Found [100% Certain]'}
+                {identityStep === 3 && 'Smart Company + Location Match [94% Certain]'}
+                {identityStep === 4 && 'Merged into One Golden Profile [CUST_7741]'}
               </div>
               <canvas ref={canvasRef} width={640} height={280} style={{ width: '100%', height: '100%' }} />
             </div>
@@ -392,19 +392,19 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               <div className={styles.metricCard}>
                 <span className={styles.metricLabel}>Match Confidence</span>
                 <span className={styles.metricValue}>
-                  {identityStep === 1 ? '0.00 (Unlinked)' : identityStep === 2 ? '1.00 (Deterministic)' : '0.94 (Probabilistic)'}
+                  {identityStep === 1 ? '0% (Unlinked)' : identityStep === 2 ? '100% (Exact Key)' : '94% (Smart Match)'}
                 </span>
               </div>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>Survivorship Rule</span>
+                <span className={styles.metricLabel}>Who Wins Conflicts?</span>
                 <span className={styles.metricValue}>
-                  {identityStep === 4 ? 'Billing > ERP, Role > Sales' : 'Pending Resolution'}
+                  {identityStep === 4 ? 'Billing wins Address · Sales wins Role' : 'Waiting for merge'}
                 </span>
               </div>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>False Merge Risk</span>
+                <span className={styles.metricLabel}>Wrong-Merge Risk</span>
                 <span className={styles.metricValue}>
-                  {identityStep === 4 ? '< 0.02% (Quarantine Safe)' : 'Elevated (Pre-gate)'}
+                  {identityStep === 4 ? '< 0.02% (Safe)' : 'Unchecked'}
                 </span>
               </div>
             </div>
@@ -420,8 +420,8 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               <div className={styles.sliderGroup}>
                 <div className={styles.sliderItem}>
                   <div className={styles.sliderHeader}>
-                    <span className={styles.sliderLabel}>Ticket Severity (S)</span>
-                    <span className={styles.sliderVal}>P{severity} {severity === 4 ? 'Critical' : severity === 3 ? 'High' : severity === 2 ? 'Medium' : 'Low'}</span>
+                    <span className={styles.sliderLabel}>Issue Urgency</span>
+                    <span className={styles.sliderVal}>P{severity} — {severity === 4 ? 'Critical' : severity === 3 ? 'High' : severity === 2 ? 'Medium' : 'Low'}</span>
                   </div>
                   <input
                     type="range"
@@ -436,7 +436,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
 
                 <div className={styles.sliderItem}>
                   <div className={styles.sliderHeader}>
-                    <span className={styles.sliderLabel}>Time in Queue (T_wait)</span>
+                    <span className={styles.sliderLabel}>Time Waiting in Queue</span>
                     <span className={styles.sliderVal}>{waitTimeMinutes} mins</span>
                   </div>
                   <input
@@ -452,8 +452,8 @@ export const CrmInteractiveWorkbench: React.FC = () => {
 
                 <div className={styles.sliderItem}>
                   <div className={styles.sliderHeader}>
-                    <span className={styles.sliderLabel}>Account LTV</span>
-                    <span className={styles.sliderVal}>${(contractLtv / 1000).toFixed(0)},000</span>
+                    <span className={styles.sliderLabel}>Customer Annual Value</span>
+                    <span className={styles.sliderVal}>${(contractLtv / 1000).toFixed(0)},000 / yr</span>
                   </div>
                   <input
                     type="range"
@@ -467,15 +467,15 @@ export const CrmInteractiveWorkbench: React.FC = () => {
                 </div>
 
                 <div className={styles.formulaBox}>
-                  <strong>Dynamic Heap Weight:</strong>
-                  <div>P = 0.40(S) + 0.35(T/15) + 0.25(LTV/50k) = <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{calculatedScore}</span></div>
+                  <strong>How the CRM Ranks It:</strong>
+                  <div>Score = Urgency (40%) + Wait Time (35%) + Value (25%) = <span style={{ color: '#FFFFFF', fontWeight: 700 }}>{calculatedScore}</span></div>
                 </div>
               </div>
 
               <div className={styles.queueDisplay}>
                 <div className={styles.queueTitle}>
-                  <span>Real-Time Min-Heap Priority Queue</span>
-                  <span>Calculated Score</span>
+                  <span>Live Support Priority Queue</span>
+                  <span>Priority Score</span>
                 </div>
 
                 {queueWithUser.map((t, idx) => (
@@ -487,7 +487,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
                       <span className={styles.queueRank}>#{idx + 1}</span>
                       <div className={styles.queueClient}>
                         <span>{t.client}</span>
-                        <span className={styles.queueClientSub}>{t.tier} • LTV: {t.ltv}</span>
+                        <span className={styles.queueClientSub}>{t.tier} • {t.ltv}</span>
                       </div>
                     </div>
                     <span className={styles.queueScore}>{t.score.toFixed(2)}</span>
@@ -499,7 +499,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
         )}
 
         {/* ================================================================== */}
-        {/* TAB 3: REVERSE ETL & CONCURRENCY GUARD                             */}
+        {/* TAB 3: WAREHOUSE SYNC-BACK & LOOP GUARD                            */}
         {/* ================================================================== */}
         {activeTab === 'reverse_etl' && (
           <div>
@@ -507,10 +507,10 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               <div className={styles.pipeNode}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#FFFFFF', fontSize: '0.78rem', fontFamily: 'monospace' }}>
                   <Database size={13} />
-                  <span>Snowflake / DWH</span>
+                  <span>Data Warehouse</span>
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Churn ML Model</div>
-                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)' }}>Payload: Hazard 87.4%</div>
+                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Churn Risk Calculator</div>
+                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)' }}>Calculated Risk: 87.4%</div>
               </div>
 
               <div className={styles.pipeConnector}>
@@ -521,10 +521,10 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               <div className={`${styles.pipeNode} ${syncStatus === 'syncing' ? styles.pipeNodeActive : ''}`}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#FFFFFF', fontSize: '0.78rem', fontFamily: 'monospace' }}>
                   <RefreshCw size={13} />
-                  <span>Reverse ETL Worker</span>
+                  <span>Safe Sync Worker</span>
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Idempotency Check</div>
-                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)' }}>Version Vector: v3</div>
+                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Duplicate &amp; Version Guard</div>
+                <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)' }}>Checking version v3</div>
               </div>
 
               <div className={styles.pipeConnector}>
@@ -535,11 +535,11 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               <div className={`${styles.pipeNode} ${syncStatus === 'conflict_caught' ? styles.pipeNodeConflict : syncStatus === 'committed' ? styles.pipeNodeActive : ''}`}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#FFFFFF', fontSize: '0.78rem', fontFamily: 'monospace' }}>
                   <ShieldCheck size={13} />
-                  <span>Frontline CRM (SoR)</span>
+                  <span>Live CRM Record</span>
                 </div>
-                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Account Record</div>
+                <div style={{ fontSize: '0.85rem', color: '#FFFFFF', fontWeight: 600 }}>Acme Corp Profile</div>
                 <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)' }}>
-                  {hasConflict ? 'Concurrent Rep Edit: ACTIVE' : 'State: Nominal'}
+                  {hasConflict ? 'Sales Rep Editing Now' : 'Ready for Update'}
                 </div>
               </div>
             </div>
@@ -552,7 +552,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
                   onChange={(e) => setHasConflict(e.target.checked)}
                   style={{ accentColor: '#FFFFFF', width: 16, height: 16, cursor: 'pointer' }}
                 />
-                <span>Simulate Concurrent Sales Rep Update (Race Condition Trap)</span>
+                <span>Simulate a Sales Rep Editing This Account at the Same Time</span>
               </label>
 
               <button
@@ -562,7 +562,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
                 disabled={syncStatus === 'syncing'}
               >
                 <Play size={12} fill="currentColor" />
-                <span>{syncStatus === 'syncing' ? 'Syncing...' : 'Trigger Reverse ETL Sync'}</span>
+                <span>{syncStatus === 'syncing' ? 'Syncing...' : 'Run Safe Sync-Back'}</span>
               </button>
             </div>
 

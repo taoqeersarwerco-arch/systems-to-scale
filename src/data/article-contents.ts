@@ -46,50 +46,50 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
   'how-enterprise-crm-works': {
     slug: 'how-enterprise-crm-works',
     answerIsland:
-      'Enterprise CRM is a distributed customer operating system coordinating identity, transactional history, and event-driven workflows across sales, marketing, and service. Under the hood, it unifies relational entities (accounts, contacts, opportunities) with immutable event streams, resolving identities across touchpoints and syncing modeled attributes back from data warehouses via reverse ETL to drive frontline operational actions.',
+      'An enterprise CRM is not just a shared address book—it is a live customer operating system. Under the hood, it does two jobs at once: it keeps a rock-solid vault of customer records (companies, contacts, deals, contracts) and runs a real-time action engine that listens to website visits, emails, billing alerts, and support tickets—stitching them into one clean profile and telling your team what to do next.',
     keyTakeaways: [
-      'Dual System Role: Enterprise CRM functions simultaneously as an ACID-compliant System of Record and an event-driven System of Action.',
-      'Entity-Relationship-Event Model: Separates mutable business state (Accounts, Deals) from immutable event streams (Page Viewed, Contract Signed).',
-      'Identity Resolution: Reconciles cross-device touchpoints into canonical golden records using deterministic anchors and probabilistic clustering with strict survivorship rules.',
-      'Reverse ETL Activation: Shifts analytical computation into the lakehouse, syncing scores and churn indicators back to operational reps via activation contracts.',
-      'Failure-Mode Prevention: Over 50% of CRM deployments degrade due to mandatory field fatigue, false identity merges, and bidirectional sync race conditions.'
+      'Two Jobs in One System: A CRM acts as both a Vault of Truth (locked deals, contracts, billing) and a Live Action Engine (routing urgent tickets and alerts in milliseconds).',
+      'Facts vs. Timeline: Smart CRMs separate "what is true right now" (current plan, account owner) from "what happened over time" (every email, click, and invoice) so history never gets overwritten.',
+      'Golden Profile Matching: Scattered clues—like an anonymous browser cookie, a newsletter email, a Stripe payment, and a support ticket—are stitched into one profile using exact keys and smart similarity checks.',
+      'Heavy Math Runs Outside: Modern teams calculate churn risk and Customer Lifetime Value in a cloud data warehouse, then sync only the final scores back to the CRM so screens stay fast.',
+      'Why Rollouts Fail: Over half of CRM projects decay not from software bugs, but from 30-field forms, accidental merges, sync loops, stale nightly data, and tools built for bosses instead of reps.'
     ],
     sections: [
       {
-        badge: 'Mechanism 01',
-        title: 'The Dual Nature of CRM: System of Record vs. System of Action',
+        badge: 'Part 01',
+        title: 'The Two Halves of a CRM: Vault of Truth vs. Action Engine',
         content: [
-          'The most pervasive architectural misconception in enterprise software is treating a CRM as a static relational database where sales representatives log phone calls and notes. In production engineering, an enterprise CRM is a distributed customer operating system operating across untrusted network boundaries.',
-          'A modern CRM must reconcile two fundamentally contradictory operational requirements simultaneously: transactional ACID consistency (System of Record) and asynchronous event-driven workflow execution (System of Action).'
+          'Most people picture a CRM as a giant spreadsheet where salespeople type notes after phone calls. In reality, a modern enterprise CRM—like Salesforce, HubSpot Enterprise, or Dynamics 365—is a live nervous system connecting sales, marketing, billing, and customer support.',
+          'Under the hood, it has to solve two opposite problems at the exact same time: keeping financial and legal facts 100% accurate, while reacting to thousands of customer signals in real time.'
         ],
         subsections: [
           {
-            title: '1. System of Record (SoR)',
+            title: '1. The Vault of Truth (System of Record)',
             content: [
-              'The SoR plane manages durable business entities: Accounts, Contacts, Leads, Opportunities, Products, Price Books, Contracts, and Regulatory Consents. These objects require strict schema validation, field-level security (FLS), role-based access control (RBAC), and transactional finality.',
-              'When an opportunity transitions to "Closed-Won", the transaction must lock rows, validate that required contractual fields are populated, and emit an immutable financial commitment without allowing race conditions.'
+              'This half stores the official facts about your business relationships: Companies (Accounts), People (Contacts), Active Deals (Opportunities), Price Quotes, Contracts, and Privacy Permissions.',
+              'Accuracy here is non-negotiable. When a deal is marked "Closed-Won", the system locks that record, verifies required contract terms are filled in, checks user permissions, and creates a permanent financial commitment—so two reps can never accidentally sell or edit the same contract at the same instant.'
             ]
           },
           {
-            title: '2. System of Action (SoA)',
+            title: '2. The Live Action Engine (System of Action)',
             content: [
-              'The SoA plane is an event-driven runtime. It listens for real-time customer signals—such as web activity, product telemetry, failed invoice webhooks, or support tickets—and evaluates policy rules to dispatch actions.',
-              'Rather than forcing human reps to comb through historical tables, the SoA plane pushes context-aware recommendations, triggers automated webhook sequences, or dynamically reprioritizes customer service queues.'
+              'This half is constantly listening. The moment a customer visits your pricing page three times, misses an invoice payment, or opens an urgent support ticket, the Action Engine catches that signal and decides what happens next.',
+              'Instead of forcing employees to dig through old tables, it automatically routes an emergency ticket to a senior engineer, alerts an account manager about a renewal risk, or triggers an onboarding checklist.'
             ]
           }
         ],
         callout: {
           type: 'note',
-          title: 'Architectural Principle',
-          text: 'Separate immutable events from mutable state. Events answer "what happened" across time; entity tables answer "what is true right now". Blurring this distinction corrupts historical auditability.'
+          title: 'Core Design Rule: Separate Current Facts From Event History',
+          text: 'A healthy CRM keeps two distinct layers: "Current State" tables answer what is true right now (e.g., Acme Corp is on the Pro Plan), while an "Event Timeline" logs every action that ever happened (upgraded on May 2, opened ticket on May 9). Mixing the two destroys your audit trail.'
         }
       },
       {
-        badge: 'Mechanism 02',
-        title: 'Reference System Architecture: Ingress, Identity & Activation',
+        badge: 'Part 02',
+        title: 'How Data Flows Through an Enterprise CRM (The 6-Layer Journey)',
         content: [
-          'To support thousands of concurrent frontline operators across sales, customer success, and service without data drift, enterprise CRM sits within a 6-layer distributed topology.',
-          'Raw behavioral signals arrive through omnichannel ingress endpoints, are normalized across schema registries, resolved into canonical customer graphs, and enriched by analytical data warehouses before triggering frontline actions.'
+          'When a customer clicks a button on your website or sends an email to support, how does that tiny action turn into a smart alert on a rep’s screen in under a second?',
+          'Every large-scale CRM relies on a 6-layer pipeline. Each layer has one clear job—capturing signals, cleaning them, matching them to the right person, updating the official record, running deeper analytics, and triggering frontline actions. Click any layer in the blueprint below to see how it works.'
         ],
         diagramTitle: 'Enterprise CRM 6-Layer Reference Topology',
         diagramAscii: `
@@ -101,142 +101,138 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
                                        v
   +--------------------------------------------------------------------------+
   |                     2. EVENT STREAMING & INGESTION                        |
-  |        Kafka Event Bus  |  CDC Webhooks  |  Schema Registry Versioning   |
+  |        Live Event Bus  |  Instant Webhooks  |  Format Validation         |
   +--------------------------------------------------------------------------+
                                        |
                                        v
   +--------------------------------------------------------------------------+
   |                     3. IDENTITY RESOLUTION ENGINE                         |
-  |   Deterministic Key Match  |  Probabilistic Clustering  |  Survivorship  |
+  |   Exact Key Match  |  Smart Similarity Check  |  Conflict Winner Rules   |
   +--------------------------------------------------------------------------+
                                        |
                                        v
   +--------------------------------------------------------------------------+
   |              4. OPERATIONAL CRM UNIFIED DATA MODEL (SoR)                 |
-  |     Accounts     |    Contacts    |    Opportunities    |     Cases      |
+  |     Accounts     |    Contacts    |    Deals / Opps  |     Cases         |
   +--------------------------------------------------------------------------+
                       ^                                    |
-                      | (Reverse ETL Sync)                 | (Analytical ELT)
+                      | (Safe Sync-Back)                   | (Nightly/Live Copy)
                       v                                    v
   +-----------------------------------+  +-----------------------------------+
-  |   5. DATA WAREHOUSE & ANALYTICS   |  |   6. WORKFLOW & STATE MACHINES    |
-  | Churn Models | LTV | Health Scores|  | CPQ Engine | SLA Heaps | Webhooks |
+  |   5. DATA WAREHOUSE & ANALYTICS   |  |   6. WORKFLOW & ACTION ENGINE     |
+  | Churn Risk | LTV | Health Scores  |  | Quote Rules | Priority Queues     |
   +-----------------------------------+  +-----------------------------------+
         `,
         codeBlock: {
           language: 'json',
-          title: 'Immutable CRM Customer Event Payload Specification',
+          title: 'Example: What a Live Customer Signal Looks Like Under the Hood',
           code: `{
   "event_id": "evt_98f1a23c-7b4d-4e9a",
-  "event_type": "contract.renewal_risk_flagged",
-  "occurred_at": "2026-11-02T14:32:00.000Z",
-  "received_at": "2026-11-02T14:32:00.114Z",
-  "actor": {
-    "system": "lakehouse_ml_service",
-    "model_version": "v4.2.1"
+  "what_happened": "contract.renewal_risk_flagged",
+  "when": "2026-11-02T14:32:00Z",
+  "source": "analytics_health_monitor",
+  "customer": {
+    "company_id": "acc_0019A82Bc91Z",
+    "person_id": "usr_99824f11",
+    "email": "cto@acmeglobal.com"
   },
-  "subject": {
-    "account_id": "acc_0019A82Bc91Z",
-    "canonical_person_id": "usr_99824f11",
-    "primary_email": "cto@acmeglobal.com"
+  "details": {
+    "health_score": 42.8,
+    "cancellation_risk": "87.4% (High)",
+    "main_reason": "Weekly active team seats dropped 34%",
+    "renewal_date": "2027-01-15"
   },
-  "payload": {
-    "current_health_score": 42.8,
-    "churn_hazard_percentile": 87.4,
-    "primary_driver": "weekly_active_seats_dropped_34_percent",
-    "contract_expiration_date": "2027-01-15"
-  },
-  "idempotency_key": "idemp_risk_acc_0019A82Bc91Z_20261102"
+  "duplicate_guard_key": "risk_acc_0019A82Bc91Z_20261102"
 }`
         }
       },
       {
-        badge: 'Mechanism 03',
-        title: 'Identity Resolution: Constructing the Canonical Golden Record',
+        badge: 'Part 03',
+        title: 'Identity Resolution: Turning Scattered Clues Into One "Golden Profile"',
         content: [
-          'In modern customer lifecycles, an individual interacts through multiple fragmented digital channels: an anonymous cookie on marketing landing pages, an email address on whitepaper downloads, an employee ID inside product telemetry, and a company billing address during credit card checkouts.',
-          'Identity resolution is the algorithmic process of merging these disconnected digital breadcrumbs into a single canonical entity graph.'
+          'Think about how one real customer interacts with a business: they browse your website anonymously on Monday, download a guide using a work email on Tuesday, pay via Stripe on Wednesday, and file a support ticket from a personal Gmail on Friday.',
+          'Without an Identity Engine, your CRM ends up with four separate, conflicting records for the same person. Identity resolution is the step-by-step matching system that stitches those breadcrumbs into a single "Golden Profile" without accidentally merging two different customers.'
         ],
         subsections: [
           {
-            title: 'Deterministic Matching',
+            title: '1. Exact Match Keys (100% Certainty)',
             content: [
-              'Deterministic reconciliation relies on absolute, immutable identifiers: corporate tax numbers, validated emails, phone numbers formatted to E.164, and authenticated customer portal user IDs.',
-              'When two incoming payloads carry the exact same verified email or national tax code, the identity engine creates a deterministic link with 100% confidence.'
+              'First, the system checks unique, unmistakable identifiers: verified email addresses, standardized phone numbers, tax IDs, or logged-in user IDs.',
+              'If a Stripe payment and a support ticket both carry the exact same verified email or user ID, the CRM links them immediately with 100% confidence.'
             ]
           },
           {
-            title: 'Probabilistic Matching & Jaro-Winkler Distance',
+            title: '2. Smart Similarity Matching (Catching Typos & Clues)',
             content: [
-              'When explicit keys are absent, the engine applies probabilistic fuzzy matching. It evaluates string distance metrics (such as Jaro-Winkler or Levenshtein distance) across company names, IP geographic coordinates, and corporate web domains.',
-              'If the calculated confidence score exceeds a pre-set threshold (e.g., 0.92), the records are linked. If the score falls into the ambiguity window (0.75 - 0.91), the record is quarantined to a human data stewardship review queue to prevent false-merge contamination.'
+              'When exact IDs are missing—like an anonymous website session or a slight typo ("Acme Global Inc." vs. "Acme Global")—the engine scores how closely names, company domains, and office locations match.',
+              'High-confidence matches (92%+) link automatically. Gray-area matches (75%–91%) are paused in a human review queue so the system never accidentally merges two unrelated people who share a common name.'
             ]
           },
           {
-            title: 'Survivorship & Source Precedence Rules',
+            title: '3. Who Wins When Systems Disagree? (Survivorship Rules)',
             content: [
-              'When source systems supply conflicting values for the same attribute (e.g. ERP reports Billing Address A, while Sales rep types Billing Address B), the CRM must enforce survivorship rules.',
-              'Authoritative ownership is assigned per field: Billing & Accounting always wins on Payment Terms and Tax IDs; Frontline Sales Reps win on Buying Committee Roles and Champion designations.'
+              'Suppose your Billing system says a customer’s address is "Suite 400", while a salesperson typed "Suite 410". Which one should the Golden Profile keep?',
+              'Well-built CRMs assign a clear "owner" to every field: Finance & Billing always wins on tax IDs and invoice addresses, while Sales reps always win on who the decision-maker or champion is.'
             ]
           }
         ]
       },
       {
-        badge: 'Mechanism 04',
-        title: 'The Warehouse Connection: Reverse ETL & Activation Contracts',
+        badge: 'Part 04',
+        title: 'Why Heavy Analytics Lives Outside the CRM (Warehouse + Sync-Back)',
         content: [
-          'Historically, organizations attempted to run heavy machine learning and complex cohort analytics directly inside their operational CRM. This resulted in database lock contention, sluggish page loads, and prohibitive platform license fees.',
-          'The modern paradigm shifts heavy computation to the cloud data warehouse (BigQuery, Snowflake, Databricks). Reverse ETL then synchronizes aggregated insights back into frontline CRM fields as an explicit activation contract.'
+          'A classic mistake companies make is running complex reports, AI churn models, and multi-year revenue math directly inside the CRM database. That slows down every page load for sales and support reps.',
+          'Modern teams split the workload: raw activity and billing history are copied to a cloud data warehouse (like Snowflake or BigQuery) built for massive calculations. Once the warehouse computes each customer’s Health Score or Lifetime Value, a "Reverse ETL" sync-back tool pushes just those simple, actionable flags back onto the rep’s CRM screen.'
         ],
         formula: {
-          expression: 'LTV = \\sum_{t=1}^{T} \\frac{R_t - C_t}{(1 + r)^t}',
-          explanation: 'Discounted Customer Lifetime Value: Where R_t is expected revenue in period t, C_t is the direct cost to serve and retain, r is the corporate discount rate, and T is the contract horizon. Computed in the warehouse and pushed to CRM as an operational tier flag.'
+          expression: 'Customer Lifetime Value (LTV) = Sum over each year of: (Annual Revenue − Support & Serving Costs) ÷ (1 + Discount Rate)^Year',
+          explanation: 'In plain English: the warehouse adds up how much profit a customer brings in over their expected stay, adjusted for time and support costs—then sends a simple "VIP / High Risk" badge back to the CRM.'
         },
         callout: {
           type: 'warning',
-          title: 'The Bidirectional Sync Race Condition Trap',
-          text: 'If the data warehouse writes an Account Health Score back to the CRM, and the CRM triggers an automation that immediately updates the same row, an infinite loop is born. Reverse ETL contracts must specify single-writer field ownership and employ version vector concurrency checks.'
+          title: 'Watch Out for the "Ping-Pong" Sync Loop',
+          text: 'If your Data Warehouse writes a Health Score into the CRM, and the CRM has an automation that immediately edits that same record and sends it back to the warehouse, you create an endless update loop. Safe sync-back rules give every field a single writer and attach version numbers so old updates never overwrite newer ones.'
         }
       },
       {
-        badge: 'Mechanism 05',
-        title: 'Why Conventional Intuition Breaks: The 5 Enterprise Failure Modes',
+        badge: 'Part 05',
+        title: 'Why Over 50% of CRM Rollouts Struggle — And How to Fix Them',
         content: [
-          'Industry benchmarks indicate that over 50% of enterprise CRM implementations either fail to achieve adoption or suffer catastrophic data degradation within 18 months of launch.',
-          'These failures are rarely caused by software bugs. They are architectural failure modes resulting from mismatched incentives and flawed synchronization logic.'
+          'Industry studies consistently show that over half of enterprise CRM rollouts either lose team adoption or fill up with messy, untrusted data within 18 months.',
+          'The culprit is almost never a software bug—it is human friction and broken sync rules. Click through the 5 real-world failure modes below to see what breaks and how great teams fix it.'
         ],
         table: {
-          headers: ['Failure Mode', 'Root Cause', 'Observable Symptom', 'Engineering Control'],
+          headers: ['Failure Mode', 'What Goes Wrong', 'What You See Day-to-Day', 'How Good Teams Fix It'],
           rows: [
             [
-              'The "Mandatory Fields" Trap',
-              'Leadership attempts to force data hygiene by making 30 fields required on stage save.',
-              'Sales reps enter placeholder garbage ("asdf", fake phone numbers) or store deals in personal spreadsheets.',
-              'Tie required fields strictly to discrete stage transitions (e.g. deal size required only at Stage 3).'
+              'The "30 Mandatory Fields" Trap',
+              'Leadership forces reps to fill out 30+ fields just to save an early deal.',
+              'Reps type garbage ("asdf", "555-0000") or track real deals in private spreadsheets.',
+              'Only require fields at the exact stage that needs them (e.g., billing address only at contract stage).'
             ],
             [
-              'False Merge Contamination',
-              'Over-eager probabilistic matching merges distinct customers with common corporate names.',
-              'Sensitive pricing, contract terms, or support tickets leak between competing client accounts.',
-              'Enforce high confidence thresholds (≥0.95) and quarantine ambiguous candidates to human review.'
+              'Accidental Customer Merges',
+              'Loose matching rules merge two different companies with similar names.',
+              'Private pricing, contracts, or support tickets leak between unrelated clients.',
+              'Require 95%+ confidence for auto-merges and send gray-area matches to human review.'
             ],
             [
-              'Bidirectional Sync Race Condition',
-              'Both CRM and ERP claim write authority over customer contact and address data.',
-              'Values oscillate back and forth; last-write-wins overwrites fresh operational updates.',
-              'Establish single-writer field ownership and require correlation IDs and idempotency headers.'
+              'Infinite "Ping-Pong" Sync Loops',
+              'Both the CRM and Billing system try to overwrite the same customer fields.',
+              'Addresses flip back and forth every 30 seconds and fresh rep edits get erased.',
+              'Give every field one clear owner and use version checks to block stale overwrites.'
             ],
             [
-              'Batch Latency Mistaken for Real Time',
-              'Time-critical triggers (e.g. cart abandonment, SLA breach) run on nightly batch ETL.',
-              'Customers receive recovery emails 24 hours after bouncing; high-value SLAs breach before dispatch.',
-              'Deploy event-driven webhooks and Change Data Capture (CDC) streaming for sub-second triggers.'
+              'Yesterday’s Data for Today’s Emergencies',
+              'Urgent alerts wait for a nightly batch update instead of running live.',
+              'A VIP customer cancels before anyone is notified, or a support SLA expires.',
+              'Use live event webhooks for urgent triggers so alerts fire in under a second.'
             ],
             [
-              'Management Surveillance Bias',
-              'CRM is engineered purely as a reporting mechanism for executives rather than a tool of leverage.',
-              'Frontline reps experience high administrative toil with zero personal productivity benefit; system decays.',
-              'Automate meeting/email logging and push proactive contextual recommendations to operators.'
+              'Built for Bosses, Not for Reps',
+              'The CRM demands constant manual typing while giving reps zero help in return.',
+              'Reps hate opening the tool, log bare-minimum notes, and data rots within a year.',
+              'Auto-log emails and calendar meetings, and surface helpful buyer signals right on the rep’s screen.'
             ]
           ]
         }

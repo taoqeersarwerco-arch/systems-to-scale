@@ -15,48 +15,48 @@ interface FailureModeItem {
 const FAILURE_MODES: FailureModeItem[] = [
   {
     id: 1,
-    title: 'The "Mandatory Fields" Data Fatigue Trap',
+    title: 'The "30 Mandatory Fields" Trap',
     shortName: '01. Mandatory Fields',
-    rootCause: 'Executive leadership attempts to enforce complete data entry by making 30+ relational fields required on early deal stage transitions.',
-    observableSymptom: 'Sales reps enter placeholder noise ("asdf", "555-0199", "TBD") or circumvent the CRM by managing high-value pipeline in private spreadsheets.',
-    engineeringControl: 'Stage-gated conditional validation: strictly tie required fields to discrete commercial gates (e.g., deal size required only at Stage 3; legal entity only at Stage 5).',
-    technicalMechanism: 'Implement declarative validation rules that evaluate ISCHANGED(StageName) combined with PRIORVALUE(StageName) rather than universal NOT(ISBLANK()) checks.'
+    rootCause: 'Leadership tries to force clean data by requiring 30+ fields before a sales rep can save a brand-new deal.',
+    observableSymptom: 'Reps type junk like "asdf", "TBD", or fake phone numbers just to hit Save—or keep their real deal notes in private spreadsheets.',
+    engineeringControl: 'Only require fields at the exact stage that needs them (for example, ask for deal size at Discovery, and legal/tax details only at Contract stage).',
+    technicalMechanism: 'Stage-gated rules check which stage the deal is moving into and unlock required fields progressively—keeping early logging under 15 seconds.'
   },
   {
     id: 2,
-    title: 'False Merge Contamination across Customer Tenancies',
+    title: 'Accidental Customer Merges',
     shortName: '02. False Merges',
-    rootCause: 'Over-eager probabilistic clustering links distinct customer entities sharing generic corporate names or shared ISP proxy IP subnets.',
-    observableSymptom: 'Confidential commercial contract terms, discounted rate cards, and sensitive support tickets accidentally leak across competing accounts.',
-    engineeringControl: 'Enforce high confidence thresholds (≥0.95) for automated fusion. Direct all ambiguous candidates (0.75–0.94) into a human stewardship review queue.',
-    technicalMechanism: 'Combine Jaro-Winkler string similarity with strict negative constraints (e.g. conflicting verified VAT tax IDs immediately veto an identity merge).'
+    rootCause: 'Overly loose matching rules merge two completely different companies just because they share a common word like "Apex" or a shared office Wi-Fi IP.',
+    observableSymptom: 'Private pricing, contract terms, or support tickets from one customer accidentally appear inside another customer’s profile.',
+    engineeringControl: 'Require 95%+ match confidence for automatic merges, and route gray-area matches (75%–94%) to a human review queue.',
+    technicalMechanism: 'Negative safety checks automatically block any merge if two records have different verified tax IDs, billing IDs, or corporate domains.'
   },
   {
     id: 3,
-    title: 'Bidirectional Sync Infinite Race Condition Loop',
-    shortName: '03. Bidirectional Sync',
-    rootCause: 'Both CRM and ERP claim simultaneous write authority over customer billing and contact records without single-writer partition boundaries.',
-    observableSymptom: 'Record attributes endlessly oscillate back and forth every 30 seconds; database transaction logs balloon, and fresh frontline updates are silently overwritten.',
-    engineeringControl: 'Establish explicit single-writer field ownership per object. Require version vector concurrency checks and HTTP 409 conflict mitigation.',
-    technicalMechanism: 'Each field carries an authoritative source namespace (e.g. ERP owns Billing_Address__c; CRM owns Buying_Role__c). Sync workers check version vectors before committing.'
+    title: 'Infinite "Ping-Pong" Sync Loops',
+    shortName: '03. Sync Loops',
+    rootCause: 'Both the CRM and the Billing/ERP system try to act as the boss of the same customer address or contact fields at once.',
+    observableSymptom: 'Addresses flip back and forth every 30 seconds, system queues clog up, and fresh updates typed by reps silently disappear.',
+    engineeringControl: 'Assign one clear owner per field (Billing owns invoice address; Sales owns decision-maker role) and attach version numbers to every update.',
+    technicalMechanism: 'Before saving an incoming sync, the CRM checks the record’s version number and rejects any stale update that would overwrite a newer edit.'
   },
   {
     id: 4,
-    title: 'Batch Latency Mistaken for Real-Time Event Processing',
-    shortName: '04. Batch Latency',
-    rootCause: 'Time-critical triggers (e.g., payment failure, high-risk churn signals, contractual SLA timers) are executed via scheduled nightly batch ETL runs.',
-    observableSymptom: 'Critical contract SLAs breach hours before tickets are assigned; churn recovery interventions reach customers days after they have cancelled.',
-    engineeringControl: 'Decouple high-velocity operational triggers from batch pipelines using Change Data Capture (CDC) streaming and sub-second webhook subscribers.',
-    technicalMechanism: 'Deploy Debezium CDC on PostgreSQL write-ahead logs to push row-level mutations into Kafka topics within < 50ms of commit.'
+    title: 'Yesterday’s Data for Today’s Emergencies',
+    shortName: '04. Slow Nightly Sync',
+    rootCause: 'Urgent signals—like a failed payment, a VIP support ticket, or a sudden drop in product usage—wait for a nightly batch report instead of running live.',
+    observableSymptom: 'Support promises expire before anyone sees the ticket, and retention outreach arrives a day after the customer already cancelled.',
+    engineeringControl: 'Keep heavy analytics in nightly/hourly warehouse runs, but wire urgent customer events to live webhooks that fire in under a second.',
+    technicalMechanism: 'When a critical event is committed (like a failed charge or P1 ticket), a live event stream pushes it straight to the action queue in under 50ms.'
   },
   {
     id: 5,
-    title: 'Management Surveillance Bias & Adoption Decay',
+    title: 'Built for Bosses, Not for Reps',
     shortName: '05. Surveillance Bias',
-    rootCause: 'CRM is architected solely as a managerial tracking inspection mechanism for executives rather than a productivity multiplier for operators.',
-    observableSymptom: 'Frontline operators experience extreme administrative toil with zero personal leverage. Data quality decays exponentially within 12 months.',
-    engineeringControl: 'Automate background email and calendar ingestion, and push contextual next-best-action intelligence directly into operator screens.',
-    technicalMechanism: 'Use asynchronous IMAP/Exchange sync and reverse ETL to push pre-scored buying intent signals directly to reps, saving 6+ hours of manual logging weekly.'
+    rootCause: 'The CRM is designed solely as an inspection dashboard for managers, demanding constant manual data entry while giving frontline reps zero help.',
+    observableSymptom: 'Reps spend hours doing busywork, hate opening the CRM, and data quality collapses within 12 months.',
+    engineeringControl: 'Automatically log emails, calendar meetings, and call notes in the background, and show reps live buyer signals right on their screen.',
+    technicalMechanism: 'Background email/calendar sync plus warehouse-computed buyer intent flags save reps 6+ hours of manual typing every week.'
   }
 ];
 
@@ -79,7 +79,7 @@ export const CrmFailureModesExplorer: React.FC = () => {
       <div className={styles.explorerHeader}>
         <div className={styles.explorerTitle}>
           <AlertTriangle size={13} color="#FFFFFF" />
-          <span>Interactive Failure Mode Simulator & Engineering Controls</span>
+          <span>Interactive Failure Simulator // Broken vs. Fixed</span>
         </div>
       </div>
 
@@ -105,12 +105,12 @@ export const CrmFailureModesExplorer: React.FC = () => {
             {isMitigated ? (
               <>
                 <ShieldCheck size={15} color="#FFFFFF" />
-                <span>ENGINEERING CONTROL DEPLOYED // ZERO STATE DECAY</span>
+                <span>FIX APPLIED // HEALTHY SYSTEM</span>
               </>
             ) : (
               <>
                 <AlertTriangle size={15} color="rgba(255,255,255,0.6)" />
-                <span>VULNERABILITY ACTIVE // UNGUARDED FAILURE MODE</span>
+                <span>BROKEN STATE // REAL-WORLD FAILURE</span>
               </>
             )}
           </div>
@@ -123,12 +123,12 @@ export const CrmFailureModesExplorer: React.FC = () => {
             {isMitigated ? (
               <>
                 <RefreshCw size={11} />
-                <span>Simulate Breakdown</span>
+                <span>Show Broken State</span>
               </>
             ) : (
               <>
                 <CheckCircle2 size={11} />
-                <span>Deploy Engineering Control</span>
+                <span>Apply the Fix</span>
               </>
             )}
           </button>
@@ -141,12 +141,12 @@ export const CrmFailureModesExplorer: React.FC = () => {
         {/* Breakdown Details Grid */}
         <div className={styles.detailsGrid}>
           <div className={styles.detailBox}>
-            <span className={styles.detailHeading}>Root Cause Architecture</span>
+            <span className={styles.detailHeading}>What Goes Wrong</span>
             <span className={styles.detailText}>{current.rootCause}</span>
           </div>
 
           <div className={styles.detailBox}>
-            <span className={styles.detailHeading}>Observable Production Breakdown</span>
+            <span className={styles.detailHeading}>What You See Day-to-Day</span>
             <span className={styles.detailText} style={{ color: isMitigated ? 'rgba(255,255,255,0.7)' : '#FFFFFF' }}>
               {current.observableSymptom}
             </span>
@@ -154,7 +154,7 @@ export const CrmFailureModesExplorer: React.FC = () => {
 
           <div className={styles.detailBox} style={{ gridColumn: 'span 2' }}>
             <span className={styles.detailHeading} style={{ color: '#FFFFFF' }}>
-              RFC Engineering Control & Technical Implementation
+              {isMitigated ? 'How It Works Under the Hood (Fix Active)' : 'How Good Teams Fix It'}
             </span>
             <span className={styles.detailText} style={{ color: isMitigated ? '#FFFFFF' : 'rgba(255,255,255,0.85)' }}>
               {isMitigated ? current.technicalMechanism : current.engineeringControl}
