@@ -1,0 +1,127 @@
+/* ============================================================================
+   Article Page 3D-Layered Layout & Generous Spacing
+   Pure Monochromatic (Stark Black & White) Architectural Design
+   ============================================================================ */
+
+.articleContainer {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  padding-top: 2rem;
+}
+
+.sectionsStack {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+
+.mechanismCard {
+  background: linear-gradient(180deg, #0d0d0d 0%, #070707 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 2.75rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  box-shadow:
+    0 24px 56px -20px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  transform: perspective(1200px) translateZ(0);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+  scroll-margin-top: 100px;
+}
+
+.mechanismCard:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  transform: perspective(1200px) translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .mechanismCard {
+    padding: 1.75rem 1.35rem;
+    gap: 1.35rem;
+  }
+
+  .articleContainer {
+    gap: 3.5rem;
+  }
+
+  .sectionsStack {
+    gap: 3rem;
+  }
+}
+
+.partBadge {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.75rem;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.sectionTitle {
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+
+.leadProse {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.leadProse p {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.78;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.subsectionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.subsectionCard {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 1.5rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.85);
+}
+
+.subsectionTitle {
+  font-size: 1.08rem;
+  color: #ffffff;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.subsectionText {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.72);
+}

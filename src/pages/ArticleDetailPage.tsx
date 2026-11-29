@@ -6,10 +6,12 @@ import { GhostLink } from '../components/ui/GhostLink';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
+import { Crm3DLiveDemo } from '../components/articles/Crm3DLiveDemo';
 import { CrmInteractiveWorkbench } from '../components/articles/CrmInteractiveWorkbench';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
+import layoutStyles from '../styles/articlePageLayout.module.css';
 import { ArrowLeft, Clock, Calendar, CheckCircle2, Shield, AlertCircle, AlertTriangle, ExternalLink, HelpCircle, Layers, Info, Activity } from 'lucide-react';
 
 export const ArticleDetailPage: React.FC = () => {
@@ -51,7 +53,7 @@ export const ArticleDetailPage: React.FC = () => {
 
       <div className="sts-container">
         {detailed ? (
-          <div>
+          <div className={layoutStyles.articleContainer}>
             {/* First Section: Executive Cockpit (Answer Island & Architectural Spec Sheet) */}
             <div id="cockpit" style={{ scrollMarginTop: '100px' }}>
               <ArticleExecutiveCockpit
@@ -61,75 +63,61 @@ export const ArticleDetailPage: React.FC = () => {
               />
             </div>
 
-            {/* Second Section: Centerpiece Interactive Simulator */}
+            {/* Second Section: Full 3D Styled Live Demo CRM & Workarounds */}
+            <div id="demo-3d" style={{ scrollMarginTop: '100px' }}>
+              <Crm3DLiveDemo />
+            </div>
+
+            {/* Third Section: Interactive Mechanics Sandbox (Stitching, Queue, Safe Sync) */}
             <div id="workbench" style={{ scrollMarginTop: '100px' }}>
               <CrmInteractiveWorkbench />
             </div>
 
-            {/* Third Section: Long-Form Technical Architecture Deep Dive */}
-            <div
-              style={{
-                maxWidth: '840px',
-                margin: '0 auto',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '3.5rem',
-                fontSize: '1.08rem',
-                lineHeight: 1.75,
-                color: '#E0E0E0'
-              }}
-            >
+            {/* Fourth Section: Long-Form Deep Dive in 3D-Layered Cards */}
+            <div className={layoutStyles.sectionsStack}>
 
             {/* Sections */}
             {detailed.sections.map((sec, secIdx) => (
               <section
                 key={secIdx}
                 id={`mechanism-0${secIdx + 1}`}
-                style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', scrollMarginTop: '100px' }}
+                className={layoutStyles.mechanismCard}
               >
                 {sec.badge && (
-                  <div
-                    style={{
-                      alignSelf: 'flex-start',
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
-                      fontFamily: 'var(--sts-font-mono)',
-                      fontSize: '0.7rem',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      padding: '3px 8px',
-                      borderRadius: '3px',
-                      fontWeight: 600
-                    }}
-                  >
+                  <div className={layoutStyles.partBadge}>
                     <span>{sec.badge}</span>
                   </div>
                 )}
 
-                <h2 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.1rem)', color: '#FFFFFF', margin: '0 0 0.5rem 0', lineHeight: 1.2, letterSpacing: '-0.025em' }}>
+                <h2 className={layoutStyles.sectionTitle}>
                   {sec.title}
                 </h2>
 
-                {sec.content.map((p, pIdx) => (
-                  <p key={pIdx} style={{ margin: 0, lineHeight: 1.75, color: 'rgba(255, 255, 255, 0.85)' }}>
-                    {p}
-                  </p>
-                ))}
+                <div className={layoutStyles.leadProse}>
+                  {sec.content.map((p, pIdx) => (
+                    <p key={pIdx}>
+                      {p}
+                    </p>
+                  ))}
+                </div>
 
-                {/* Subsections */}
-                {sec.subsections && sec.subsections.map((sub, subIdx) => (
-                  <div key={subIdx} style={{ marginTop: '0.75rem', paddingLeft: '1.25rem', borderLeft: '2px solid rgba(255, 255, 255, 0.12)' }}>
-                    <h3 style={{ fontSize: '1.18rem', color: '#FFFFFF', margin: '0 0 0.5rem 0', fontWeight: 600 }}>
-                      {sub.title}
-                    </h3>
-                    {sub.content.map((subP, subPIdx) => (
-                      <p key={subPIdx} style={{ margin: '0 0 0.75rem 0', lineHeight: 1.7, fontSize: '1rem', color: 'rgba(255, 255, 255, 0.7)' }}>
-                        {subP}
-                      </p>
+                {/* Subsections in balanced 3D cards */}
+                {sec.subsections && sec.subsections.length > 0 && (
+                  <div className={layoutStyles.subsectionGrid}>
+                    {sec.subsections.map((sub, subIdx) => (
+                      <div key={subIdx} className={layoutStyles.subsectionCard}>
+                        <h3 className={layoutStyles.subsectionTitle}>
+                          {sub.title}
+                        </h3>
+                        {sub.content.map((subP, subPIdx) => (
+                          <p key={subPIdx} className={layoutStyles.subsectionText}>
+                            {subP}
+                          </p>
+                        ))}
+                      </div>
                     ))}
                   </div>
-                ))}
+                )}
 
                 {/* Architecture Topology / ASCII Diagram */}
                 {sec.diagramAscii && (
