@@ -9,7 +9,7 @@
   min-height: 92vh;
   background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
   overflow: hidden;
-  padding-top: calc(var(--sts-header-height, 52px) + 5rem);
+  padding-top: calc(var(--sts-header-height, 52px) + 5.5rem);
   padding-bottom: 4.5rem;
   display: flex;
   flex-direction: column;
