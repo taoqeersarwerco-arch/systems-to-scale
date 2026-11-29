@@ -293,6 +293,16 @@ export const TopicDetailPage: React.FC = () => {
                 'A safe 30-day plan for onboarding an assistant'
               ]}
             />
+          ) : topic.slug === 'pitch-decks' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How investors scan a 10-slide deck in 2 minutes',
+                'The exact story order from Problem to Ask',
+                'Designing clean charts that prove your point fast',
+                'Stopping PDF & PowerPoint exports from breaking fonts'
+              ]}
+            />
           ) : (
             <div
               style={{

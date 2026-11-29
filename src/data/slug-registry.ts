@@ -486,6 +486,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'pitch deck structure',
     status: 'planned',
     standfirst: 'Narrative pacing, cognitive load distribution, visual hierarchy, and investor mental models.',
+    beginnerStandfirst: 'How investors scan a 10-slide deck in under 2 minutes — and what makes them immediately say "let’s talk".',
     focusQuestion: 'How does an investor process 12 slides in under 2 minutes and decide whether to request a call?',
     ghostLinks: ['pitch-deck-slide-structure', 'deck-data-visualization', 'deck-format-conversion', 'investor-vs-sales-decks', 'how-ad-auctions-work']
   },
@@ -498,6 +499,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'pitch deck slides',
     status: 'planned',
     standfirst: 'Dissecting the canonical 10-slide arc: Problem, Solution, Market, Product, Traction, Business Model, Team, Financials, Competition, The Ask.',
+    beginnerStandfirst: 'The proven 10-slide story order from Problem to Ask — and why putting slides out of order confuses people.',
     focusQuestion: 'Why does disrupting the traditional problem-solution slide sequence increase investor drop-off?',
     ghostLinks: ['how-pitch-decks-work', 'deck-data-visualization']
   },
@@ -510,6 +512,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'data visualisation',
     status: 'planned',
     standfirst: 'Removing chart junk, honest Y-axis scaling, and highlighting the single takeaway per visualization.',
+    beginnerStandfirst: 'How to turn messy spreadsheets into clean, honest charts that prove your point in three seconds.',
     focusQuestion: 'How do you design a cohort retention chart that communicates durability at a glance?',
     ghostLinks: ['how-pitch-decks-work', 'pitch-deck-slide-structure']
   },
@@ -522,6 +525,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'deck format conversion',
     status: 'planned',
     standfirst: 'Font fallback degradation, vector rasterization artifacts, and aspect ratio clipping across Keynote, PowerPoint, and PDF.',
+    beginnerStandfirst: 'Why exporting from Keynote to PowerPoint or PDF blurs your charts and scrambles your fonts — and how to prevent it.',
     focusQuestion: 'Why do beautiful typography and vector graphics distort when converting between slide formats?',
     ghostLinks: ['how-pitch-decks-work', 'pitch-deck-slide-structure']
   },
@@ -534,6 +538,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'investor vs sales deck',
     status: 'planned',
     standfirst: 'Why enterprise buyers demand risk mitigation and ROI proofs while venture capitalists hunt asymmetric upside and market expansion.',
+    beginnerStandfirst: 'Why pitching a customer with an investor deck fails — and what buyers actually want to see instead.',
     focusQuestion: 'Why does pitching enterprise customers with an investor deck result in stalled procurement cycles?',
     ghostLinks: ['how-pitch-decks-work', 'pitch-deck-slide-structure']
   },
