@@ -44,7 +44,7 @@ function extractPublishedArticles() {
 function extractTopics() {
   const src = fs.readFileSync(path.join(ROOT, 'src/data/topics.ts'), 'utf8');
   const topics = [];
-  const blockRegex = /\{\s*id:\s*'[^']+',\s*slug:\s*'([a-z0-9-]+)',\s*title:\s*'([^']+)'[\s\S]*?description:\s*'([^']+)'/g;
+  const blockRegex = /\{\s*slug:\s*'([a-z0-9-]+)',\s*name:\s*'([^']+)',\s*hook:\s*'([^']+)'/g;
   let match;
   while ((match = blockRegex.exec(src)) !== null) {
     topics.push({
