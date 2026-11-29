@@ -9,6 +9,8 @@ interface CalendarConstraintHeroProps {
   topic: TopicData;
 }
 
+const HOURS = ['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM'];
+
 export const CalendarConstraintHero: React.FC<CalendarConstraintHeroProps> = ({ topic }) => {
   const [resolved, setResolved] = useState<boolean>(false);
   const [protectFocus, setProtectFocus] = useState<boolean>(true);
@@ -52,7 +54,7 @@ export const CalendarConstraintHero: React.FC<CalendarConstraintHeroProps> = ({ 
               How smart calendars fix double-bookings automatically — and protect your focus time.
             </p>
             <p className={styles.scopeParagraph}>
-              Two meetings are overlapping at 2:30 PM below. Click <strong>Fix Double-Bookings</strong> to watch priority rules move the lower-priority call without touching your focus block.
+              Look at the calendar below: two meetings are overlapping at 2:30 PM. Click <strong>Fix Double-Bookings</strong> to watch the lower-priority call snap into an open slot.
             </p>
           </div>
 
@@ -80,7 +82,7 @@ export const CalendarConstraintHero: React.FC<CalendarConstraintHeroProps> = ({ 
               type="button"
               className={styles.resetButton}
               onClick={handleReset}
-              title="Bring back overlap"
+              title="Bring back double-booking"
               aria-label="Reset calendar"
             >
               <RotateCcw size={14} />
@@ -88,63 +90,75 @@ export const CalendarConstraintHero: React.FC<CalendarConstraintHeroProps> = ({ 
           </div>
         </div>
 
-        {/* Live Daily Calendar Grid */}
+        {/* Real Calendar Day-Grid View */}
         <div className={styles.calendarCard}>
           <div className={styles.calendarTopBar}>
-            <span className={styles.dayLabel}>Tuesday · Daily Schedule</span>
+            <div className={styles.weekStrip}>
+              <span className={styles.dayChip}>Mon 18</span>
+              <span className={`${styles.dayChip} ${styles.dayChipToday}`}>Tue 19 · Today</span>
+              <span className={styles.dayChip}>Wed 20</span>
+              <span className={styles.dayChip}>Thu 21</span>
+              <span className={styles.dayChip}>Fri 22</span>
+            </div>
+
             <span className={`${styles.conflictPill} ${!resolved ? styles.conflictPillAlert : ''}`}>
-              {resolved ? '0 Conflicts · Clean Day' : '1 Double-Booking at 2:30 PM'}
+              {resolved ? '0 Conflicts · Clean Day' : 'Overlap at 2:30 PM!'}
             </span>
           </div>
 
           <div className={styles.calendarBody}>
-            <div className={styles.slotsColumn}>
-              {/* Morning Focus Block */}
-              <div className={styles.slotRow}>
-                <span className={styles.slotTime}>9:00 – 11:00</span>
-                <div>
-                  <h2 className={styles.slotTitle}>
-                    {protectFocus ? 'Protected Focus Time' : 'Open for Random Meetings'}
-                  </h2>
-                  <p className={styles.slotSub}>
-                    {protectFocus
-                      ? 'Blocked automatically so no meetings can interrupt deep work.'
-                      : 'Without protection, calls get booked right across your morning.'}
-                  </p>
-                </div>
-                <span className={styles.slotBadge}>
-                  {protectFocus ? 'Locked' : 'Unprotected'}
-                </span>
-              </div>
+            {/* Real Hourly Time-Grid with Positioned Overlapping/Snapping Events */}
+            <div className={styles.dayGridContainer} aria-label="Hourly calendar grid">
+              <div className={styles.hourLines}>
+                {HOURS.map((hour, idx) => (
+                  <div key={hour} className={styles.hourRow} style={{ top: `${idx * 38}px` }}>
+                    <span className={styles.hourLabel}>{hour}</span>
+                    <div className={styles.hourLine} />
+                  </div>
+                ))}
 
-              {/* High-Priority Board Review */}
-              <div className={styles.slotRow}>
-                <span className={styles.slotTime}>2:00 – 3:30</span>
-                <div>
-                  <h2 className={styles.slotTitle}>Quarterly Board Review</h2>
-                  <p className={styles.slotSub}>High priority · Cannot be moved</p>
-                </div>
-                <span className={styles.slotBadge}>Priority: High</span>
-              </div>
+                <div className={styles.eventsLayer}>
+                  {/* 9:00 - 11:00 AM Protected Focus Time */}
+                  <div className={`${styles.calEvent} ${styles.calEventFocus} ${!protectFocus ? styles.calEventFocusOff : ''}`}>
+                    <div className={styles.eventHeader}>
+                      <span className={styles.eventTitle}>
+                        {protectFocus ? 'Protected Focus Time' : 'Unprotected Morning'}
+                      </span>
+                      <span className={styles.eventTime}>9:00 – 11:00 AM</span>
+                    </div>
+                    <span className={styles.eventSub}>
+                      {protectFocus ? 'Locked — no meetings allowed here' : 'Open for anyone to book'}
+                    </span>
+                  </div>
 
-              {/* Moving / Clashing Vendor Sync */}
-              <div
-                className={`${styles.slotRow} ${
-                  !resolved ? styles.slotRowClash : styles.slotRowResolved
-                }`}
-              >
-                <span className={styles.slotTime}>{resolved ? '4:00 – 4:30' : '2:30 – 3:00'}</span>
-                <div>
-                  <h2 className={styles.slotTitle}>Quick Vendor Check-In</h2>
-                  <p className={styles.slotSub}>
-                    {resolved
-                      ? 'Moved cleanly to 4:00 PM with a 30-minute break beforehand.'
-                      : 'Clashes with Board Review! Needs an open slot.'}
-                  </p>
+                  {/* 2:00 - 3:30 PM High Priority Board Review */}
+                  <div
+                    className={`${styles.calEvent} ${styles.calEventBoard}`}
+                    style={{ width: resolved ? '100%' : '46%' }}
+                  >
+                    <div className={styles.eventHeader}>
+                      <span className={styles.eventTitle}>Board Review</span>
+                      <span className={styles.eventTime}>2:00 – 3:30</span>
+                    </div>
+                    <span className={styles.eventSub}>High priority · Locked</span>
+                  </div>
+
+                  {/* Clashing -> Rescheduled Vendor Check-In */}
+                  <div
+                    className={`${styles.calEvent} ${styles.calEventVendor} ${
+                      resolved ? styles.calEventVendorResolved : styles.calEventVendorClash
+                    }`}
+                  >
+                    <div className={styles.eventHeader}>
+                      <span className={styles.eventTitle}>
+                        {resolved ? 'Vendor Check-In (Moved)' : 'Conflict: Vendor Call'}
+                      </span>
+                      <span className={styles.eventTime}>
+                        {resolved ? '4:00 – 4:30 PM' : '2:30 – 3:00 PM'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <span className={`${styles.slotBadge} ${!resolved ? styles.slotBadgeClash : ''}`}>
-                  {resolved ? 'Rescheduled' : 'Overlap!'}
-                </span>
               </div>
             </div>
 
@@ -164,15 +178,15 @@ export const CalendarConstraintHero: React.FC<CalendarConstraintHeroProps> = ({ 
                   <div className={styles.metricLabel}>Break Buffer</div>
                 </div>
                 <div className={styles.metricTile}>
-                  <div className={styles.metricVal}>{resolved ? 'Calm' : 'Rushed'}</div>
+                  <div className={styles.metricVal}>{resolved ? 'Calm' : 'Clashing'}</div>
                   <div className={styles.metricLabel}>Day Pace</div>
                 </div>
               </div>
 
               <p className={styles.metricsExplain}>
                 {resolved
-                  ? 'The calendar kept your High-Priority Board Review locked, moved the Vendor Check-In to 4:00 PM, and left breathing room between calls.'
-                  : 'Two meetings are booked at the same time. Click "Fix Double-Bookings" above to see how priority rules resolve it automatically.'}
+                  ? 'Board Review stayed locked at 2:00 PM, Vendor Check-In slid down to the open 4:00 PM slot, and you kept a 30-minute break in between.'
+                  : 'Look at 2:30 PM on the calendar: Vendor Check-In overlaps with Board Review. Click "Fix Double-Bookings" to move it automatically.'}
               </p>
             </aside>
           </div>
