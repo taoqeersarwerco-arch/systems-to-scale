@@ -9,71 +9,65 @@ interface BrowserEngineHeroProps {
   topic: TopicData;
 }
 
-type RenderStep = 'idle' | 'parse' | 'measure' | 'paint' | 'done';
+type DesignLayer = 1 | 2 | 3 | 4;
+
+const LAYER_INFO: Record<DesignLayer, { label: string; summary: string }> = {
+  1: {
+    label: '1. Structure',
+    summary: 'Raw HTML gives the page its words, headings, and buttons — with zero layout or design.'
+  },
+  2: {
+    label: '2. Layout',
+    summary: 'Grid and spacing rules organize elements into clean columns, margins, and alignment.'
+  },
+  3: {
+    label: '3. Polish',
+    summary: 'Typography contrast, surfaces, and borders turn the wireframe into a readable interface.'
+  },
+  4: {
+    label: '4. Motion',
+    summary: 'Hover lift and instant click feedback make the page feel responsive and alive.'
+  }
+};
 
 export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) => {
-  const [step, setStep] = useState<RenderStep>('idle');
+  const [layer, setLayer] = useState<DesignLayer>(4);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [simulatePageJump, setSimulatePageJump] = useState<boolean>(false);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    'Click "Simulate Page Load" to watch a browser turn code into pixels.'
-  );
+  const [demoClicked, setDemoClicked] = useState<boolean>(false);
 
   const handleReset = () => {
-    setStep('idle');
-    setStatusMessage('Reset complete. Ready for a fresh page load.');
+    setIsPlaying(false);
+    setLayer(1);
+    setDemoClicked(false);
   };
 
-  const handleStart = () => {
-    if (step === 'parse' || step === 'measure' || step === 'paint') return;
-    setStep('parse');
-    setStatusMessage('Step 1: Reading HTML text and design rules...');
+  const handlePlayShow = () => {
+    if (isPlaying) return;
+    setDemoClicked(false);
+    setLayer(1);
+    setIsPlaying(true);
   };
 
   useEffect(() => {
-    if (step === 'idle' || step === 'done') return;
-    let timer: ReturnType<typeof setTimeout>;
-
-    if (step === 'parse') {
-      timer = setTimeout(() => {
-        setStep('measure');
-        setStatusMessage('Step 2: Measuring where every box and button belongs on screen...');
-      }, 650);
-    } else if (step === 'measure') {
-      timer = setTimeout(() => {
-        setStep('paint');
-        setStatusMessage(
-          simulatePageJump
-            ? 'Step 3: A late banner arrived and forced the browser to re-measure!'
-            : 'Step 3: Drawing text, borders, and layers cleanly onto the screen...'
-        );
-      }, 750);
-    } else if (step === 'paint') {
-      timer = setTimeout(() => {
-        setStep('done');
-        setStatusMessage(
-          simulatePageJump
-            ? 'Finished with a layout jump — notice how the content shifted downward.'
-            : 'Loaded smoothly in 0.8s with zero layout jumping!'
-        );
-      }, 750);
+    if (!isPlaying) return;
+    if (layer >= 4) {
+      setIsPlaying(false);
+      return;
     }
+    const timer = setTimeout(() => {
+      setLayer((prev) => (prev < 4 ? ((prev + 1) as DesignLayer) : 4));
+    }, 1050);
 
     return () => clearTimeout(timer);
-  }, [step, simulatePageJump]);
+  }, [isPlaying, layer]);
 
-  const isRunning = step === 'parse' || step === 'measure' || step === 'paint';
+  const handleDemoButtonClick = () => {
+    setDemoClicked(true);
+    setTimeout(() => setDemoClicked(false), 1400);
+  };
 
-  const stepIndex =
-    step === 'idle' ? 0 : step === 'parse' ? 1 : step === 'measure' ? 2 : step === 'paint' ? 3 : 4;
-
-  const waterfallRows = [
-    { id: 1, name: '1. Read HTML & Styles', hint: 'Understands structure & colors', pct: stepIndex >= 1 ? 100 : 0 },
-    { id: 2, name: '2. Calculate Sizes', hint: 'Measures boxes & spacing', pct: stepIndex >= 2 ? 100 : 0 },
-    { id: 3, name: '3. Draw Pixels', hint: 'Paints text, borders & cards', pct: stepIndex >= 3 ? 100 : 0 },
-    { id: 4, name: '4. Show Smoothly', hint: 'Locks layout at 60fps', pct: stepIndex >= 4 ? 100 : 0 }
-  ];
-
-  const showLateBanner = simulatePageJump && (step === 'paint' || step === 'done');
+  const showLateBanner = simulatePageJump && layer === 4;
 
   return (
     <section className={styles.heroContainer} aria-label={`${topic.name} Hub`}>
@@ -102,28 +96,28 @@ export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) =
         <div className={styles.centeredHeader}>
           <h1 className={styles.headline}>{topic.name}</h1>
           <p className={styles.hookText}>
-            How a browser turns plain code into a fast, smooth webpage — in a fraction of a second.
+            How a webpage builds itself from plain text into an interactive experience — layer by layer.
           </p>
           <p className={styles.scopeParagraph}>
-            Every website goes through four quick steps before you can see or click anything. Test the browser inspector below to see why clean pages feel instant—and why poorly built ones jump around.
+            Instead of looking at dry code, watch this live mini-website transform right in front of you. Click any layer below or press play to see what each part of web design actually does.
           </p>
 
           <div className={styles.controlsRow}>
             <button
               type="button"
               className={styles.executeButton}
-              onClick={handleStart}
-              disabled={isRunning}
+              onClick={handlePlayShow}
+              disabled={isPlaying}
             >
-              {isRunning ? (
+              {isPlaying ? (
                 <>
                   <Activity size={14} className="animate-spin" />
-                  <span>Loading Page...</span>
+                  <span>Building Page...</span>
                 </>
               ) : (
                 <>
                   <Play size={13} fill="#080808" />
-                  <span>Simulate Page Load</span>
+                  <span>Play Design Build</span>
                 </>
               )}
             </button>
@@ -131,32 +125,26 @@ export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) =
             <button
               type="button"
               className={`${styles.modeToggleBtn} ${simulatePageJump ? styles.modeToggleActive : ''}`}
-              onClick={() => !isRunning && setSimulatePageJump(!simulatePageJump)}
-              disabled={isRunning}
-              title="Compare a smooth page load against a layout jump"
+              onClick={() => setSimulatePageJump(!simulatePageJump)}
+              title="See what happens when a late banner pushes page content down"
             >
               <span className={styles.toggleDot} />
-              <span>Mode: <strong>{simulatePageJump ? 'Page Jump (Slow)' : 'Smooth (60fps)'}</strong></span>
+              <span>Simulate Page Jump: <strong>{simulatePageJump ? 'ON' : 'OFF'}</strong></span>
             </button>
 
             <button
               type="button"
               className={styles.resetButton}
               onClick={handleReset}
-              title="Reset preview"
-              aria-label="Reset preview"
+              title="Strip back to Layer 1 (HTML)"
+              aria-label="Reset to Layer 1"
             >
               <RotateCcw size={14} />
             </button>
           </div>
-
-          <div className={styles.liveStatusLine}>
-            <span className={`${styles.liveDot} ${isRunning ? styles.liveDotActive : ''}`} />
-            <span>{statusMessage}</span>
-          </div>
         </div>
 
-        {/* Interactive Mock Browser Window */}
+        {/* Interactive Mock Browser Window with Live Morphing Demo Site */}
         <div className={styles.browserFrame}>
           <div className={styles.browserChrome}>
             <div className={styles.chromeLeft}>
@@ -165,63 +153,145 @@ export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) =
                 <span className={styles.windowDot} />
                 <span className={styles.windowDot} />
               </div>
-              <span className={styles.addressBar}>https://example.com/page</span>
+              <span className={styles.addressBar}>https://demo.example.com</span>
             </div>
 
-            <div className={styles.vitalsBar}>
-              <span className={`${styles.vitalPill} ${step === 'done' && !simulatePageJump ? styles.vitalPillGood : ''}`}>
-                Load Speed: {step === 'done' ? (simulatePageJump ? '2.8s' : '0.8s') : '—'}
-              </span>
-              <span className={`${styles.vitalPill} ${step === 'done' && !simulatePageJump ? styles.vitalPillGood : ''}`}>
-                Click Delay: {step === 'done' ? (simulatePageJump ? '240ms' : '18ms') : '—'}
-              </span>
-              <span className={`${styles.vitalPill} ${showLateBanner ? styles.vitalPillWarn : step === 'done' ? styles.vitalPillGood : ''}`}>
-                Stability: {step === 'done' ? (simulatePageJump ? 'Jumped!' : 'Steady (0.00)') : '—'}
-              </span>
+            {/* Direct Layer Scrubbing Pills */}
+            <div className={styles.layerTabs} role="tablist" aria-label="Web design layers">
+              {([1, 2, 3, 4] as DesignLayer[]).map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  role="tab"
+                  aria-selected={layer === num}
+                  className={`${styles.layerTabBtn} ${layer === num ? styles.layerTabActive : ''}`}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setLayer(num);
+                  }}
+                >
+                  {LAYER_INFO[num].label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className={styles.browserBody}>
-            {/* Left: 4-Step Build Waterfall */}
-            <div className={styles.waterfallPane}>
-              <div className={styles.paneTitle}>// How the Browser Builds the Page</div>
-              {waterfallRows.map((row) => (
-                <div key={row.id} className={styles.waterfallStep}>
-                  <div className={styles.stepHeader}>
-                    <span className={`${styles.stepName} ${row.pct > 0 ? styles.stepNameActive : ''}`}>
-                      {row.name}
-                    </span>
-                    <span className={styles.stepHint}>{row.hint}</span>
-                  </div>
-                  <div className={styles.barTrack}>
-                    <div
-                      className={`${styles.barFill} ${row.pct === 100 ? styles.barFillDone : ''}`}
-                      style={{ width: `${row.pct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* Live Morphing Mini-Webpage */}
+          <div className={styles.demoViewport}>
+            {showLateBanner && (
+              <div className={styles.lateBanner}>
+                Late Banner Loaded — Notice how the entire page jumped downward!
+              </div>
+            )}
 
-            {/* Right: Live Page Preview Wireframe */}
-            <div className={styles.previewPane}>
-              <div className={styles.paneTitle}>// Live Page Preview</div>
-              <div className={styles.wireframeStage}>
-                {showLateBanner && (
-                  <div className={styles.lateBanner}>
-                    Late Banner Inserted — Content Pushed Down!
-                  </div>
-                )}
-                <div className={`${styles.wireHeader} ${stepIndex < 2 ? styles.wireDim : ''}`} />
-                <div className={`${styles.wireHero} ${stepIndex < 3 ? styles.wireDim : ''}`}>
-                  {stepIndex >= 3 ? 'Main Headline & Content Visible' : 'Waiting for layout...'}
+            {layer === 1 && (
+              <div className={`${styles.demoSite} ${styles.stage1Site}`}>
+                <div className={styles.stage1Nav}>
+                  <strong>Acme Studio</strong>
+                  <span className={styles.stage1NavLink}>Work</span>
+                  <span className={styles.stage1NavLink}>About</span>
                 </div>
-                <div className={styles.wireCards}>
-                  <div className={`${styles.wireCard} ${stepIndex < 4 ? styles.wireDim : ''}`} />
-                  <div className={`${styles.wireCard} ${stepIndex < 4 ? styles.wireDim : ''}`} />
+                <h2 className={styles.stage1Title}>Build faster, clearer products.</h2>
+                <p className={styles.stage1Text}>A simple example site before any layout or styling is applied.</p>
+                <button type="button" className={styles.stage1Button} onClick={handleDemoButtonClick}>
+                  {demoClicked ? 'Clicked!' : 'Get Started'}
+                </button>
+                <div className={styles.stage1Cards}>
+                  <div className={styles.stage1Card}>• Fast Loading — Pages open without delay.</div>
+                  <div className={styles.stage1Card}>• Clean Layout — Easy to read on any screen.</div>
                 </div>
               </div>
+            )}
+
+            {layer === 2 && (
+              <div className={`${styles.demoSite} ${styles.stage2Site}`}>
+                <div className={styles.stage2Nav}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#FFFFFF' }}>Acme Studio</span>
+                  <div className={styles.stage2NavLinks}>
+                    <span>Work</span>
+                    <span>About</span>
+                  </div>
+                </div>
+
+                <div className={styles.stage2Hero}>
+                  <div>
+                    <span className={styles.boxTag}>Hero Box · Padding &amp; Alignment</span>
+                    <h2 style={{ fontSize: '1.25rem', margin: '0 0 0.25rem 0', color: '#FFFFFF' }}>
+                      Build faster, clearer products.
+                    </h2>
+                    <p style={{ fontSize: '0.84rem', margin: 0, color: '#A3A3A3' }}>
+                      Boxes now sit side-by-side with clear spacing.
+                    </p>
+                  </div>
+                  <button type="button" className={styles.stage1Button} onClick={handleDemoButtonClick}>
+                    {demoClicked ? 'Clicked!' : 'Get Started'}
+                  </button>
+                </div>
+
+                <div className={styles.stage2Cards}>
+                  <div className={styles.stage2Card}>
+                    <span className={styles.boxTag}>Column 1 · Grid</span>
+                    <div style={{ fontSize: '0.86rem', color: '#FFFFFF', fontWeight: 600 }}>Fast Loading</div>
+                  </div>
+                  <div className={styles.stage2Card}>
+                    <span className={styles.boxTag}>Column 2 · Grid</span>
+                    <div style={{ fontSize: '0.86rem', color: '#FFFFFF', fontWeight: 600 }}>Clean Layout</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {(layer === 3 || layer === 4) && (
+              <div className={`${styles.demoSite} ${styles.stage3Site}`}>
+                <div className={styles.stage3Nav}>
+                  <span className={styles.stage3Brand}>Acme Studio</span>
+                  <div className={styles.stage3NavLinks}>
+                    <span>Work</span>
+                    <span>About</span>
+                  </div>
+                </div>
+
+                <div className={styles.stage3Hero}>
+                  <div>
+                    <h2 className={styles.stage3Title}>Build faster, clearer products.</h2>
+                    <p className={styles.stage3Sub}>
+                      {layer === 4
+                        ? 'Try hovering the cards or clicking the button to feel live interaction.'
+                        : 'Typography, surfaces, and borders give the layout visual clarity.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`${styles.stage3Button} ${layer === 4 ? styles.stage4InteractiveBtn : ''}`}
+                    onClick={handleDemoButtonClick}
+                  >
+                    {demoClicked ? (layer === 4 ? 'Responded in 12ms!' : 'Clicked!') : 'Get Started'}
+                  </button>
+                </div>
+
+                <div className={styles.stage3Cards}>
+                  <div className={`${styles.stage3Card} ${layer === 4 ? styles.stage4InteractiveCard : ''}`}>
+                    <h3 className={styles.cardHead}>Fast Loading</h3>
+                    <p className={styles.cardBody}>Pages open smoothly without blocking what you want to read.</p>
+                  </div>
+                  <div className={`${styles.stage3Card} ${layer === 4 ? styles.stage4InteractiveCard : ''}`}>
+                    <h3 className={styles.cardHead}>Clean Layout</h3>
+                    <p className={styles.cardBody}>Adapts effortlessly from mobile phones to widescreen monitors.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Plain-English Inspector Strip */}
+          <div className={styles.inspectorBar}>
+            <div className={styles.inspectorLeft}>
+              <span className={styles.inspectorTag}>{LAYER_INFO[layer].label}</span>
+              <span>{LAYER_INFO[layer].summary}</span>
             </div>
+            <span className={styles.inspectorHint}>
+              {layer === 4 ? 'Hover cards or click "Get Started" above' : 'Click any layer tab to inspect'}
+            </span>
           </div>
         </div>
 

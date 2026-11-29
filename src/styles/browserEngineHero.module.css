@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Systems to Scale — Web Design: Interactive Browser Window & Waterfall Hero
+   Systems to Scale — Web Design: 4-Layer Live Web Design Show Hero
    Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
    ========================================================================== */
 
@@ -97,11 +97,11 @@
   transform: translateX(-2px);
 }
 
-/* Centered Editorial Header (Distinct from AI & Marketing!) */
+/* Centered Editorial Header */
 .centeredHeader {
   text-align: center;
   max-width: 720px;
-  margin: 0 auto 2.75rem auto;
+  margin: 0 auto 2.5rem auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -182,14 +182,9 @@
   transition: all 0.2s ease;
 }
 
-.modeToggleBtn:hover:not(:disabled) {
+.modeToggleBtn:hover {
   border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-}
-
-.modeToggleBtn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .modeToggleActive {
@@ -229,38 +224,11 @@
   color: #FFFFFF;
 }
 
-.liveStatusLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1rem;
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.liveDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.liveDotActive {
-  background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
-  animation: pulseDot 1.4s infinite ease-in-out;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-
 /* --------------------------------------------------------------------------
-   Mock Browser Window Inspector (Unorthodox Glass Frame)
+   Interactive Mock Browser Frame + 4-Layer Scrubber
    -------------------------------------------------------------------------- */
 .browserFrame {
-  background: rgba(14, 15, 17, 0.76);
+  background: rgba(14, 15, 17, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -308,171 +276,325 @@
   border-radius: 9999px;
 }
 
-.vitalsBar {
+/* 4 Clickable Pipeline Layer Pills */
+.layerTabs {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
 }
 
-.vitalPill {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.7rem;
+.layerTabBtn {
+  padding: 0.34rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: var(--sts-muted, #A3A3A3);
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.22rem 0.7rem;
-  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.vitalPillGood {
+.layerTabBtn:hover {
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
-.vitalPillWarn {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.12);
+.layerTabActive {
+  background: #FFFFFF;
+  color: #080808;
   border-color: #FFFFFF;
 }
 
-/* 2-Pane Split inside Browser Viewport */
-.browserBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1.5rem;
-}
-
-/* Left Pane: 4-Step Page Build Waterfall */
-.waterfallPane {
+/* --------------------------------------------------------------------------
+   LIVE MINI-WEBPAGE DEMO STAGE (Morphs Across Layers 1 -> 4)
+   -------------------------------------------------------------------------- */
+.demoViewport {
+  padding: 2rem;
   background: #07090A;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
-  padding: 1.35rem;
+  min-height: 295px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
-}
-
-.paneTitle {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.7rem;
-  color: var(--sts-dim, #737373);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.waterfallStep {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.stepHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.84rem;
-}
-
-.stepName {
-  color: rgba(255, 255, 255, 0.78);
-  font-weight: 600;
-}
-
-.stepNameActive {
-  color: #FFFFFF;
-}
-
-.stepHint {
-  font-size: 0.74rem;
-  color: var(--sts-dim, #737373);
-}
-
-.barTrack {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 9999px;
-  overflow: hidden;
-}
-
-.barFill {
-  height: 100%;
-  background: rgba(255, 255, 255, 0.45);
-  border-radius: 9999px;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.32, 1);
-}
-
-.barFillDone {
-  background: #FFFFFF;
-}
-
-/* Right Pane: Live Wireframe Preview */
-.previewPane {
-  background: #07090A;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
-  padding: 1.35rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 225px;
-}
-
-.wireframeStage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  transition: all 0.35s ease;
 }
 
 .lateBanner {
-  padding: 0.55rem 0.85rem;
-  border-radius: 6px;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px dashed rgba(255, 255, 255, 0.45);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   color: #FFFFFF;
   text-align: center;
+  animation: slideBanner 0.3s ease;
 }
 
-.wireHeader {
-  height: 18px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.14);
-  transition: opacity 0.3s ease;
+@keyframes slideBanner {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.wireHero {
-  height: 56px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+/* Stage 1: Raw Unstyled HTML Skeleton */
+.demoSite {
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.32, 1);
+}
+
+.stage1Site {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #D4D4D4;
+}
+
+.stage1Nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.stage1NavLink {
+  text-decoration: underline;
+  color: #A3A3A3;
+}
+
+.stage1Title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0.35rem 0 0 0;
+}
+
+.stage1Text {
+  font-size: 0.9rem;
+  color: #A3A3A3;
+  margin: 0;
+}
+
+.stage1Button {
+  background: #D4D4D4;
+  color: #080808;
+  border: 1px solid #888888;
+  padding: 2px 8px;
+  font-family: sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.stage1Cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.stage1Card {
+  font-size: 0.85rem;
+  color: #A3A3A3;
+}
+
+/* Stage 2: Layout & Box-Model Wireframe Guides */
+.stage2Site {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stage2Nav {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.7);
-  transition: all 0.3s ease;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.26);
+  border-radius: 4px;
 }
 
-.wireCards {
+.stage2NavLinks {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.stage2Hero {
+  padding: 1.15rem;
+  border: 1px dashed rgba(255, 255, 255, 0.26);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stage2Cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
-.wireCard {
-  height: 44px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+.stage2Card {
+  padding: 0.9rem 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.26);
+  border-radius: 4px;
+}
+
+.boxTag {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.64rem;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+
+/* Stage 3 & 4: Finished Polished Monochrome UI (+ Motion in Stage 4) */
+.stage3Site {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.stage3Nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.15rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9999px;
+}
+
+.stage3Brand {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #FFFFFF;
+}
+
+.stage3NavLinks {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+}
+
+.stage3Hero {
+  padding: 1.35rem 1.5rem;
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stage3Title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #A3A3A3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stage3Sub {
+  font-size: 0.86rem;
+  color: var(--sts-muted, #A3A3A3);
+  margin: 0;
+}
+
+.stage3Button {
+  padding: 0.55rem 1.15rem;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  color: #080808;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stage4InteractiveBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.22);
+}
+
+.stage4InteractiveBtn:active {
+  transform: scale(0.97);
+}
+
+.stage3Cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.stage3Card {
+  padding: 1rem 1.2rem;
+  background: #111111;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.3s ease;
+  border-radius: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.wireDim {
-  opacity: 0.2;
+.stage4InteractiveCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.cardHead {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0 0 0.25rem 0;
+}
+
+.cardBody {
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+  margin: 0;
+}
+
+/* Bottom Plain-English Inspector Strip */
+.inspectorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.35rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.84rem;
+  flex-wrap: wrap;
+}
+
+.inspectorLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.inspectorTag {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.7rem;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.inspectorHint {
+  font-size: 0.78rem;
+  color: var(--sts-dim, #737373);
 }
 
 /* Scroll Cue */
@@ -510,13 +632,14 @@
   50% { transform: translateY(3px); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 780px) {
   .heroContainer {
     min-height: auto;
     padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
   }
 
-  .browserBody {
+  .stage2Cards,
+  .stage3Cards {
     grid-template-columns: 1fr;
   }
 }
