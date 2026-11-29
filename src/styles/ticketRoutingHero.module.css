@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Systems to Scale — Customer Service: Smart Support Inbox & Profile Memory
+   Systems to Scale — Customer Service: 3-Stage Visual Support Pipeline
    Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
    ========================================================================== */
 
@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
   min-height: 92vh;
-  background: radial-gradient(circle at 28% 32%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
+  background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
   overflow: hidden;
   padding-top: calc(var(--sts-header-height, 52px) + 5.5rem);
   padding-bottom: 4.5rem;
@@ -22,7 +22,7 @@
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 58% at 35% 45%,
+    ellipse 72% 56% at 50% 35%,
     rgba(8, 8, 8, 0.74) 0%,
     rgba(8, 8, 8, 0.36) 55%,
     rgba(8, 8, 8, 0) 100%
@@ -97,18 +97,23 @@
   transform: translateX(-2px);
 }
 
-/* Top Split Row: Editorial Header + Customer Memory Card */
-.topGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 4.5vw, 4.5rem);
-  align-items: end;
-  margin-bottom: 2.5rem;
+/* Wide Header Row */
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.75rem;
+}
+
+.headerText {
+  max-width: 660px;
 }
 
 .headline {
   font-family: var(--sts-font-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.06;
@@ -125,18 +130,16 @@
   color: #FFFFFF;
   line-height: 1.6;
   margin: 0 0 0.85rem 0;
-  max-width: 580px;
 }
 
 .scopeParagraph {
   font-size: 0.98rem;
   line-height: 1.65;
   color: var(--sts-muted, #A3A3A3);
-  margin: 0 0 1.6rem 0;
-  max-width: 560px;
+  margin: 0;
 }
 
-.controlsRow {
+.headerControls {
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -147,44 +150,44 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.66rem 1.3rem;
+  padding: 0.68rem 1.35rem;
   border-radius: 9999px;
   background: #FFFFFF;
   color: #080808;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.primaryBtn:hover {
+.primaryBtn:hover:not(:disabled) {
   background: #E5E5E5;
   transform: translateY(-1px);
   box-shadow: 0 6px 22px rgba(255, 255, 255, 0.2);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
 }
 
 .pillToggle {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.58rem 1rem;
+  padding: 0.6rem 1.05rem;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.79rem;
+  font-size: 0.8rem;
   color: var(--sts-muted, #A3A3A3);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.pillToggle:hover:not(:disabled) {
+.pillToggle:hover {
   border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
-}
-
-.pillToggle:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .pillToggleActive {
@@ -224,195 +227,254 @@
   color: #FFFFFF;
 }
 
-/* Connected Customer Memory Card (Top-Right) */
-.profileCard {
-  background: rgba(14, 15, 17, 0.72);
-  backdrop-filter: blur(14px);
+/* --------------------------------------------------------------------------
+   Sophisticated 3-Stage Visual Pipeline Card
+   -------------------------------------------------------------------------- */
+.pipelineCard {
+  background: rgba(14, 15, 17, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 1.35rem 1.5rem;
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.profileLabel {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.68rem;
-  color: var(--sts-dim, #737373);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.6rem;
+.pipelineStages {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) 28px minmax(0, 1.05fr) 28px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
 }
 
-.profileNameRow {
+.stageBox {
+  background: #07090A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.stageBoxActive {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.stageHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.9rem;
+  gap: 0.5rem;
 }
 
-.profileName {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.profilePlan {
+.stageStepPill {
   font-family: var(--sts-font-mono, monospace);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 2px 9px;
   border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.profileSources {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
-}
-
-.sourceChip {
-  background: #07090A;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
-}
-
-.sourceTitle {
-  font-size: 0.7rem;
-  color: var(--sts-dim, #737373);
-  margin-bottom: 0.2rem;
-}
-
-.sourceVal {
-  font-size: 0.78rem;
-  color: #FFFFFF;
-  font-weight: 500;
-}
-
-/* --------------------------------------------------------------------------
-   Live Support Inbox Stage
-   -------------------------------------------------------------------------- */
-.inboxCard {
-  background: rgba(14, 15, 17, 0.76);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 1.5rem 1.75rem;
-  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.88);
-}
-
-.inboxHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  flex-wrap: wrap;
-}
-
-.inboxTitle {
-  font-size: 0.94rem;
+.stageTitle {
+  font-size: 1rem;
   font-weight: 600;
   color: #FFFFFF;
   margin: 0;
 }
 
-.inboxStatus {
-  font-size: 0.82rem;
-  color: var(--sts-muted, #A3A3A3);
+.connectorArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.28);
 }
 
-.ticketList {
+.connectorArrowActive {
+  color: #FFFFFF;
+}
+
+/* Stage 1: Clickable Incoming Messages */
+.msgList {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
-.ticketRow {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
-  gap: 1rem;
-  align-items: center;
-  padding: 0.9rem 1.1rem;
-  border-radius: 10px;
-  background: #07090A;
+.msgBtn {
+  text-align: left;
+  padding: 0.72rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.ticketRow:hover {
-  border-color: rgba(255, 255, 255, 0.24);
+.msgBtn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-.ticketRowSelected {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.04);
+.msgBtnSelected {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.38);
 }
 
-.ticketRowResolved {
-  opacity: 0.55;
-}
-
-.ticketRank {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  font-weight: 700;
-  display: inline-flex;
+.msgTop {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
 }
 
-.ticketRankTop {
-  background: #FFFFFF;
-  color: #080808;
-  border-color: #FFFFFF;
-}
-
-.ticketSubject {
-  font-size: 0.9rem;
+.msgSender {
+  font-size: 0.78rem;
   font-weight: 600;
   color: #FFFFFF;
-  margin: 0 0 0.18rem 0;
 }
 
-.ticketMeta {
-  font-size: 0.78rem;
-  color: var(--sts-muted, #A3A3A3);
-}
-
-.ticketRoute {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.urgencyBadge {
+.msgTag {
   font-family: var(--sts-font-mono, monospace);
-  font-size: 0.7rem;
-  padding: 0.24rem 0.75rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--sts-muted, #A3A3A3);
-  white-space: nowrap;
+  font-size: 0.65rem;
+  color: var(--sts-dim, #737373);
 }
 
-.urgencyBadgeHigh {
-  background: #FFFFFF;
-  color: #080808;
-  border-color: #FFFFFF;
+.msgTagUrgent {
+  color: #FFFFFF;
   font-weight: 700;
+}
+
+.msgText {
+  font-size: 0.78rem;
+  color: var(--sts-muted, #A3A3A3);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Stage 2: Smart Check & Context */
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.checkRow {
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.checkLabel {
+  font-size: 0.7rem;
+  color: var(--sts-dim, #737373);
+  margin-bottom: 0.15rem;
+}
+
+.checkValue {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* Stage 3: Outcome & Measurable Performance */
+.outcomeBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  height: 100%;
+}
+
+.outcomeDestination {
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.outcomeDestLabel {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.66rem;
+  color: var(--sts-dim, #737373);
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.outcomeDestVal {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.perfGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.perfTile {
+  padding: 0.7rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.perfNum {
+  font-family: var(--sts-font-display, sans-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.perfLabel {
+  font-size: 0.72rem;
+  color: var(--sts-dim, #737373);
+  margin-top: 0.2rem;
+}
+
+.outcomeExplain {
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Bottom Summary Bar */
+.summaryStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.summaryText {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.summaryPill {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.72rem;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.28rem 0.85rem;
+  border-radius: 9999px;
 }
 
 /* Scroll Cue */
@@ -450,29 +512,18 @@
   50% { transform: translateY(3px); }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1020px) {
   .heroContainer {
     min-height: auto;
     padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
   }
 
-  .topGrid {
+  .pipelineStages {
     grid-template-columns: 1fr;
   }
 
-  .ticketRow {
-    grid-template-columns: 32px 1fr;
-  }
-
-  .ticketRoute,
-  .urgencyBadge {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-@media (max-width: 560px) {
-  .profileSources {
-    grid-template-columns: 1fr;
+  .connectorArrow {
+    transform: rotate(90deg);
+    padding: 0.25rem 0;
   }
 }
