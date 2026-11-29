@@ -8,18 +8,20 @@ interface SectionLink {
 }
 
 const SECTIONS: SectionLink[] = [
-  { id: 'cockpit', label: 'Executive Spec' },
-  { id: 'workbench', label: 'Interactive Lab' },
-  { id: 'mechanism-01', label: '01. SoR vs SoA' },
-  { id: 'mechanism-02', label: '02. Topology' },
-  { id: 'mechanism-03', label: '03. Identity' },
-  { id: 'mechanism-04', label: '04. Reverse ETL' },
-  { id: 'mechanism-05', label: '05. Failures' }
+  { id: 'cockpit', label: 'Blueprint' },
+  { id: 'demo-3d', label: '3D Demo' },
+  { id: 'mechanism-01', label: '1. Vault & Engine' },
+  { id: 'mechanism-02', label: '2. Data Flow' },
+  { id: 'mechanism-03', label: '3. Identity' },
+  { id: 'mechanism-04', label: '4. Analytics Sync' },
+  { id: 'workbench', label: 'Mechanics Lab' },
+  { id: 'mechanism-05', label: '5. Common Traps' },
+  { id: 'faq', label: 'FAQ' }
 ];
 
 export const ArticleReadingHud: React.FC = () => {
   const [scrollPercent, setScrollPercent] = useState<number>(0);
-  const [activeSection, setActiveSection] = useState<string>('Executive Spec');
+  const [activeSection, setActiveSection] = useState<string>('Blueprint');
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
   useEffect(() => {
