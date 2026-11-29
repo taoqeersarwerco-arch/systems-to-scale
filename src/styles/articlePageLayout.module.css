@@ -4,17 +4,18 @@
    ============================================================================ */
 
 .articleContainer {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 5rem;
-  padding-top: 2rem;
+  gap: 5.5rem;
+  padding-top: 4.5rem;
 }
 
 .sectionsStack {
-  max-width: 960px;
   width: 100%;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;

@@ -7,8 +7,8 @@
 .heroChassis {
   position: relative;
   width: 100%;
-  padding-top: calc(var(--sts-header-height, 52px) + 2.5rem);
-  padding-bottom: 4.5rem;
+  padding-top: calc(var(--sts-header-height, 52px) + 4.5rem);
+  padding-bottom: 5.5rem;
   background: radial-gradient(circle at 68% 35%, rgba(255, 255, 255, 0.055) 0%, rgba(8, 8, 8, 0.98) 68%), #050505;
   border-bottom: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
   overflow: hidden;
@@ -43,13 +43,13 @@
 }
 
 .reticleTl {
-  top: calc(var(--sts-header-height, 52px) + 1.25rem);
+  top: calc(var(--sts-header-height, 52px) + 2.25rem);
   left: clamp(16px, 3vw, 36px);
   border-width: 1px 0 0 1px;
 }
 
 .reticleTr {
-  top: calc(var(--sts-header-height, 52px) + 1.25rem);
+  top: calc(var(--sts-header-height, 52px) + 2.25rem);
   right: clamp(16px, 3vw, 36px);
   border-width: 1px 1px 0 0;
 }
@@ -78,7 +78,7 @@
 
 /* Top Navigation Breadcrumb Row */
 .breadcrumbRow {
-  margin-bottom: 2.75rem;
+  margin-bottom: 3.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -133,8 +133,8 @@
 /* 2-Column Hero Grid */
 .heroGrid {
   display: grid;
-  grid-template-columns: 1.12fr 0.92fr;
-  gap: 3.75rem;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 4.5rem;
   align-items: center;
 }
 
@@ -297,13 +297,13 @@
   perspective: 1400px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   min-height: 380px;
 }
 
 .crmWindow3D {
   width: 100%;
-  max-width: 500px;
+  max-width: 540px;
   background: linear-gradient(155deg, #131313 0%, #070707 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
