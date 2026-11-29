@@ -1,238 +1,154 @@
 import React, { useState, useEffect, useRef } from 'react';
+import * as THREE from 'three';
 import {
-  Share2,
   Sliders,
   RefreshCw,
   GitMerge,
   ShieldCheck,
-  AlertTriangle,
   Database,
   ArrowRight,
-  Layers,
-  Sparkles,
-  Zap,
-  Play,
-  RotateCcw
+  Play
 } from 'lucide-react';
 import styles from '../../styles/crmInteractiveWorkbench.module.css';
 
-interface NodeItem {
+interface ClueCard {
   id: string;
-  label: string;
+  source: string;
+  title: string;
   detail: string;
-  type: 'cookie' | 'email' | 'payment' | 'ticket';
-  x: number;
-  y: number;
-  targetX: number;
-  targetY: number;
-  vx: number;
-  vy: number;
+  matchStep2: string;
+  matchStep3: string;
 }
+
+const CLUE_CARDS: ClueCard[] = [
+  {
+    id: 'web',
+    source: 'Website',
+    title: 'Anonymous Visit',
+    detail: 'Visited Pricing Page 3x from San Francisco IP',
+    matchStep2: 'No email yet',
+    matchStep3: '94% Company IP + Cookie Match'
+  },
+  {
+    id: 'email',
+    source: 'Marketing',
+    title: 'Ebook Download',
+    detail: 'alex@acmeglobal.com downloaded Buyer Guide',
+    matchStep2: 'Exact Email Key Match',
+    matchStep3: 'Linked to Acme Global'
+  },
+  {
+    id: 'stripe',
+    source: 'Billing',
+    title: 'Stripe Account',
+    detail: 'cust_8829 · $64,000/yr · alex@acmeglobal.com',
+    matchStep2: 'Exact Email Key Match',
+    matchStep3: 'Verified Owner: Billing'
+  },
+  {
+    id: 'ticket',
+    source: 'Support',
+    title: 'Urgent Ticket #902',
+    detail: 'Filed from "Alex R. — Acme Corp" (P1 SLA)',
+    matchStep2: 'Waiting for match',
+    matchStep3: '95% Name + Domain Match'
+  }
+];
 
 export const CrmInteractiveWorkbench: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'identity' | 'sla' | 'reverse_etl'>('identity');
-
-  // --------------------------------------------------------------------------
-  // Tab 1: Identity Graph Resolution State & Canvas (Pure Monochrome)
-  // --------------------------------------------------------------------------
   const [identityStep, setIdentityStep] = useState<1 | 2 | 3 | 4>(1);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animFrameRef = useRef<number | null>(null);
+  const threeBgRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef(identityStep);
+  stepRef.current = identityStep;
 
-  const initialNodes: NodeItem[] = [
-    { id: 'n1', label: 'Web Session', detail: '_ga_8912 (Pricing Page)', type: 'cookie', x: 80, y: 80, targetX: 80, targetY: 80, vx: 0, vy: 0 },
-    { id: 'n2', label: 'Ebook Lead', detail: 'alex@enterprise.io', type: 'email', x: 340, y: 60, targetX: 340, targetY: 60, vx: 0, vy: 0 },
-    { id: 'n3', label: 'Stripe Account', detail: 'cust_8829 ($64k/yr)', type: 'payment', x: 100, y: 220, targetX: 100, targetY: 220, vx: 0, vy: 0 },
-    { id: 'n4', label: 'Support Case', detail: 'TCK-902 (P1 SLA)', type: 'ticket', x: 360, y: 210, targetX: 360, targetY: 210, vx: 0, vy: 0 }
-  ];
-
-  const nodesRef = useRef<NodeItem[]>(JSON.parse(JSON.stringify(initialNodes)));
-  const shockwaveRef = useRef<{ radius: number; maxRadius: number; alpha: number } | null>(null);
-
-  useEffect(() => {
-    const nodes = nodesRef.current;
-    if (identityStep === 1) {
-      nodes[0].targetX = 80;  nodes[0].targetY = 80;
-      nodes[1].targetX = 340; nodes[1].targetY = 60;
-      nodes[2].targetX = 100; nodes[2].targetY = 220;
-      nodes[3].targetX = 360; nodes[3].targetY = 210;
-    } else if (identityStep === 2) {
-      nodes[0].targetX = 70;  nodes[0].targetY = 80;
-      nodes[1].targetX = 260; nodes[1].targetY = 110;
-      nodes[2].targetX = 210; nodes[2].targetY = 170;
-      nodes[3].targetX = 370; nodes[3].targetY = 220;
-    } else if (identityStep === 3) {
-      nodes[0].targetX = 130; nodes[0].targetY = 110;
-      nodes[1].targetX = 250; nodes[1].targetY = 100;
-      nodes[2].targetX = 220; nodes[2].targetY = 180;
-      nodes[3].targetX = 330; nodes[3].targetY = 180;
-    } else if (identityStep === 4) {
-      nodes.forEach((n) => {
-        n.targetX = 220;
-        n.targetY = 140;
-      });
-      shockwaveRef.current = { radius: 10, maxRadius: 180, alpha: 1.0 };
-    }
-  }, [identityStep]);
-
-  // Canvas Render Loop for Monochromatic Identity Graph
   useEffect(() => {
     if (activeTab !== 'identity') return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const container = threeBgRef.current;
+    if (!container) return;
 
-    let isRunning = true;
+    const width = container.clientWidth || 720;
+    const height = container.clientHeight || 310;
 
-    const render = () => {
-      if (!isRunning) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+    camera.position.set(0, 1.8, 6.2);
+    camera.lookAt(0, 0, 0);
 
-      // Fine architectural grid (Monochrome)
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-      ctx.lineWidth = 1;
-      const gridSize = 28;
-      for (let x = 0; x < canvas.width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const cols = 28;
+    const rows = 14;
+    const count = cols * rows;
+    const positions = new Float32Array(count * 3);
+
+    let idx = 0;
+    for (let x = 0; x < cols; x++) {
+      for (let z = 0; z < rows; z++) {
+        positions[idx * 3] = (x - cols / 2) * 0.42;
+        positions[idx * 3 + 1] = 0;
+        positions[idx * 3 + 2] = (z - rows / 2) * 0.42;
+        idx++;
       }
-      for (let y = 0; y < canvas.height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
+    }
 
-      const nodes = nodesRef.current;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.32
+    });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
 
-      // Spring physics
-      nodes.forEach((n) => {
-        const dx = n.targetX - n.x;
-        const dy = n.targetY - n.y;
-        n.vx = (n.vx + dx * 0.08) * 0.78;
-        n.vy = (n.vy + dy * 0.08) * 0.78;
-        n.x += n.vx;
-        n.y += n.vy;
-      });
+    let frameId = 0;
+    let t = 0;
+    const animate = () => {
+      frameId = requestAnimationFrame(animate);
+      t += 0.02 + stepRef.current * 0.006;
 
-      // Links (Monochrome)
-      if (identityStep >= 2) {
-        ctx.beginPath();
-        ctx.moveTo(nodes[1].x, nodes[1].y);
-        ctx.lineTo(nodes[2].x, nodes[2].y);
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([]);
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.6)';
-        ctx.shadowBlur = 8;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        const midX = (nodes[1].x + nodes[2].x) / 2;
-        const midY = (nodes[1].y + nodes[2].y) / 2;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '10px monospace';
-        ctx.fillText('EXACT_MATCH: email_hash [1.00]', midX - 60, midY - 6);
-      }
-
-      if (identityStep >= 3) {
-        ctx.beginPath();
-        ctx.moveTo(nodes[0].x, nodes[0].y);
-        ctx.lineTo(nodes[1].x, nodes[1].y);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.font = '9px monospace';
-        ctx.fillText('Jaro-Winkler: 0.94', (nodes[0].x + nodes[1].x) / 2 - 40, (nodes[0].y + nodes[1].y) / 2 - 8);
-
-        ctx.beginPath();
-        ctx.moveTo(nodes[3].x, nodes[3].y);
-        ctx.lineTo(nodes[2].x, nodes[2].y);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([3, 3]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Expanding Shockwave (Monochrome White)
-      if (shockwaveRef.current) {
-        const sw = shockwaveRef.current;
-        ctx.beginPath();
-        ctx.arc(220, 140, sw.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${sw.alpha})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        sw.radius += 4;
-        sw.alpha -= 0.025;
-        if (sw.alpha <= 0) {
-          shockwaveRef.current = null;
+      const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+      let i = 0;
+      for (let x = 0; x < cols; x++) {
+        for (let z = 0; z < rows; z++) {
+          const wave =
+            Math.sin(x * 0.35 + t) * 0.25 +
+            Math.cos(z * 0.45 + t * 0.8) * 0.2;
+          posAttr.setY(i, wave);
+          i++;
         }
       }
+      posAttr.needsUpdate = true;
+      points.rotation.y = Math.sin(t * 0.15) * 0.08;
 
-      // Nodes
-      if (identityStep === 4) {
-        // Consolidated Golden Record (Pure White Luxury)
-        ctx.beginPath();
-        ctx.arc(220, 140, 32, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-        ctx.shadowBlur = 16;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('GOLDEN RECORD', 220, 137);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.font = '9px monospace';
-        ctx.fillText('ID: CUST_7741', 220, 150);
-        ctx.textAlign = 'start';
-      } else {
-        nodes.forEach((n) => {
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 16, 0, Math.PI * 2);
-          ctx.fillStyle = '#141414';
-          ctx.fill();
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 3, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '10px monospace';
-          ctx.fillText(n.label, n.x + 22, n.y - 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-          ctx.font = '9px monospace';
-          ctx.fillText(n.detail, n.x + 22, n.y + 10);
-        });
-      }
-
-      animFrameRef.current = requestAnimationFrame(render);
+      renderer.render(scene, camera);
     };
+    animate();
 
-    animFrameRef.current = requestAnimationFrame(render);
+    const onResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 310;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', onResize);
 
     return () => {
-      isRunning = false;
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(frameId);
+      geo.dispose();
+      mat.dispose();
+      renderer.dispose();
     };
-  }, [activeTab, identityStep]);
+  }, [activeTab]);
 
   // --------------------------------------------------------------------------
   // Tab 2: Dynamic SLA Priority Queue Simulator
@@ -300,8 +216,7 @@ export const CrmInteractiveWorkbench: React.FC = () => {
       {/* Top Header / Mode Switcher */}
       <div className={styles.topBar}>
         <div className={styles.topBarTitle}>
-          <span className={styles.pulseDot} />
-          <span>CRM ENGINE LAB // INTERACTIVE SANDBOX</span>
+          <span>Interactive CRM Mechanics Lab</span>
         </div>
 
         <div className={styles.tabPills}>
@@ -376,15 +291,64 @@ export const CrmInteractiveWorkbench: React.FC = () => {
               </div>
             </div>
 
-            {/* Canvas Interactive Visualizer */}
+            {/* 3D Distortion + Floating Clue Cards Visualizer */}
             <div className={styles.canvasWrapper}>
+              <div ref={threeBgRef} className={styles.threeBgLayer} />
+
               <div className={styles.canvasOverlayBadge}>
                 {identityStep === 1 && '4 Unconnected Customer Clues'}
                 {identityStep === 2 && 'Exact Email Match Found [100% Certain]'}
                 {identityStep === 3 && 'Smart Company + Location Match [94% Certain]'}
                 {identityStep === 4 && 'Merged into One Golden Profile [CUST_7741]'}
               </div>
-              <canvas ref={canvasRef} width={640} height={280} style={{ width: '100%', height: '100%' }} />
+
+              <div className={styles.stitchStage3D}>
+                {CLUE_CARDS.map((card, idx) => {
+                  const isExactLinked = identityStep >= 2 && (card.id === 'email' || card.id === 'stripe');
+                  const isSmartLinked = identityStep >= 3;
+                  const isMerged = identityStep === 4;
+                  const rotY = (idx - 1.5) * -4;
+
+                  return (
+                    <div
+                      key={card.id}
+                      className={`${styles.clueCard3D} ${
+                        isExactLinked || isSmartLinked ? styles.clueCardLinked : ''
+                      } ${isMerged ? styles.clueCardMerged : ''}`}
+                      style={{
+                        transform: isMerged
+                          ? 'scale(0.95) translateZ(8px)'
+                          : `rotateY(${rotY}deg) translateZ(${isExactLinked ? 24 : 10}px)`
+                      }}
+                    >
+                      <span className={styles.clueSourceTag}>{card.source}</span>
+                      <div className={styles.clueTitle}>{card.title}</div>
+                      <div className={styles.clueDetail}>{card.detail}</div>
+                      <div className={styles.clueMatchPill}>
+                        {identityStep === 1 && 'Waiting to match'}
+                        {identityStep === 2 && card.matchStep2}
+                        {identityStep >= 3 && card.matchStep3}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {identityStep === 4 && (
+                <div className={styles.goldenOverlayCard}>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', fontFamily: 'var(--sts-font-mono)', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' }}>
+                      Unified Golden Profile · ID: CUST_7741
+                    </div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff', marginTop: '0.2rem' }}>
+                      Alex Rivera · Acme Global ($64,000/yr)
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.85)' }}>
+                    All 4 touchpoints merged cleanly · Zero duplicates
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Metric Readouts */}

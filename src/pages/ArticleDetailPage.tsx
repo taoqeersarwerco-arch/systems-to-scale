@@ -1,5 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SLUG_REGISTRY } from '../data/slug-registry';
 import { ARTICLE_CONTENTS } from '../data/article-contents';
 import { GhostLink } from '../components/ui/GhostLink';
@@ -12,15 +14,47 @@ import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureT
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
 import { CrmFaqSection, CRM_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
+import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
 import layoutStyles from '../styles/articlePageLayout.module.css';
 import { ArrowLeft, Clock, Calendar, CheckCircle2, Shield, AlertCircle, AlertTriangle, ExternalLink, HelpCircle, Layers, Info, Activity } from 'lucide-react';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const bodyRef = useRef<HTMLDivElement>(null);
   // Seamless alias for legacy routing link
   const resolvedSlug = slug === 'how-ticket-routing-works' ? 'how-enterprise-crm-works' : slug;
   const article = resolvedSlug ? SLUG_REGISTRY[resolvedSlug] : undefined;
   const detailed = resolvedSlug ? ARTICLE_CONTENTS[resolvedSlug] : undefined;
+
+  // Scroll-triggered 3D entrance animations across all article sections
+  useEffect(() => {
+    if (!bodyRef.current) return;
+    const ctx = gsap.context(() => {
+      const blocks = gsap.utils.toArray<HTMLElement>('.sts-scroll-3d');
+      blocks.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.25, y: 36, rotateX: 4 },
+          {
+            opacity: 1,
+            y: 0,
+            rotateX: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 86%',
+              once: true
+            }
+          }
+        );
+      });
+    }, bodyRef);
+
+    return () => ctx.revert();
+  }, [resolvedSlug]);
 
   // Dynamic SERP Title, Meta Description & Article + FAQPage JSON-LD Schema
   useEffect(() => {
@@ -92,7 +126,21 @@ export const ArticleDetailPage: React.FC = () => {
   }
 
   return (
-    <article style={{ paddingBottom: '6rem' }}>
+    <article style={{ paddingBottom: '6rem', position: 'relative', overflowX: 'hidden' }}>
+      {/* Subtle Living Background Distortion Field */}
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          opacity: 0.22,
+          pointerEvents: 'none'
+        }}
+        aria-hidden="true"
+      >
+        <HeroDistortionCanvas />
+      </div>
+
       {/* Floating Reading Progress Telemetry Bar (Docked only when scrolled past hero) */}
       <ArticleReadingHud />
 
@@ -107,11 +155,11 @@ export const ArticleDetailPage: React.FC = () => {
         readingTime={article.readingTime || '12 min read'}
       />
 
-      <div className="sts-container">
+      <div ref={bodyRef} className="sts-container" style={{ position: 'relative', zIndex: 2 }}>
         {detailed ? (
           <div className={layoutStyles.articleContainer}>
             {/* First Section: Executive Cockpit (Answer Island & Architectural Spec Sheet) */}
-            <div id="cockpit" style={{ scrollMarginTop: '100px' }}>
+            <div id="cockpit" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
               <ArticleExecutiveCockpit
                 answerIsland={detailed.answerIsland}
                 keyTakeaways={detailed.keyTakeaways}
@@ -120,7 +168,7 @@ export const ArticleDetailPage: React.FC = () => {
             </div>
 
             {/* Second Section: Full 3D Styled Live Demo CRM & Workarounds */}
-            <div id="demo-3d" style={{ scrollMarginTop: '100px' }}>
+            <div id="demo-3d" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
               <Crm3DLiveDemo />
             </div>
 
@@ -131,13 +179,13 @@ export const ArticleDetailPage: React.FC = () => {
             {detailed.sections.map((sec, secIdx) => (
               <React.Fragment key={secIdx}>
               {secIdx === 4 && (
-                <div id="workbench" style={{ scrollMarginTop: '100px' }}>
+                <div id="workbench" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
                   <CrmInteractiveWorkbench />
                 </div>
               )}
               <section
                 id={`mechanism-0${secIdx + 1}`}
-                className={layoutStyles.mechanismCard}
+                className={`${layoutStyles.mechanismCard} sts-scroll-3d`}
               >
                 <h2 className={layoutStyles.sectionTitle}>
                   {sec.title}
