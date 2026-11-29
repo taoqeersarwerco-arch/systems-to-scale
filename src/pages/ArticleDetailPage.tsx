@@ -437,64 +437,49 @@ export const ArticleDetailPage: React.FC = () => {
           </div>
         )}
 
-        {/* Ghost Links & Sibling Cluster Index */}
-        <div
-          style={{
-            marginTop: '4rem',
-            padding: '2.25rem',
-            borderRadius: '8px',
-            background: '#080808',
-            border: '1px solid rgba(255, 255, 255, 0.12)'
-          }}
-        >
-          <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginBottom: '0.5rem', fontWeight: 600 }}>
-            Related Articles in {article.topic}
-          </h3>
-          <p style={{ fontSize: '0.88rem', color: 'rgba(255, 255, 255, 0.55)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-            Explore related guides in this field. Published articles are live; others reflect active research.
-          </p>
+        {/* Related Guides in 3D Rounded Cards */}
+        <section className={`${layoutStyles.relatedSection} sts-scroll-3d`} aria-label="Related Guides">
+          <div className={layoutStyles.relatedHeader}>
+            <div>
+              <h2 className={layoutStyles.relatedTitle}>
+                Related Guides in {article.topic}
+              </h2>
+              <p className={layoutStyles.relatedSub}>
+                Continue exploring connected systems. Published guides are live; others are in active research.
+              </p>
+            </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {article.ghostLinks.map((targetSlug) => (
-              <div
-                key={targetSlug}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '0.85rem 1.15rem',
-                  borderRadius: '6px',
-                  background: '#0E0E0E',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  transition: 'border-color 0.2s ease'
-                }}
-              >
-                <GhostLink slug={targetSlug} showBadge />
-              </div>
-            ))}
+            <Link to={`/topics/${article.topicSlug}`} className={layoutStyles.topicHubLink}>
+              View All {article.topic} &rarr;
+            </Link>
           </div>
-        </div>
 
-        {/* Author & Editorial Disclosure Policy */}
-        <div
-          style={{
-            marginTop: '2.5rem',
-            padding: '1.5rem 1.75rem',
-            borderRadius: '6px',
-            background: '#080808',
-            border: '1px solid rgba(255, 255, 255, 0.09)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '1rem'
-          }}
-        >
+          <div className={layoutStyles.relatedGrid}>
+            {article.ghostLinks.map((targetSlug) => {
+              const targetArticle = SLUG_REGISTRY[targetSlug];
+              return (
+                <div key={targetSlug} className={layoutStyles.relatedCard3D}>
+                  <GhostLink slug={targetSlug} showBadge />
+                  {targetArticle && (
+                    <p className={layoutStyles.relatedDesc}>
+                      {targetArticle.beginnerStandfirst || targetArticle.standfirst}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Editorial Standards & Accuracy */}
+        <div className={layoutStyles.editorialCard}>
           <Shield size={18} color="#FFFFFF" style={{ flexShrink: 0, marginTop: '0.2rem' }} />
           <div>
-            <h4 style={{ fontSize: '0.9rem', color: '#FFFFFF', margin: '0 0 0.35rem 0', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', fontFamily: 'var(--sts-font-mono)' }}>
-              Editorial Protocol & RFC Verification
+            <h4 style={{ fontSize: '0.92rem', color: '#FFFFFF', margin: '0 0 0.35rem 0', fontWeight: 600 }}>
+              Editorial Standards &amp; Accuracy
             </h4>
-            <p style={{ margin: 0, fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.55)', lineHeight: 1.6 }}>
-              All architectural topologies, dynamic priority equations, and state machine transitions published on Systems to Scale are audited against real-world production RFC specifications and high-concurrency enterprise benchmarks. Systems to Scale is published by Uniqentic. We do not use fabricated personas or accept sponsored placements.
+            <p style={{ margin: 0, fontSize: '0.84rem', color: 'rgba(255, 255, 255, 0.62)', lineHeight: 1.6 }}>
+              Every guide on Systems to Scale is researched from real-world production architectures and written for clarity. Published by Uniqentic—we never accept sponsored placements or use fabricated examples.
             </p>
           </div>
         </div>
@@ -504,15 +489,15 @@ export const ArticleDetailPage: React.FC = () => {
           style={{
             marginTop: '1.5rem',
             fontSize: '0.82rem',
-            color: 'rgba(255, 255, 255, 0.4)',
+            color: 'rgba(255, 255, 255, 0.45)',
             textAlign: 'center'
           }}
         >
-          Noticed an inaccurate technical detail or specification drift? Email our technical editor at{' '}
+          Spot an error or outdated detail? Email our editorial team at{' '}
           <a href="mailto:corrections@systemstoscale.tech" style={{ color: '#FFFFFF', textDecoration: 'underline' }}>
             corrections@systemstoscale.tech
           </a>
-          . Acknowledged within 48 hours.
+          . We review every note within 48 hours.
         </div>
 
         {/* Bottom Newsletter */}
