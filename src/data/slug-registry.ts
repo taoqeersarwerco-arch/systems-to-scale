@@ -263,6 +263,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'authorization and capture',
     status: 'planned',
     standfirst: 'Why authorizing a credit card hold is separated from capturing funds upon order fulfillment.',
+    beginnerStandfirst: 'Why your bank statement shows "Pending" right after you buy — and why stores only take the money once your order ships.',
     focusQuestion: 'Why does an online store hold funds when you order, but only charges when the item ships?',
     ghostLinks: ['how-online-checkout-works', 'payment-idempotency', '3d-secure-sca']
   },
@@ -275,6 +276,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: '3-D Secure',
     status: 'planned',
     standfirst: 'Risk-based biometric challenges, frictionless flow exemptions, and the PSD2 Strong Customer Authentication mandate.',
+    beginnerStandfirst: 'How your bank decides in milliseconds whether to let a purchase go straight through or ask for a one-time security code.',
     focusQuestion: 'How does an issuing bank decide whether to trigger a one-time passcode verification or let the payment pass friction-free?',
     ghostLinks: ['how-online-checkout-works', 'authorization-vs-capture']
   },
@@ -287,6 +289,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'payment idempotency',
     status: 'planned',
     standfirst: 'Distributed locking, UUID transaction headers, and database duplicate protection in payment gateways.',
+    beginnerStandfirst: 'What prevents your card from being charged twice if your Wi-Fi flickers or you accidentally double-click "Place Order".',
     focusQuestion: 'What stops a customer from being charged twice if they rapidly double-click the Place Order button?',
     ghostLinks: ['how-online-checkout-works', 'authorization-vs-capture', 'idempotency-keys']
   },
@@ -299,6 +302,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'cart abandonment',
     status: 'planned',
     standfirst: 'Analyzing technical friction: field validation race conditions, slow gateway latency, and unexpected fee disclosure.',
+    beginnerStandfirst: 'The hidden friction points — surprise fees, slow payment screens, and form errors — that make shoppers leave right before paying.',
     focusQuestion: 'Where do checkouts mechanically break down and trigger session abandonment?',
     ghostLinks: ['how-online-checkout-works', '3d-secure-sca']
   },

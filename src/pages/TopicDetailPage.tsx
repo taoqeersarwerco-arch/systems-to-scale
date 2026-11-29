@@ -263,6 +263,16 @@ export const TopicDetailPage: React.FC = () => {
                 'How layouts adapt cleanly to any screen'
               ]}
             />
+          ) : topic.slug === 'e-commerce' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'What happens in the seconds after clicking Pay',
+                'Why stores hold funds before shipping',
+                'How banks verify your identity safely',
+                'Why double-clicking Pay will not charge twice'
+              ]}
+            />
           ) : (
             <div
               style={{
