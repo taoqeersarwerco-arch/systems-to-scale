@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TopicData } from '../../data/topics';
-import { ArrowLeft, ArrowRight, Play, RotateCcw, Activity, ChevronDown, Check, X } from 'lucide-react';
+import { ArrowLeft, Play, RotateCcw, Activity, ChevronDown, Check } from 'lucide-react';
 import { HeroDistortionCanvas } from '../articles/HeroDistortionCanvas';
 import styles from '../../styles/asyncHandoffHero.module.css';
 
@@ -9,35 +9,124 @@ interface AsyncHandoffHeroProps {
   topic: TopicData;
 }
 
-export const AsyncHandoffHero: React.FC<AsyncHandoffHeroProps> = ({ topic }) => {
-  const [clearChecklist, setClearChecklist] = useState<boolean>(true);
-  const [activeStation, setActiveStation] = useState<1 | 2 | 3>(3);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+interface DemoTask {
+  id: 'inbox' | 'travel' | 'leads';
+  tabLabel: string;
+  messyTitle: string;
+  messyItems: string[];
+  workingNote: string;
+  vagueQuestion: string;
+  results: Array<{ label: string; detail: string }>;
+  timeSaved: string;
+}
 
-  const handleSendTask = () => {
-    if (isPlaying) return;
-    setActiveStation(1);
-    setIsPlaying(true);
+const DEMO_TASKS: DemoTask[] = [
+  {
+    id: 'inbox',
+    tabLabel: 'Sort 84 Unread Emails',
+    messyTitle: '84 Messy Unread Emails',
+    messyItems: [
+      'Client contract needs signature today',
+      '19 receipts & software invoices',
+      '62 newsletters, promos & spam'
+    ],
+    workingNote: 'Reading messages, filing receipts, and flagging urgent client replies...',
+    vagueQuestion: '"Quick question: should I archive newsletters or keep them in a folder?" (Waiting 12h for your reply...)',
+    results: [
+      { label: 'Needs Your Reply', detail: '3 urgent' },
+      { label: 'Filed & Handled', detail: '19 receipts' },
+      { label: 'Cleaned Up', detail: '62 archived' }
+    ],
+    timeSaved: 'Saved 45 mins'
+  },
+  {
+    id: 'travel',
+    tabLabel: 'Book New York Trip',
+    messyTitle: 'Scattered Trip Notes',
+    messyItems: [
+      '"Need to be in NYC Tuesday 2 PM"',
+      '"Prefer hotel near Midtown, under $300"',
+      '"Don’t forget airport transfer + calendar"'
+    ],
+    workingNote: 'Comparing flights, checking hotel ratings, and blocking travel time...',
+    vagueQuestion: '"Quick question: did you want a morning flight or red-eye?" (Paused overnight...)',
+    results: [
+      { label: 'Flight Booked', detail: 'Tue 8:15 AM' },
+      { label: 'Hotel Reserved', detail: 'Midtown · $265' },
+      { label: 'Calendar Blocked', detail: 'Ready to go' }
+    ],
+    timeSaved: 'Saved 1.5 hrs'
+  },
+  {
+    id: 'leads',
+    tabLabel: 'Clean 400 Messy Contacts',
+    messyTitle: 'Broken Spreadsheet',
+    messyItems: [
+      '58 duplicate names & old emails',
+      'Missing company names & phone numbers',
+      'Mixed formatting across 400 rows'
+    ],
+    workingNote: 'Removing duplicates, fixing formatting, and verifying email addresses...',
+    vagueQuestion: '"Quick question: which columns should I keep in the final sheet?" (Stuck waiting...)',
+    results: [
+      { label: 'Verified Contacts', detail: '342 clean' },
+      { label: 'Duplicates Removed', detail: '58 merged' },
+      { label: 'Ready to Email', detail: '100% formatted' }
+    ],
+    timeSaved: 'Saved 2 hrs'
+  }
+];
+
+export const AsyncHandoffHero: React.FC<AsyncHandoffHeroProps> = ({ topic }) => {
+  const [selectedTaskId, setSelectedTaskId] = useState<'inbox' | 'travel' | 'leads'>('inbox');
+  const [clearInstructions, setClearInstructions] = useState<boolean>(true);
+  const [progress, setProgress] = useState<number>(100);
+  const [isRunning, setIsRunning] = useState<boolean>(false);
+
+  const task = DEMO_TASKS.find((t) => t.id === selectedTaskId) || DEMO_TASKS[0];
+
+  const handleRunDemo = () => {
+    if (isRunning) return;
+    setProgress(10);
+    setIsRunning(true);
+  };
+
+  const handleSelectTask = (id: 'inbox' | 'travel' | 'leads') => {
+    setSelectedTaskId(id);
+    setProgress(10);
+    setIsRunning(true);
   };
 
   const handleReset = () => {
-    setIsPlaying(false);
-    setClearChecklist(true);
-    setActiveStation(3);
+    setIsRunning(false);
+    setProgress(0);
   };
 
   useEffect(() => {
-    if (!isPlaying) return;
-    if (activeStation >= 3) {
-      setIsPlaying(false);
+    if (!isRunning) return;
+
+    const targetMax = clearInstructions ? 100 : 50;
+    if (progress >= targetMax) {
+      setIsRunning(false);
       return;
     }
+
     const timer = setTimeout(() => {
-      setActiveStation((prev) => (prev < 3 ? ((prev + 1) as 1 | 2 | 3) : 3));
-    }, 650);
+      setProgress((prev) => Math.min(targetMax, prev + 30));
+    }, 380);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, activeStation]);
+  }, [isRunning, progress, clearInstructions]);
+
+  // Re-evaluate progress cleanly if user toggles Clear Instructions while already done/paused
+  useEffect(() => {
+    if (!isRunning && progress > 0) {
+      setProgress(clearInstructions ? 100 : 50);
+    }
+  }, [clearInstructions, isRunning, progress]);
+
+  const isCompleted = progress === 100;
+  const isPausedVague = !clearInstructions && progress === 50 && !isRunning;
 
   return (
     <section className={styles.heroContainer} aria-label={`${topic.name} Hub`}>
@@ -67,10 +156,10 @@ export const AsyncHandoffHero: React.FC<AsyncHandoffHeroProps> = ({ topic }) => 
           <div className={styles.headerText}>
             <h1 className={styles.headline}>{topic.name}</h1>
             <p className={styles.hookText}>
-              How to hand off work across time zones so it gets finished while you sleep — without endless follow-up messages.
+              See what a great assistant actually does — turning messy everyday work into finished results.
             </p>
             <p className={styles.scopeParagraph}>
-              Most remote delegation stalls because one missing link forces a 24-hour wait. Toggle the clear checklist below to see the difference.
+              Pick a real task below and watch the assistant organize it live. Then flip <strong>Clear Instructions</strong> to see why giving context upfront prevents delays.
             </p>
           </div>
 
@@ -78,153 +167,150 @@ export const AsyncHandoffHero: React.FC<AsyncHandoffHeroProps> = ({ topic }) => 
             <button
               type="button"
               className={styles.primaryBtn}
-              onClick={handleSendTask}
-              disabled={isPlaying}
+              onClick={handleRunDemo}
+              disabled={isRunning}
             >
-              {isPlaying ? (
+              {isRunning ? (
                 <>
                   <Activity size={14} className="animate-spin" />
-                  <span>Sending...</span>
+                  <span>Working...</span>
                 </>
               ) : (
                 <>
                   <Play size={13} fill="#080808" />
-                  <span>Send Overnight Task</span>
+                  <span>Delegate Task</span>
                 </>
               )}
             </button>
 
             <button
               type="button"
-              className={`${styles.pillToggle} ${clearChecklist ? styles.pillToggleActive : ''}`}
-              onClick={() => setClearChecklist(!clearChecklist)}
+              className={`${styles.pillToggle} ${clearInstructions ? styles.pillToggleActive : ''}`}
+              onClick={() => setClearInstructions(!clearInstructions)}
             >
               <span className={styles.toggleDot} />
-              <span>Clear Checklist: <strong>{clearChecklist ? 'ON' : 'OFF'}</strong></span>
+              <span>Clear Instructions: <strong>{clearInstructions ? 'ON' : 'OFF'}</strong></span>
             </button>
 
             <button
               type="button"
               className={styles.resetButton}
               onClick={handleReset}
-              title="Reset handoff"
-              aria-label="Reset handoff"
+              title="Clear demo"
+              aria-label="Clear demo"
             >
               <RotateCcw size={14} />
             </button>
           </div>
         </div>
 
-        {/* 24-Hour Global Handoff Relay Stage */}
-        <div className={styles.relayCard}>
-          <div className={styles.meridianBar}>
-            <div className={styles.tzStops}>
-              <span className={activeStation >= 1 ? styles.tzStopActive : ''}>5:00 PM New York</span>
-              <span className={styles.tzDivider}>→</span>
-              <span className={activeStation >= 2 ? styles.tzStopActive : ''}>9:00 AM Manila</span>
-              <span className={styles.tzDivider}>→</span>
-              <span className={activeStation >= 3 ? styles.tzStopActive : ''}>9:00 AM Next Day (You)</span>
+        {/* Interactive Assistant Demo Workspace */}
+        <div className={styles.demoCard}>
+          <div className={styles.taskSelectorBar}>
+            <span className={styles.selectorLabel}>Pick a task to hand off:</span>
+            <div className={styles.taskTabs}>
+              {DEMO_TASKS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`${styles.taskTab} ${selectedTaskId === item.id ? styles.taskTabActive : ''}`}
+                  onClick={() => handleSelectTask(item.id)}
+                >
+                  {item.tabLabel}
+                </button>
+              ))}
             </div>
-
-            <span className={styles.shiftBadge}>
-              {clearChecklist ? '1-Night Clean Handoff' : '24h Question Delay'}
-            </span>
           </div>
 
-          <div className={styles.relayGrid}>
-            {/* Station 1: You Send the Task */}
-            <div className={`${styles.stationBox} ${activeStation >= 1 ? styles.stationBoxActive : ''}`}>
-              <div className={styles.stationHeader}>
-                <span className={styles.stationTime}>5:00 PM · You</span>
-                <h2 className={styles.stationTitle}>1. Task Brief Sent</h2>
-              </div>
-
-              <div className={styles.checklist}>
-                <div className={styles.checkItem}>
-                  <Check size={14} color="#FFFFFF" />
-                  <span>Clear goal (&ldquo;Update Q4 slides&rdquo;)</span>
+          {/* 3-Part Live Transformation: Messy Input -> Assistant Working -> Finished Result */}
+          <div className={styles.workspaceGrid}>
+            {/* Left: Your Messy Pile */}
+            <div className={styles.pane}>
+              <div>
+                <div className={styles.paneHeader}>
+                  <span className={styles.paneTag}>Before · Your Desk</span>
                 </div>
-                <div className={`${styles.checkItem} ${!clearChecklist ? styles.checkItemMuted : ''}`}>
-                  {clearChecklist ? <Check size={14} color="#FFFFFF" /> : <X size={14} />}
-                  <span>Example file + folder link included</span>
-                </div>
-                <div className={`${styles.checkItem} ${!clearChecklist ? styles.checkItemMuted : ''}`}>
-                  {clearChecklist ? <Check size={14} color="#FFFFFF" /> : <X size={14} />}
-                  <span>Account access already shared</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={`${styles.connectorArrow} ${activeStation >= 2 ? styles.connectorArrowActive : ''}`} aria-hidden="true">
-              <ArrowRight size={18} />
-            </div>
-
-            {/* Station 2: Assistant Wakes Up */}
-            <div className={`${styles.stationBox} ${activeStation >= 2 ? styles.stationBoxActive : ''}`}>
-              <div className={styles.stationHeader}>
-                <span className={styles.stationTime}>9:00 AM · Assistant</span>
-                <h2 className={styles.stationTitle}>2. Overnight Work</h2>
+                <h2 className={styles.paneTitle}>{task.messyTitle}</h2>
               </div>
 
-              <div className={styles.statusPanel}>
-                <h3 className={styles.statusTitle}>
-                  {activeStation < 2
-                    ? 'Waiting for shift start...'
-                    : clearChecklist
-                    ? 'Starts Immediately — Zero Questions'
-                    : 'Blocked — Missing Link & Login'}
-                </h3>
-                <p className={styles.statusBody}>
-                  {activeStation < 2
-                    ? 'Task is waiting in the queue.'
-                    : clearChecklist
-                    ? 'Has the example, link, and access ready. Completes the whole deck while you sleep.'
-                    : 'Cannot open the file. Sends "Which folder is this in?" — but you are already asleep.'}
-                </p>
-              </div>
-            </div>
-
-            <div className={`${styles.connectorArrow} ${activeStation >= 3 ? styles.connectorArrowActive : ''}`} aria-hidden="true">
-              <ArrowRight size={18} />
-            </div>
-
-            {/* Station 3: Your Inbox Next Morning */}
-            <div className={`${styles.stationBox} ${activeStation === 3 ? styles.stationBoxActive : ''}`}>
-              <div className={styles.stationHeader}>
-                <span className={styles.stationTime}>Next Morning · You</span>
-                <h2 className={styles.stationTitle}>3. Morning Result</h2>
-              </div>
-
-              <div className={styles.resultMetricRow}>
-                <div className={styles.resultTile}>
-                  <div className={styles.resultNum}>
-                    {activeStation === 3 ? (clearChecklist ? '1 Night' : '2+ Days') : '—'}
+              <div className={styles.messyList}>
+                {task.messyItems.map((line, i) => (
+                  <div key={i} className={styles.messyItem}>
+                    {line}
                   </div>
-                  <div className={styles.resultLabel}>Total Turnaround</div>
+                ))}
+              </div>
+            </div>
+
+            {/* Center: Assistant Working */}
+            <div className={`${styles.pane} ${styles.assistantCenter} ${isRunning || isPausedVague ? styles.paneActive : ''}`}>
+              <div>
+                <div className={styles.paneHeader}>
+                  <span className={styles.paneTag}>Virtual Assistant</span>
+                  <span className={styles.paneTag}>{progress}%</span>
                 </div>
-                <div className={styles.resultTile}>
-                  <div className={styles.resultNum}>
-                    {activeStation === 3 ? (clearChecklist ? '0' : '3') : '—'}
-                  </div>
-                  <div className={styles.resultLabel}>Back-and-Forth</div>
-                </div>
+                <h2 className={styles.paneTitle}>
+                  {progress === 0
+                    ? 'Ready for Task'
+                    : isPausedVague
+                    ? 'Paused — Needs Answer'
+                    : isCompleted
+                    ? 'Task Finished!'
+                    : 'Working on It...'}
+                </h2>
               </div>
 
-              <p className={styles.statusBody}>
-                {activeStation === 3
-                  ? clearChecklist
-                    ? 'Finished deck is waiting in your inbox with a short summary.'
-                    : 'You wake up to questions instead of finished work, losing another full day.'
-                  : 'Tracking overnight outcome...'}
-              </p>
+              <div className={styles.progressTrack}>
+                <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+              </div>
+
+              <div className={`${styles.assistantBubble} ${isPausedVague ? styles.assistantBubblePaused : ''}`}>
+                {progress === 0
+                  ? 'Click "Delegate Task" above to watch the assistant handle this.'
+                  : isPausedVague
+                  ? task.vagueQuestion
+                  : isCompleted
+                  ? 'All done! Everything is organized and ready for your quick approval.'
+                  : task.workingNote}
+              </div>
+            </div>
+
+            {/* Right: Clean Deliverable */}
+            <div className={`${styles.pane} ${isCompleted ? styles.paneActive : ''}`}>
+              <div>
+                <div className={styles.paneHeader}>
+                  <span className={styles.paneTag}>After · Ready for You</span>
+                </div>
+                <h2 className={styles.paneTitle}>Finished Deliverable</h2>
+              </div>
+
+              <div className={styles.resultList}>
+                {task.results.map((res, idx) => (
+                  <div
+                    key={idx}
+                    className={`${styles.resultItem} ${!isCompleted ? styles.resultItemPending : ''}`}
+                  >
+                    <div className={styles.resultLeft}>
+                      <Check size={14} color={isCompleted ? '#FFFFFF' : '#737373'} />
+                      <span>{res.label}</span>
+                    </div>
+                    <span className={styles.resultCount}>
+                      {isCompleted ? res.detail : 'Waiting...'}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className={styles.summaryStrip}>
             <span className={styles.summaryText}>
-              {clearChecklist
-                ? 'A 2-minute checklist before you sign off saves an entire 24-hour delay.'
-                : 'Without links and permissions upfront, time-zone differences multiply delays.'}
+              {isPausedVague
+                ? 'Notice what happened: without clear instructions upfront, the assistant had to stop halfway and wait for your reply.'
+                : 'With clear instructions, you hand off messy work once and come back to finished results.'}
+            </span>
+            <span className={styles.timeSavedBadge}>
+              {isCompleted ? task.timeSaved : isPausedVague ? 'Stuck Waiting' : 'Ready'}
             </span>
           </div>
         </div>
