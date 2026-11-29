@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -8,15 +8,23 @@ import { GhostLink } from '../components/ui/GhostLink';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
-import { Crm3DLiveDemo } from '../components/articles/Crm3DLiveDemo';
-import { CrmInteractiveWorkbench } from '../components/articles/CrmInteractiveWorkbench';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
 import { CrmFaqSection, CRM_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
+import { applyArticleSeo } from '../utils/seo';
 import layoutStyles from '../styles/articlePageLayout.module.css';
 import { ArrowLeft, Clock, Calendar, CheckCircle2, Shield, AlertCircle, AlertTriangle, ExternalLink, HelpCircle, Layers, Info, Activity } from 'lucide-react';
+
+const Crm3DLiveDemo = lazy(() =>
+  import('../components/articles/Crm3DLiveDemo').then((m) => ({ default: m.Crm3DLiveDemo }))
+);
+const CrmInteractiveWorkbench = lazy(() =>
+  import('../components/articles/CrmInteractiveWorkbench').then((m) => ({
+    default: m.CrmInteractiveWorkbench
+  }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,61 +64,19 @@ export const ArticleDetailPage: React.FC = () => {
     return () => ctx.revert();
   }, [resolvedSlug]);
 
-  // Dynamic SERP Title, Meta Description & Article + FAQPage JSON-LD Schema
+  // Dynamic SERP Title, Canonical, OG/Twitter Tags & Unified @graph JSON-LD Schema
   useEffect(() => {
     if (!article) return;
-    const prevTitle = document.title;
-    document.title = `${article.title} | Systems to Scale`;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    const prevDesc = metaDesc?.getAttribute('content') || '';
-    if (metaDesc) {
-      metaDesc.setAttribute('content', article.beginnerStandfirst || article.standfirst);
-    }
-
-    const scriptId = 'sts-article-jsonld';
-    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
-    if (!scriptEl) {
-      scriptEl = document.createElement('script');
-      scriptEl.id = scriptId;
-      scriptEl.type = 'application/ld+json';
-      document.head.appendChild(scriptEl);
-    }
-
-    const schemaPayload = [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: article.title,
-        description: article.beginnerStandfirst || article.standfirst,
-        datePublished: article.publishDate || '2026-11-02',
-        articleSection: article.topic
-      },
-      ...(detailed
-        ? [
-            {
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: CRM_FAQ_ITEMS.map((faq) => ({
-                '@type': 'Question',
-                name: faq.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: faq.answer
-                }
-              }))
-            }
-          ]
-        : [])
-    ];
-    scriptEl.textContent = JSON.stringify(schemaPayload);
-
-    return () => {
-      document.title = prevTitle;
-      if (metaDesc && prevDesc) metaDesc.setAttribute('content', prevDesc);
-      const existing = document.getElementById(scriptId);
-      if (existing) existing.remove();
-    };
+    return applyArticleSeo({
+      slug: article.slug,
+      title: article.title,
+      description: article.beginnerStandfirst || article.standfirst,
+      topic: article.topic,
+      topicSlug: article.topicSlug,
+      focusKeyword: article.focusKeyword,
+      publishDate: article.publishDate,
+      faqs: detailed ? CRM_FAQ_ITEMS : undefined
+    });
   }, [article, detailed]);
 
   if (!article) {
@@ -167,9 +133,11 @@ export const ArticleDetailPage: React.FC = () => {
               />
             </div>
 
-            {/* Second Section: Full 3D Styled Live Demo CRM & Workarounds */}
+            {/* Second Section: Full 3D Styled Live Demo CRM & Workarounds (Lazy-Loaded) */}
             <div id="demo-3d" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
-              <Crm3DLiveDemo />
+              <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
+                <Crm3DLiveDemo />
+              </Suspense>
             </div>
 
             {/* Third Section: Long-Form Deep Dive in Logical Start-to-Finish Order */}
@@ -180,7 +148,9 @@ export const ArticleDetailPage: React.FC = () => {
               <React.Fragment key={secIdx}>
               {secIdx === 4 && (
                 <div id="workbench" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
-                  <CrmInteractiveWorkbench />
+                  <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
+                    <CrmInteractiveWorkbench />
+                  </Suspense>
                 </div>
               )}
               <section

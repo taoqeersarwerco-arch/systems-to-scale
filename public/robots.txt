@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Allow crawlers to render CSS and JS bundles
+Allow: /assets/*.js
+Allow: /assets/*.css
+
+Sitemap: https://systemstoscale.tech/sitemap.xml
