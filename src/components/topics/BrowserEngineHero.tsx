@@ -244,39 +244,72 @@ export const BrowserEngineHero: React.FC<BrowserEngineHeroProps> = ({ topic }) =
             {(layer === 3 || layer === 4) && (
               <div className={`${styles.demoSite} ${styles.stage3Site}`}>
                 <div className={styles.stage3Nav}>
-                  <span className={styles.stage3Brand}>Acme Studio</span>
-                  <div className={styles.stage3NavLinks}>
-                    <span>Work</span>
-                    <span>About</span>
+                  <div className={styles.stage3BrandGroup}>
+                    <span className={styles.stage3LogoMark} />
+                    <span className={styles.stage3Brand}>PulseFlow</span>
                   </div>
+                  <div className={styles.stage3NavLinks}>
+                    <span>Features</span>
+                    <span>Pricing</span>
+                    <span>Docs</span>
+                  </div>
+                  <span className={styles.stage3NavCta}>Live Demo</span>
                 </div>
 
-                <div className={styles.stage3Hero}>
+                <div className={styles.stage3HeroSplit}>
                   <div>
+                    <span className={styles.demoEyebrow}>● 99.9% Fast &amp; Responsive</span>
                     <h2 className={styles.stage3Title}>Build faster, clearer products.</h2>
                     <p className={styles.stage3Sub}>
                       {layer === 4
-                        ? 'Try hovering the cards or clicking the button to feel live interaction.'
-                        : 'Typography, surfaces, and borders give the layout visual clarity.'}
+                        ? 'Hover the cards or click the button to feel how smooth interaction completes the design.'
+                        : 'Colors, gradients, typography, and shadows turn a plain wireframe into a modern product site.'}
                     </p>
+                    <div className={styles.demoBtnRow}>
+                      <button
+                        type="button"
+                        className={`${styles.stage3Button} ${layer === 4 ? styles.stage4InteractiveBtn : ''}`}
+                        onClick={handleDemoButtonClick}
+                      >
+                        {demoClicked ? (layer === 4 ? 'Workspace Ready!' : 'Clicked!') : 'Start Free Trial'}
+                      </button>
+                      <span className={styles.stage3SecondaryBtn}>Watch Tour</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className={`${styles.stage3Button} ${layer === 4 ? styles.stage4InteractiveBtn : ''}`}
-                    onClick={handleDemoButtonClick}
-                  >
-                    {demoClicked ? (layer === 4 ? 'Responded in 12ms!' : 'Clicked!') : 'Get Started'}
-                  </button>
+
+                  {/* Mini Live Metric Card */}
+                  <div className={styles.demoMetricWidget}>
+                    <div className={styles.metricTop}>
+                      <span>Page Speed Score</span>
+                      <span className={styles.metricPill}>+42% faster</span>
+                    </div>
+                    <div className={styles.metricBig}>99 / 100</div>
+                    <div className={styles.miniBars} aria-hidden="true">
+                      <div className={styles.miniBar} style={{ height: '40%' }} />
+                      <div className={styles.miniBar} style={{ height: '58%' }} />
+                      <div className={styles.miniBar} style={{ height: '52%' }} />
+                      <div className={styles.miniBar} style={{ height: '76%' }} />
+                      <div className={styles.miniBar} style={{ height: '90%' }} />
+                      <div className={styles.miniBar} style={{ height: '100%' }} />
+                    </div>
+                  </div>
                 </div>
 
                 <div className={styles.stage3Cards}>
                   <div className={`${styles.stage3Card} ${layer === 4 ? styles.stage4InteractiveCard : ''}`}>
-                    <h3 className={styles.cardHead}>Fast Loading</h3>
-                    <p className={styles.cardBody}>Pages open smoothly without blocking what you want to read.</p>
+                    <span className={styles.cardIconDot} style={{ background: '#818CF8' }} />
+                    <h3 className={styles.cardHead}>Instant Loading</h3>
+                    <p className={styles.cardBody}>Pages open smoothly without blocking what visitors want to read.</p>
                   </div>
                   <div className={`${styles.stage3Card} ${layer === 4 ? styles.stage4InteractiveCard : ''}`}>
-                    <h3 className={styles.cardHead}>Clean Layout</h3>
-                    <p className={styles.cardBody}>Adapts effortlessly from mobile phones to widescreen monitors.</p>
+                    <span className={styles.cardIconDot} style={{ background: '#34D399' }} />
+                    <h3 className={styles.cardHead}>Adapts to Any Screen</h3>
+                    <p className={styles.cardBody}>Layouts reshape cleanly from phones to widescreen monitors.</p>
+                  </div>
+                  <div className={`${styles.stage3Card} ${layer === 4 ? styles.stage4InteractiveCard : ''}`}>
+                    <span className={styles.cardIconDot} style={{ background: '#F472B6' }} />
+                    <h3 className={styles.cardHead}>Accessible to All</h3>
+                    <p className={styles.cardBody}>High contrast and keyboard navigation work for every visitor.</p>
                   </div>
                 </div>
               </div>
