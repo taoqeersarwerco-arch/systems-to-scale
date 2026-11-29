@@ -192,6 +192,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'Core Web Vitals',
     status: 'planned',
     standfirst: 'The physics of Largest Contentful Paint, Interaction to Next Paint, and Cumulative Layout Shift.',
+    beginnerStandfirst: 'The three simple speed scores Google uses to measure if a site loads fast, responds when clicked, and stays steady.',
     focusQuestion: 'Why does layout thrashing cause your INP metric to spike into the red?',
     ghostLinks: ['how-browsers-render-pages', 'critical-rendering-path']
   },
@@ -204,6 +205,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'critical rendering path',
     status: 'planned',
     standfirst: 'Eliminating render-blocking CSS and parser-blocking JavaScript to achieve sub-second FCP.',
+    beginnerStandfirst: 'Why a single misplaced script can freeze a blank white screen — and how browsers prioritize what to show first.',
     focusQuestion: 'How does an unoptimized script tag in the HTML head halt page parsing entirely?',
     ghostLinks: ['how-browsers-render-pages', 'core-web-vitals-explained']
   },
@@ -216,6 +218,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'responsive layout',
     status: 'planned',
     standfirst: 'Fluid grids, intrinsic design with CSS clamp(), container queries, and subgrid mechanics.',
+    beginnerStandfirst: 'How modern websites reshape themselves smoothly from a tiny phone screen to a wide desktop monitor.',
     focusQuestion: 'Why are container queries replacing traditional viewport media queries in design systems?',
     ghostLinks: ['how-browsers-render-pages', 'core-web-vitals-explained']
   },
@@ -228,6 +231,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'web accessibility',
     status: 'planned',
     standfirst: 'The accessibility tree, ARIA live regions, focus management, and WCAG 2.2 AA compliance standards.',
+    beginnerStandfirst: 'How screen readers, keyboard navigation, and clear contrast make websites usable for everyone.',
     focusQuestion: 'How does a screen reader interpret a custom modal dialog that lacks focus trapping?',
     ghostLinks: ['how-browsers-render-pages', 'responsive-layout-explained']
   },

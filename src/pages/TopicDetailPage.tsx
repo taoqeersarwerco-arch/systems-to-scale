@@ -253,6 +253,16 @@ export const TopicDetailPage: React.FC = () => {
                 'Why server-side tracking recovers lost sales'
               ]}
             />
+          ) : topic.slug === 'web-design' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How browsers read HTML and style rules',
+                'Why pages sometimes jump while loading',
+                'What makes buttons respond instantly',
+                'How layouts adapt cleanly to any screen'
+              ]}
+            />
           ) : (
             <div
               style={{
