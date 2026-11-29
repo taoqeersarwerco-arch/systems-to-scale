@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { TOPIC_MAP, TOPICS } from '../data/topics';
 import { ALL_ARTICLES, ArticleEntry } from '../data/slug-registry';
+import { applyPageSeo, SITE_NAME, SITE_ORIGIN } from '../utils/seo';
 import { CircuitPipelineHero } from '../components/topics/CircuitPipelineHero';
 import { AuctionExchangeHero } from '../components/topics/AuctionExchangeHero';
 import { BrowserEngineHero } from '../components/topics/BrowserEngineHero';
@@ -29,6 +30,46 @@ export const TopicDetailPage: React.FC = () => {
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestQuery, setRequestQuery] = useState('');
   const [filterSearch, setFilterSearch] = useState('');
+
+  useEffect(() => {
+    if (!topic) return;
+    const topicArticles = ALL_ARTICLES.filter((a) => a.topicSlug === topic.slug);
+    const canonicalUrl = `${SITE_ORIGIN}/topics/${topic.slug}`;
+    return applyPageSeo({
+      path: `/topics/${topic.slug}`,
+      title: `${topic.name} — How It Works | ${SITE_NAME}`,
+      description: `${topic.hook} ${topic.scopeParagraph}`.slice(0, 160),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CollectionPage',
+            '@id': `${canonicalUrl}#collection`,
+            url: canonicalUrl,
+            name: `${topic.name} | ${SITE_NAME}`,
+            description: topic.scopeParagraph
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Topics', item: `${SITE_ORIGIN}/topics` },
+              { '@type': 'ListItem', position: 3, name: topic.name, item: canonicalUrl }
+            ]
+          },
+          {
+            '@type': 'ItemList',
+            itemListElement: topicArticles.map((art, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: art.title,
+              url: `${SITE_ORIGIN}/articles/${art.slug}`
+            }))
+          }
+        ]
+      }
+    });
+  }, [topic]);
 
   if (!topic) {
     return (

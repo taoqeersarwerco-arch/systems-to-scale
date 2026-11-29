@@ -15,6 +15,15 @@ export interface ArticleSeoConfig {
   faqs?: SeoFaqItem[];
 }
 
+export interface PageSeoConfig {
+  path: string;
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  robots?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
 export const SITE_ORIGIN = 'https://systemstoscale.tech';
 export const SITE_NAME = 'Systems to Scale';
 
@@ -36,6 +45,17 @@ function upsertCanonical(href: string): void {
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
+}
+
+function upsertJsonLd(id: string, payload: Record<string, unknown>): void {
+  let scriptEl = document.getElementById(id) as HTMLScriptElement | null;
+  if (!scriptEl) {
+    scriptEl = document.createElement('script');
+    scriptEl.id = id;
+    scriptEl.type = 'application/ld+json';
+    document.head.appendChild(scriptEl);
+  }
+  scriptEl.textContent = JSON.stringify(payload);
 }
 
 export function buildArticleJsonLd(config: ArticleSeoConfig) {
@@ -110,6 +130,41 @@ export function buildArticleJsonLd(config: ArticleSeoConfig) {
   };
 }
 
+export function applyPageSeo(config: PageSeoConfig): () => void {
+  const prevTitle = document.title;
+  const cleanPath = config.path === '/' ? '/' : config.path.replace(/\/+$/, '');
+  const canonicalUrl = `${SITE_ORIGIN}${cleanPath}`;
+  const fullTitle = config.title.includes(SITE_NAME)
+    ? config.title
+    : `${config.title} | ${SITE_NAME}`;
+
+  document.title = fullTitle;
+  upsertCanonical(canonicalUrl);
+  upsertMeta('name', 'description', config.description);
+  upsertMeta('name', 'robots', config.robots || 'index, follow');
+
+  upsertMeta('property', 'og:type', config.ogType || 'website');
+  upsertMeta('property', 'og:site_name', SITE_NAME);
+  upsertMeta('property', 'og:title', fullTitle);
+  upsertMeta('property', 'og:description', config.description);
+  upsertMeta('property', 'og:url', canonicalUrl);
+
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('name', 'twitter:title', fullTitle);
+  upsertMeta('name', 'twitter:description', config.description);
+
+  const scriptId = 'sts-page-jsonld';
+  if (config.jsonLd) {
+    upsertJsonLd(scriptId, config.jsonLd);
+  }
+
+  return () => {
+    document.title = prevTitle;
+    const existing = document.getElementById(scriptId);
+    if (existing) existing.remove();
+  };
+}
+
 export function applyArticleSeo(config: ArticleSeoConfig): () => void {
   const prevTitle = document.title;
   const canonicalUrl = `${SITE_ORIGIN}/articles/${config.slug}`;
@@ -117,8 +172,8 @@ export function applyArticleSeo(config: ArticleSeoConfig): () => void {
   document.title = `${config.title} | ${SITE_NAME}`;
   upsertCanonical(canonicalUrl);
   upsertMeta('name', 'description', config.description);
+  upsertMeta('name', 'robots', 'index, follow');
 
-  // Open Graph
   upsertMeta('property', 'og:type', 'article');
   upsertMeta('property', 'og:site_name', SITE_NAME);
   upsertMeta('property', 'og:title', `${config.title} | ${SITE_NAME}`);
@@ -126,21 +181,12 @@ export function applyArticleSeo(config: ArticleSeoConfig): () => void {
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'article:section', config.topic);
 
-  // Twitter / X Card
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', `${config.title} | ${SITE_NAME}`);
   upsertMeta('name', 'twitter:description', config.description);
 
-  // Unified @graph JSON-LD
   const scriptId = 'sts-article-jsonld';
-  let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
-  if (!scriptEl) {
-    scriptEl = document.createElement('script');
-    scriptEl.id = scriptId;
-    scriptEl.type = 'application/ld+json';
-    document.head.appendChild(scriptEl);
-  }
-  scriptEl.textContent = JSON.stringify(buildArticleJsonLd(config));
+  upsertJsonLd(scriptId, buildArticleJsonLd(config));
 
   return () => {
     document.title = prevTitle;

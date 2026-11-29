@@ -4,11 +4,21 @@ import Fuse from 'fuse.js';
 import { ALL_ARTICLES, ArticleEntry } from '../data/slug-registry';
 import { TOPICS, TopicData } from '../data/topics';
 import { Search, Compass, FileText, ArrowRight } from 'lucide-react';
+import { applyPageSeo } from '../utils/seo';
 
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [query, setQuery] = useState(initialQuery);
+
+  useEffect(() => {
+    return applyPageSeo({
+      path: '/search',
+      title: initialQuery ? `Search: ${initialQuery}` : 'Search Systems',
+      description: 'Search interactive guides and system deep dives on Systems to Scale.',
+      robots: 'noindex, follow'
+    });
+  }, [initialQuery]);
 
   const articleFuse = new Fuse(ALL_ARTICLES, {
     keys: ['title', 'focusKeyword', 'topic', 'standfirst', 'focusQuestion'],

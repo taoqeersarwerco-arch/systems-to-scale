@@ -44,17 +44,20 @@ function extractPublishedArticles() {
 
 function extractTopics() {
   const src = fs.readFileSync(path.join(ROOT, 'src/data/topics.ts'), 'utf8');
-  const topics = [];
-  const blockRegex = /\{\s*slug:\s*'([a-z0-9-]+)',\s*name:\s*'([^']+)',\s*hook:\s*'([^']+)'/g;
-  let match;
-  while ((match = blockRegex.exec(src)) !== null) {
-    topics.push({
-      slug: match[1],
-      title: match[2],
-      description: match[3]
-    });
-  }
-  return topics;
+  const marker = 'export const TOPICS: TopicData[] = ';
+  const start = src.indexOf(marker);
+  if (start === -1) return [];
+  const after = src.slice(start + marker.length);
+  const end = after.indexOf('\nexport const TOPIC_MAP');
+  const arrSource = (end === -1 ? after : after.slice(0, end)).replace(/;\s*$/, '');
+  const sandbox = {};
+  vm.runInNewContext(`result = ${arrSource}`, sandbox);
+  return (sandbox.result || []).map((t) => ({
+    slug: t.slug,
+    title: t.name,
+    description: `${t.hook} ${t.scopeParagraph || ''}`.trim().slice(0, 160),
+    scopeParagraph: t.scopeParagraph || t.hook
+  }));
 }
 
 function extractArticleContents() {
@@ -256,10 +259,68 @@ function main() {
     );
   }
 
-  // Topic hubs
+  // Bake WebSite + Organization + SearchAction JSON-LD into root dist/index.html
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_ORIGIN}/#organization`,
+        name: SITE_NAME,
+        url: SITE_ORIGIN,
+        email: 'corrections@systemstoscale.tech'
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_ORIGIN}/#website`,
+        url: SITE_ORIGIN,
+        name: SITE_NAME,
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_ORIGIN}/search?q={search_term_string}`,
+          'query-input': 'required name=search_term_string'
+        }
+      }
+    ]
+  };
+  fs.writeFileSync(
+    baseHtmlPath,
+    injectHeadAndBody(baseHtml, {
+      title: `${SITE_NAME} — Understand the mechanism, not just the steps`,
+      description:
+        'Interactive visual guides dissecting how enterprise CRM, AI automation, ad auctions, browser rendering, and online checkout work under the hood.',
+      canonicalUrl: `${SITE_ORIGIN}/`,
+      ogType: 'website',
+      jsonLd: homeJsonLd
+    }),
+    'utf8'
+  );
+
+  // Topic hubs (with CollectionPage + BreadcrumbList JSON-LD)
   for (const t of topics) {
     const canonicalUrl = `${SITE_ORIGIN}/topics/${t.slug}`;
     sitemapUrls.push({ loc: canonicalUrl, priority: '0.8', changefreq: 'weekly' });
+    const topicJsonLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${canonicalUrl}#collection`,
+          url: canonicalUrl,
+          name: `${t.title} | ${SITE_NAME}`,
+          description: t.scopeParagraph
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Topics', item: `${SITE_ORIGIN}/topics` },
+            { '@type': 'ListItem', position: 3, name: t.title, item: canonicalUrl }
+          ]
+        }
+      ]
+    };
     writeRouteHtml(
       `/topics/${t.slug}`,
       injectHeadAndBody(baseHtml, {
@@ -267,8 +328,9 @@ function main() {
         description: t.description,
         canonicalUrl,
         ogType: 'website',
+        jsonLd: topicJsonLd,
         bodyHtml: `<main><section><h1>${escapeHtml(t.title)}</h1><p>${escapeHtml(
-          t.description
+          t.scopeParagraph
         )}</p></section></main>`
       })
     );
