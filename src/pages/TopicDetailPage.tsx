@@ -303,6 +303,16 @@ export const TopicDetailPage: React.FC = () => {
                 'Stopping PDF & PowerPoint exports from breaking fonts'
               ]}
             />
+          ) : topic.slug === 'personal-assistance' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How smart calendars fix double-bookings automatically',
+                'Protecting morning focus time from meeting overload',
+                'Clearing 200 daily emails in under 30 minutes',
+                'Planning multi-stop business trips without delays'
+              ]}
+            />
           ) : (
             <div
               style={{

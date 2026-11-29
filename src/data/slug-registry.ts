@@ -555,6 +555,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'calendar scheduling',
     status: 'planned',
     standfirst: 'Constraint satisfaction algorithms, buffer time policies, time zone normalization, and cognitive energy rhythm allocation.',
+    beginnerStandfirst: 'How smart calendars juggle time zones, protect quiet focus blocks, and automatically stop back-to-back meeting burnout.',
     focusQuestion: 'How does an automated scheduling algorithm resolve double-bookings across 4 calendars in 3 time zones?',
     ghostLinks: ['calendar-conflict-resolution', 'email-triage', 'travel-coordination', 'task-prioritization', 'how-task-delegation-works']
   },
@@ -567,6 +568,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'calendar conflict resolution',
     status: 'planned',
     standfirst: 'Precedence rules, executive priority weighting, and automated courteous rescheduling protocols.',
+    beginnerStandfirst: 'Simple priority rules that decide which meeting stays and which one moves politely when two events collide.',
     focusQuestion: 'What mechanical rules govern which meeting moves when a board meeting clashes with a client review?',
     ghostLinks: ['how-calendar-scheduling-works', 'task-prioritization']
   },
@@ -579,6 +581,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'email triage',
     status: 'planned',
     standfirst: 'The 4D framework (Do, Delegate, Defer, Delete) enforced via server-side filters and priority tags.',
+    beginnerStandfirst: 'How to clear 200 daily emails in under 30 minutes using four simple decisions: Do, Delegate, Defer, or Delete.',
     focusQuestion: 'How can an executive process 200 incoming emails per day in under 30 minutes without dropping balls?',
     ghostLinks: ['how-calendar-scheduling-works', 'task-prioritization']
   },
@@ -591,6 +594,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'travel coordination',
     status: 'planned',
     standfirst: 'Flight layover risk buffers, ground transit handoffs, time-zone adaptation schedules, and contingency binders.',
+    beginnerStandfirst: 'How to plan multi-stop business trips with smart buffer times so one delayed flight never ruins the whole schedule.',
     focusQuestion: 'What friction points break complex multi-city business itineraries, and how are fail-safes designed?',
     ghostLinks: ['how-calendar-scheduling-works', 'calendar-conflict-resolution']
   },
@@ -603,6 +607,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'task prioritisation',
     status: 'planned',
     standfirst: 'Eisenhower matrices, weighted shortest job first (WSJF), and energy-matched scheduling.',
+    beginnerStandfirst: 'A clear method for picking what to work on first when everything on your to-do list feels urgent.',
     focusQuestion: 'How do you algorithmically determine what task to tackle first when every project is flagged urgent?',
     ghostLinks: ['how-calendar-scheduling-works', 'email-triage', 'how-task-delegation-works']
   }
