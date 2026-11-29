@@ -1,73 +1,95 @@
 /* ==========================================================================
-   Systems to Scale — Sleek Cinematic Async Handoff Hero (Virtual Assistance)
-   Obsidian Palette (#080808 / #FFFFFF)
-   Ethereal Borderless Stage + Precision Timezone Relay Ribbon
+   Systems to Scale — Virtual Assistance: 24-Hour Global Handoff Relay
+   Strict Monochromatic Black & White (#080808 / #111111 / #FFFFFF / #A3A3A3)
    ========================================================================== */
 
 .heroContainer {
   position: relative;
   width: 100%;
-  min-height: 85vh;
-  background-color: #080808;
+  min-height: 92vh;
+  background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.04) 0%, rgba(8, 8, 8, 0.98) 72%), #050505;
   overflow: hidden;
-  /* Generous top clearance so the floating nav pill (top: 16px, height: 52px) never collides */
-  padding-top: calc(var(--sts-header-height, 52px) + 4.5rem);
-  padding-bottom: 3.5rem;
+  padding-top: calc(var(--sts-header-height, 52px) + 5.5rem);
+  padding-bottom: 4.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-/* Atmospheric Subtle Reading Vignette */
 .vignetteOverlay {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 85% 65% at 50% 25%,
-    rgba(8, 8, 8, 0.82) 0%,
-    rgba(8, 8, 8, 0.5) 50%,
-    rgba(8, 8, 8, 0.98) 100%
+    ellipse 72% 56% at 50% 35%,
+    rgba(8, 8, 8, 0.74) 0%,
+    rgba(8, 8, 8, 0.36) 55%,
+    rgba(8, 8, 8, 0) 100%
   );
 }
 
-/* Main Content Layer */
-.contentWrapper {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 0 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  flex: 1;
-  justify-content: center;
+/* 4-Corner Observatory Reticles */
+.reticleTl,
+.reticleTr,
+.reticleBl,
+.reticleBr {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 6;
 }
 
-/* --------------------------------------------------------------------------
-   Navigation Breadcrumb Trail
-   -------------------------------------------------------------------------- */
+.reticleTl {
+  top: calc(var(--sts-header-height, 52px) + 2rem);
+  left: clamp(20px, 3vw, 40px);
+  border-width: 1px 0 0 1px;
+}
+
+.reticleTr {
+  top: calc(var(--sts-header-height, 52px) + 2rem);
+  right: clamp(20px, 3vw, 40px);
+  border-width: 1px 1px 0 0;
+}
+
+.reticleBl {
+  bottom: 2rem;
+  left: clamp(20px, 3vw, 40px);
+  border-width: 0 0 1px 1px;
+}
+
+.reticleBr {
+  bottom: 2rem;
+  right: clamp(20px, 3vw, 40px);
+  border-width: 0 1px 1px 0;
+}
+
+.contentWrapper {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: var(--sts-max-width, 1280px);
+  margin: auto;
+  padding: 0 clamp(20px, 4vw, 40px);
+}
+
 .breadcrumbRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 0.25rem;
+  margin-bottom: 2.5rem;
 }
 
 .breadcrumbLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(237, 233, 227, 0.5);
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--sts-dim, #737373);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .breadcrumbLink:hover {
@@ -75,208 +97,103 @@
   transform: translateX(-2px);
 }
 
-.breadcrumbDivider {
-  color: rgba(255, 255, 255, 0.16);
-  font-size: 11px;
+/* Wide Header Row */
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.75rem;
 }
 
-.breadcrumbTag {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-/* --------------------------------------------------------------------------
-   Spacious Editorial Hero Header (Clean, Uncrowded)
-   -------------------------------------------------------------------------- */
-.headerArea {
-  margin-bottom: 0.75rem;
-  max-width: 760px;
+.headerText {
+  max-width: 660px;
 }
 
 .headline {
   font-family: var(--sts-font-display, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(36px, 4.8vw, 54px);
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  margin: 0 0 0.65rem 0;
-  background: linear-gradient(180deg, #FFFFFF 40%, rgba(255, 255, 255, 0.72) 100%);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  margin: 0 0 1.2rem 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #D4D4D4 45%, #888888 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.95);
 }
 
 .hookText {
-  font-family: var(--sts-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: clamp(15px, 1.6vw, 17px);
-  font-weight: 400;
-  color: rgba(237, 233, 227, 0.68);
-  line-height: 1.55;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1.6;
+  margin: 0 0 0.85rem 0;
+}
+
+.scopeParagraph {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--sts-muted, #A3A3A3);
   margin: 0;
 }
 
-/* --------------------------------------------------------------------------
-   THE LIVING ASYNC TIMEZONE STAGE (Ethereal & Borderless)
-   -------------------------------------------------------------------------- */
-.stageWrapper {
-  position: relative;
-  width: 100%;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 1.5rem 0 1rem 0;
-  background: radial-gradient(
-    ellipse 90% 80% at 50% 50%,
-    rgba(14, 16, 18, 0.45) 0%,
-    rgba(8, 8, 8, 0) 100%
-  );
-}
-
-/* Canvas Viewport */
-.canvasViewport {
-  position: relative;
-  width: 100%;
-  height: 310px;
-  overflow: hidden;
-}
-
-.handoffCanvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* --------------------------------------------------------------------------
-   Integrated Modern Instrument Ribbon (Telemetry & Precision Controls)
-   -------------------------------------------------------------------------- */
-.instrumentRibbon {
+.headerControls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 0.65rem;
   flex-wrap: wrap;
-  margin-top: 1rem;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: rgba(14, 16, 18, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.5);
 }
 
-.telemetryArea {
-  display: flex;
+.primaryBtn {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 11px;
-  color: rgba(237, 233, 227, 0.65);
-  overflow: hidden;
-}
-
-.telemetryDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
-  flex-shrink: 0;
-  transition: all 0.3s ease;
-}
-
-.telemetryDotActive {
+  gap: 0.5rem;
+  padding: 0.68rem 1.35rem;
+  border-radius: 9999px;
   background: #FFFFFF;
-  box-shadow: 0 0 8px #FFFFFF;
-  animation: beaconPulse 1.8s infinite ease-in-out;
-}
-
-.telemetryDotWarning {
-  background: #E5A93C;
-  box-shadow: 0 0 8px #E5A93C;
-  animation: beaconPulse 0.8s infinite ease-in-out;
-}
-
-@keyframes beaconPulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.telemetryToken {
-  color: #FFFFFF;
-  letter-spacing: 0.08em;
-  font-weight: 500;
-  text-transform: uppercase;
-  flex-shrink: 0;
-}
-
-.telemetryDivider {
-  color: rgba(255, 255, 255, 0.2);
-  flex-shrink: 0;
-}
-
-.telemetryText {
-  color: rgba(237, 233, 227, 0.85);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 440px;
-}
-
-.controlsArea {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-/* Timezone Delta Capsule */
-.deltaPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  color: rgba(237, 233, 227, 0.55);
-}
-
-.deltaVal {
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-/* Trap Toggle Pill */
-.toggleBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  color: rgba(237, 233, 227, 0.65);
+  color: #080808;
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
 }
 
-.toggleBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+.primaryBtn:hover:not(:disabled) {
+  background: #E5E5E5;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.2);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.pillToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pillToggle:hover {
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
-.toggleBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.pillToggleActive {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
 }
 
 .toggleDot {
@@ -284,135 +201,276 @@
   height: 6px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
-  transition: all 0.2s;
 }
 
-.toggleBtnActive .toggleDot {
-  background: #E5A93C;
-  box-shadow: 0 0 6px #E5A93C;
-}
-
-.toggleBtnActive {
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(229, 169, 60, 0.3);
-}
-
-/* Action Buttons */
-.executeButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 18px;
-  border-radius: 9999px;
+.pillToggleActive .toggleDot {
   background: #FFFFFF;
-  color: #080808;
-  font-family: var(--sts-font-body, sans-serif);
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 2px 14px rgba(255, 255, 255, 0.15);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.executeButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
-  background: #EDEDED;
-}
-
-.executeButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.executeButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  box-shadow: 0 0 8px #FFFFFF;
 }
 
 .resetButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(237, 233, 227, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--sts-muted, #A3A3A3);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .resetButton:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
 }
 
 /* --------------------------------------------------------------------------
-   Minimal Scroll Cue at the base of the Hero
+   24-Hour Global Handoff Relay Stage
    -------------------------------------------------------------------------- */
+.relayCard {
+  background: rgba(14, 15, 17, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Meridian Bar across top of card */
+.meridianBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.tzStops {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.74rem;
+  color: var(--sts-dim, #737373);
+}
+
+.tzStopActive {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.tzDivider {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.shiftBadge {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.72rem;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.28rem 0.85rem;
+  border-radius: 9999px;
+}
+
+/* 3-Station Horizontal Relay */
+.relayGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.stationBox {
+  background: #07090A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.stationBoxActive {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.stationHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stationTime {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 0.68rem;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.stationTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.checkItemMuted {
+  color: var(--sts-dim, #737373);
+  text-decoration: line-through;
+}
+
+.statusPanel {
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.statusTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 0.25rem 0;
+}
+
+.statusBody {
+  font-size: 0.8rem;
+  color: var(--sts-muted, #A3A3A3);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.resultMetricRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.resultTile {
+  padding: 0.7rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.resultNum {
+  font-family: var(--sts-font-display, sans-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.resultLabel {
+  font-size: 0.72rem;
+  color: var(--sts-dim, #737373);
+  margin-top: 0.15rem;
+}
+
+.connectorArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.connectorArrowActive {
+  color: #FFFFFF;
+}
+
+.summaryStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.summaryText {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* Scroll Cue */
 .scrollCueWrapper {
   display: flex;
   justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 3rem;
 }
 
 .scrollCueBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.45rem;
   font-family: var(--sts-font-mono, monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(237, 233, 227, 0.4);
+  color: var(--sts-dim, #737373);
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 6px 15px;
-  border-radius: 9999px;
+  border: none;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.2s ease;
 }
 
 .scrollCueBtn:hover {
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(2px);
 }
 
 .scrollChevron {
-  opacity: 0.6;
-  transition: transform 0.2s ease;
+  animation: gentleBounce 2.2s infinite ease-in-out;
 }
 
-.scrollCueBtn:hover .scrollChevron {
-  transform: translateY(2px);
-  opacity: 1;
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
-@media (max-width: 900px) {
-  .instrumentRibbon {
-    border-radius: 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+@media (max-width: 1020px) {
+  .heroContainer {
+    min-height: auto;
+    padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
   }
 
-  .controlsArea {
-    justify-content: flex-end;
-    flex-wrap: wrap;
+  .relayGrid {
+    grid-template-columns: 1fr;
   }
 
-  .telemetryText {
-    max-width: 100%;
-  }
-
-  .canvasViewport {
-    height: 270px;
+  .connectorArrow {
+    transform: rotate(90deg);
+    padding: 0.25rem 0;
   }
 }
-

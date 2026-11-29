@@ -283,6 +283,16 @@ export const TopicDetailPage: React.FC = () => {
                 'How teams spot unhappy customers before they cancel'
               ]}
             />
+          ) : topic.slug === 'virtual-assistance' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How to hand off tasks without micromanaging',
+                'Writing step-by-step instructions anyone can follow',
+                'Eliminating 24-hour time-zone question delays',
+                'A safe 30-day plan for onboarding an assistant'
+              ]}
+            />
           ) : (
             <div
               style={{

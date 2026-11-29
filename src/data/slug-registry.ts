@@ -417,6 +417,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'task delegation',
     status: 'planned',
     standfirst: 'Deconstructing knowledge transfer: boundary definition, autonomy levels, and verification feedback loops.',
+    beginnerStandfirst: 'How to hand off work clearly so tasks get finished without constant check-ins or micromanagement.',
     focusQuestion: 'Why do most delegation attempts collapse into micromanagement or missed deliverables?',
     ghostLinks: ['standard-operating-procedures', 'async-communication', 'task-handoff', 'onboarding-a-virtual-assistant', 'how-enterprise-crm-works', 'how-calendar-scheduling-works']
   },
@@ -429,6 +430,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'standard operating procedures',
     status: 'planned',
     standfirst: 'Step-by-step state diagrams, exception paths, and measurable definition of done.',
+    beginnerStandfirst: 'How to write simple, foolproof step-by-step instructions so anyone on your team can repeat a task accurately.',
     focusQuestion: 'How do you write a standard operating procedure that survives software UI updates?',
     ghostLinks: ['how-task-delegation-works', 'task-handoff']
   },
@@ -441,6 +443,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'async communication',
     status: 'planned',
     standfirst: 'Context-rich handoff tickets, Loom video protocols, and asynchronous decision records.',
+    beginnerStandfirst: 'How teams working in opposite time zones get work done overnight without losing whole days to "quick questions".',
     focusQuestion: 'How do distributed teams eliminate 24-hour question-and-answer cycle delays?',
     ghostLinks: ['how-task-delegation-works', 'task-handoff']
   },
@@ -453,6 +456,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'task handoff',
     status: 'planned',
     standfirst: 'The protocol of passing state: assumptions, inputs, tools, and edge-case criteria.',
+    beginnerStandfirst: 'A simple checklist of links, logins, and examples that ensures the next person can start immediately.',
     focusQuestion: 'What exact checklist ensures a task receiver has 100% of the context required to execute without follow-up questions?',
     ghostLinks: ['how-task-delegation-works', 'standard-operating-procedures']
   },
@@ -465,6 +469,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'onboarding a virtual assistant',
     status: 'planned',
     standfirst: 'Graduated permission models, sandbox tasks, and calibration review rhythms.',
+    beginnerStandfirst: 'A safe 4-week plan for giving a new assistant access, building trust, and reviewing their early work.',
     focusQuestion: 'How should access permissions ramp up safely during a new assistant’s first month?',
     ghostLinks: ['how-task-delegation-works', 'standard-operating-procedures']
   },
