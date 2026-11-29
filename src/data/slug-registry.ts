@@ -341,6 +341,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'sales force automation mechanics',
     status: 'planned',
     standfirst: 'Algorithmic lead scoring, multi-stakeholder buying committee graphs, CPQ pricing engines, and deal velocity state machines.',
+    beginnerStandfirst: 'How sales teams track interested buyers, score which leads are ready to talk, and keep deals moving without manual spreadsheets.',
     focusQuestion: 'What mathematical models and state machine transitions govern the progression from inbound buying signal to recognized revenue?',
     ghostLinks: [
       'how-enterprise-crm-works',
@@ -358,6 +359,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'CRM identity resolution CDP',
     status: 'planned',
     standfirst: 'Deterministic matching keys, probabilistic Jaro-Winkler string similarity, survivorship rules, and reverse ETL race condition traps.',
+    beginnerStandfirst: 'How a company recognizes that a website visitor, an email subscriber, and a paying customer are all the exact same person.',
     focusQuestion: 'How do enterprise data engines reconcile fragmented cross-device records into a golden customer profile without false-positive merges?',
     ghostLinks: [
       'how-enterprise-crm-works',
@@ -375,6 +377,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'service CRM ticket routing SLA',
     status: 'planned',
     standfirst: 'Dynamic priority weight calculations, SLA countdown timers, conversational AI deflection gates, and closed-loop feedback.',
+    beginnerStandfirst: 'How support desks automatically send easy questions to AI and push urgent, high-stakes problems straight to the right person.',
     focusQuestion: 'How does an enterprise support helpdesk calculate dynamic priority scores and route emergency tickets without breaching contract SLAs?',
     ghostLinks: [
       'how-enterprise-crm-works',
@@ -392,6 +395,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     focusKeyword: 'CRM churn prediction LTV',
     status: 'planned',
     standfirst: 'Discounted Customer Lifetime Value physics, churn hazard models, and next-best-action arbitration with governed AI agents.',
+    beginnerStandfirst: 'How modern tools spot early warning signs that a customer is unhappy — and step in before they decide to cancel.',
     focusQuestion: 'How do enterprise CRMs transform behavioral product telemetry into predictive churn warnings and automated next-best retention interventions?',
     ghostLinks: [
       'how-enterprise-crm-works',

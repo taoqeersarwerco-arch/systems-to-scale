@@ -273,6 +273,16 @@ export const TopicDetailPage: React.FC = () => {
                 'Why double-clicking Pay will not charge twice'
               ]}
             />
+          ) : topic.slug === 'customer-service' ? (
+            <TopicArchiveGrid
+              articles={filteredArticles}
+              guideHighlights={[
+                'How scattered emails and visits merge into one profile',
+                'Why urgent support messages jump to the front',
+                'What AI chatbots solve vs. hand off to humans',
+                'How teams spot unhappy customers before they cancel'
+              ]}
+            />
           ) : (
             <div
               style={{
