@@ -124,7 +124,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
     <section className={styles.cockpitContainer} aria-label="Interactive CRM Blueprint">
       <div className={styles.cockpitHeader}>
         <h2 className={styles.cockpitTitle}>
-          How an Enterprise CRM Actually Runs Under the Hood
+          What an Enterprise CRM Actually Does (At a Glance)
         </h2>
         <p className={styles.leadSummary}>{answerIsland}</p>
       </div>

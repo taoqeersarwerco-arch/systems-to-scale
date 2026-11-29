@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { SLUG_REGISTRY } from '../data/slug-registry';
 import { ARTICLE_CONTENTS } from '../data/article-contents';
@@ -10,6 +10,7 @@ import { Crm3DLiveDemo } from '../components/articles/Crm3DLiveDemo';
 import { CrmInteractiveWorkbench } from '../components/articles/CrmInteractiveWorkbench';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
+import { CrmFaqSection, CRM_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import layoutStyles from '../styles/articlePageLayout.module.css';
 import { ArrowLeft, Clock, Calendar, CheckCircle2, Shield, AlertCircle, AlertTriangle, ExternalLink, HelpCircle, Layers, Info, Activity } from 'lucide-react';
@@ -20,6 +21,63 @@ export const ArticleDetailPage: React.FC = () => {
   const resolvedSlug = slug === 'how-ticket-routing-works' ? 'how-enterprise-crm-works' : slug;
   const article = resolvedSlug ? SLUG_REGISTRY[resolvedSlug] : undefined;
   const detailed = resolvedSlug ? ARTICLE_CONTENTS[resolvedSlug] : undefined;
+
+  // Dynamic SERP Title, Meta Description & Article + FAQPage JSON-LD Schema
+  useEffect(() => {
+    if (!article) return;
+    const prevTitle = document.title;
+    document.title = `${article.title} | Systems to Scale`;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const prevDesc = metaDesc?.getAttribute('content') || '';
+    if (metaDesc) {
+      metaDesc.setAttribute('content', article.beginnerStandfirst || article.standfirst);
+    }
+
+    const scriptId = 'sts-article-jsonld';
+    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = scriptId;
+      scriptEl.type = 'application/ld+json';
+      document.head.appendChild(scriptEl);
+    }
+
+    const schemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: article.beginnerStandfirst || article.standfirst,
+        datePublished: article.publishDate || '2026-11-02',
+        articleSection: article.topic
+      },
+      ...(detailed
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: CRM_FAQ_ITEMS.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: faq.answer
+                }
+              }))
+            }
+          ]
+        : [])
+    ];
+    scriptEl.textContent = JSON.stringify(schemaPayload);
+
+    return () => {
+      document.title = prevTitle;
+      if (metaDesc && prevDesc) metaDesc.setAttribute('content', prevDesc);
+      const existing = document.getElementById(scriptId);
+      if (existing) existing.remove();
+    };
+  }, [article, detailed]);
 
   if (!article) {
     return (
@@ -66,18 +124,18 @@ export const ArticleDetailPage: React.FC = () => {
               <Crm3DLiveDemo />
             </div>
 
-            {/* Third Section: Interactive Mechanics Sandbox (Stitching, Queue, Safe Sync) */}
-            <div id="workbench" style={{ scrollMarginTop: '100px' }}>
-              <CrmInteractiveWorkbench />
-            </div>
-
-            {/* Fourth Section: Long-Form Deep Dive in 3D-Layered Cards */}
+            {/* Third Section: Long-Form Deep Dive in Logical Start-to-Finish Order */}
             <div className={layoutStyles.sectionsStack}>
 
-            {/* Sections */}
+            {/* Sections 1–5 (with Interactive Workbench inserted right after Mechanism 04) */}
             {detailed.sections.map((sec, secIdx) => (
+              <React.Fragment key={secIdx}>
+              {secIdx === 4 && (
+                <div id="workbench" style={{ scrollMarginTop: '100px' }}>
+                  <CrmInteractiveWorkbench />
+                </div>
+              )}
               <section
-                key={secIdx}
                 id={`mechanism-0${secIdx + 1}`}
                 className={layoutStyles.mechanismCard}
               >
@@ -249,7 +307,11 @@ export const ArticleDetailPage: React.FC = () => {
                   </div>
                 )}
               </section>
+              </React.Fragment>
             ))}
+
+            {/* Frequently Asked Questions (SERP Rich Results) */}
+            <CrmFaqSection />
             </div>
           </div>
         ) : (
@@ -337,11 +399,6 @@ export const ArticleDetailPage: React.FC = () => {
             border: '1px solid rgba(255, 255, 255, 0.12)'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-            <span style={{ fontFamily: 'var(--sts-font-mono)', fontSize: '0.7rem', color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: '0.08em', background: 'rgba(255,255,255,0.06)', padding: '2px 8px', borderRadius: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              Spider-Web Architecture Mesh
-            </span>
-          </div>
           <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginBottom: '0.5rem', fontWeight: 600 }}>
             Related Articles in {article.topic}
           </h3>
