@@ -38,17 +38,15 @@ export const ArticleDetailPage: React.FC = () => {
       {/* Floating Reading Progress Telemetry Bar (Docked only when scrolled past hero) */}
       <ArticleReadingHud />
 
-      {/* Hero Section (Canonical Observatory Framing matching Topic Detail) */}
+      {/* Hero Section (2-Column 3D-Alive Observatory Stage) */}
       <ArticleHeroChassis
         topic={article.topic}
         topicSlug={article.topicSlug}
         type={article.type}
         title={article.title}
         standfirst={article.beginnerStandfirst || article.standfirst}
-        leadParagraph="Behind every smooth sales call or instant support reply sits an engine connecting website clicks, emails, billing records, and AI risk scores into one living customer profile."
         publishDate={article.publishDate || 'Nov 02, 2026'}
         readingTime={article.readingTime || '12 min read'}
-        rfcSpec="CRM DEEP DIVE"
       />
 
       <div className="sts-container">
