@@ -82,7 +82,7 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
             title: '2. The Live Action Engine (System of Action)',
             content: [
               'This half is constantly listening. The moment a customer visits your pricing page three times, misses an invoice payment, or opens an urgent support ticket, the Action Engine catches that signal and decides what happens next.',
-              'Instead of forcing employees to dig through old tables, it automatically routes an emergency ticket to a senior engineer, alerts an account manager about a renewal risk, or triggers an onboarding checklist.'
+              'Instead of forcing employees to dig through old tables, it automatically routes an emergency ticket to a senior engineer, alerts an account manager about a renewal risk, or hands routine workflows to [AI agents working inside the CRM under strict guardrails](/articles/agentic-ai-in-crm-explained).'
             ]
           }
         ],
@@ -317,7 +317,7 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
         title: 'The 30% vs. 80% Resolution Cliff: Why Static Docs Aren’t Enough',
         content: [
           'Many teams launch an AI agent by pointing it at their Help Center articles and expecting support tickets to disappear. In practice, read-only bots hit a hard wall at around 30% resolution.',
-          'Why? Because real customer questions aren’t textbook questions—they are account-specific ("Why was I charged $420 instead of $350?", "Can you add 5 seats to our contract?"). Only when the agent is wired into live CRM, billing, and order APIs does end-to-end resolution jump to 70–80%.'
+          'Why? Because real customer questions aren’t textbook questions—they are account-specific ("Why was I charged $420 instead of $350?", "Can you add 5 seats to our contract?"). Only when the agent understands [how an enterprise CRM stores records and routes live actions](/articles/how-enterprise-crm-works) and connects directly to billing APIs does end-to-end resolution jump to 70–80%.'
         ],
         table: {
           headers: ['Setup Level', 'What the AI Can See', 'Typical Resolution Rate', 'Main Bottleneck'],
@@ -386,7 +386,7 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
           {
             title: '2. Deterministic Policy Gate',
             content: [
-              'A hard-coded rule engine validates every action *before* it hits the CRM database—blocking invalid discounts, checking dollar caps, and enforcing single-owner field rules.'
+              'A hard-coded rule engine validates every action before it hits the CRM database—blocking invalid discounts, checking dollar caps, and enforcing the [single-owner field rules that prevent CRM sync conflicts](/articles/how-enterprise-crm-works).'
             ]
           },
           {

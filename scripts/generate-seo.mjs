@@ -84,6 +84,20 @@ function extractFaqArray(marker) {
   return sandbox.result || [];
 }
 
+function renderInlineHtml(text) {
+  const regex = /\[([^\]]+)\]\((\/[^)]+)\)/g;
+  let out = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    out += escapeHtml(text.slice(lastIdx, m.index));
+    out += `<a href="${SITE_ORIGIN}${escapeHtml(m[2])}">${escapeHtml(m[1])}</a>`;
+    lastIdx = regex.lastIndex;
+  }
+  out += escapeHtml(text.slice(lastIdx));
+  return out;
+}
+
 function renderSemanticArticleHtml(article, detailed, faqs) {
   if (!detailed) {
     return `<main><article><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.standfirst)}</p></article></main>`;
@@ -95,12 +109,12 @@ function renderSemanticArticleHtml(article, detailed, faqs) {
 
   const sectionsHtml = (detailed.sections || [])
     .map((sec) => {
-      const paras = (sec.content || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      const paras = (sec.content || []).map((p) => `<p>${renderInlineHtml(p)}</p>`).join('');
       const subs = (sec.subsections || [])
         .map(
           (sub) =>
             `<section><h3>${escapeHtml(sub.title)}</h3>${(sub.content || [])
-              .map((p) => `<p>${escapeHtml(p)}</p>`)
+              .map((p) => `<p>${renderInlineHtml(p)}</p>`)
               .join('')}</section>`
         )
         .join('');

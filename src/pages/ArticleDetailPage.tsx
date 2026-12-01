@@ -92,6 +92,40 @@ const TOPIC_FALLBACK_SOURCES: Record<string, ArticleSource[]> = {
   ]
 };
 
+function renderRichText(text: string): React.ReactNode {
+  const regex = /\[([^\]]+)\]\((\/[^)]+)\)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIdx) {
+      parts.push(text.slice(lastIdx, match.index));
+    }
+    parts.push(
+      <Link
+        key={`${match[2]}-${match.index}`}
+        to={match[2]}
+        style={{
+          color: '#FFFFFF',
+          textDecoration: 'underline',
+          textUnderlineOffset: '3px',
+          textDecorationColor: 'rgba(255, 255, 255, 0.45)',
+          fontWeight: 500
+        }}
+      >
+        {match[1]}
+      </Link>
+    );
+    lastIdx = regex.lastIndex;
+  }
+
+  if (lastIdx < text.length) {
+    parts.push(text.slice(lastIdx));
+  }
+  return parts.length > 0 ? parts : text;
+}
+
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -245,7 +279,7 @@ export const ArticleDetailPage: React.FC = () => {
                 <div className={layoutStyles.leadProse}>
                   {sec.content.map((p, pIdx) => (
                     <p key={pIdx}>
-                      {p}
+                      {renderRichText(p)}
                     </p>
                   ))}
                 </div>
@@ -260,7 +294,7 @@ export const ArticleDetailPage: React.FC = () => {
                         </h3>
                         {sub.content.map((subP, subPIdx) => (
                           <p key={subPIdx} className={layoutStyles.subsectionText}>
-                            {subP}
+                            {renderRichText(subP)}
                           </p>
                         ))}
                       </div>
