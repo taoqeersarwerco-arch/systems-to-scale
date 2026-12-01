@@ -8,105 +8,10 @@ export interface HeroTopic4DObjectProps {
 }
 
 /**
- * Projects a 4D point (x, y, z, w) through XW and ZW 4D rotation planes
- * into 3D space (x', y', z') using stereographic perspective.
+ * Renders a complete, volumetric, monochromatic 3D architectural object
+ * inside its own orbital ecosystem (solid shaded core, beveled rings,
+ * orbiting satellites, and ambient particle field) driven by ScrollTrigger + pointer.
  */
-function project4DTo3D(
-  v: [number, number, number, number],
-  xw: number,
-  zw: number,
-  yw: number,
-  scale = 1.35
-): THREE.Vector3 {
-  let [x, y, z, w] = v;
-
-  // Rotate in XW plane
-  const cosXW = Math.cos(xw);
-  const sinXW = Math.sin(xw);
-  const x1 = x * cosXW - w * sinXW;
-  const w1 = x * sinXW + w * cosXW;
-  x = x1;
-  w = w1;
-
-  // Rotate in YW plane
-  const cosYW = Math.cos(yw);
-  const sinYW = Math.sin(yw);
-  const y1 = y * cosYW - w * sinYW;
-  const w2 = y * sinYW + w * cosYW;
-  y = y1;
-  w = w2;
-
-  // Rotate in ZW plane
-  const cosZW = Math.cos(zw);
-  const sinZW = Math.sin(zw);
-  const z1 = z * cosZW - w * sinZW;
-  const w3 = z * sinZW + w * cosZW;
-  z = z1;
-  w = w3;
-
-  // Perspective projection from 4D -> 3D
-  const distance = 2.65;
-  const factor = (distance / (distance - w)) * scale;
-  return new THREE.Vector3(x * factor, y * factor, z * factor);
-}
-
-/**
- * Generates the 16 vertices and 32 edges of a 4D Tesseract (Hypercube).
- */
-function createTesseractData(): {
-  vertices: [number, number, number, number][];
-  edges: [number, number][];
-} {
-  const vertices: [number, number, number, number][] = [];
-  for (let i = 0; i < 16; i++) {
-    vertices.push([
-      i & 1 ? 1 : -1,
-      i & 2 ? 1 : -1,
-      i & 4 ? 1 : -1,
-      i & 8 ? 1 : -1
-    ]);
-  }
-  const edges: [number, number][] = [];
-  for (let i = 0; i < 16; i++) {
-    for (let j = i + 1; j < 16; j++) {
-      const diff = i ^ j;
-      if (diff && (diff & (diff - 1)) === 0) {
-        edges.push([i, j]);
-      }
-    }
-  }
-  return { vertices, edges };
-}
-
-/**
- * Generates a 16-cell (4D Orthoplex / Cross-Polytope) for non-CRM topics.
- */
-function create16CellData(): {
-  vertices: [number, number, number, number][];
-  edges: [number, number][];
-} {
-  const vertices: [number, number, number, number][] = [
-    [1.35, 0, 0, 0],
-    [-1.35, 0, 0, 0],
-    [0, 1.35, 0, 0],
-    [0, -1.35, 0, 0],
-    [0, 0, 1.35, 0],
-    [0, 0, -1.35, 0],
-    [0, 0, 0, 1.35],
-    [0, 0, 0, -1.35]
-  ];
-  const edges: [number, number][] = [];
-  for (let i = 0; i < vertices.length; i++) {
-    for (let j = i + 1; j < vertices.length; j++) {
-      // Connect every vertex except its direct opposite
-      if (Math.floor(i / 2) !== Math.floor(j / 2)) {
-        edges.push([i, j]);
-      }
-    }
-  }
-  return { vertices, edges };
-}
-
 export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
   topicSlug,
   scrollProgressRef,
@@ -118,132 +23,160 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 460;
-    const height = container.clientHeight || 460;
+    const width = container.clientWidth || 480;
+    const height = container.clientHeight || 480;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.2);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.25, 7.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
+    // Studio monochromatic lighting rig for volumetric depth
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambientLight);
 
-    const useTesseract =
-      topicSlug === 'customer-service' ||
-      topicSlug === 'virtual-assistance' ||
-      topicSlug === 'personal-assistance';
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(5, 6, 5);
+    scene.add(keyLight);
 
-    const useTorusKnot = topicSlug === 'ai-automation' || topicSlug === 'e-commerce';
+    const rimLight = new THREE.DirectionalLight(0xd4d4d8, 1.5);
+    rimLight.position.set(-5, -3, -4);
+    scene.add(rimLight);
 
-    let disposeCustom: () => void = () => {};
+    const topSpot = new THREE.PointLight(0xffffff, 2.2, 18);
+    topSpot.position.set(0, 4, 3);
+    scene.add(topSpot);
 
-    if (useTorusKnot) {
-      // 4D-inspired Torus Knot + Orthoplex Shell for Automation & E-Commerce
-      const knotGeo = new THREE.TorusKnotGeometry(1.35, 0.32, 120, 18, 2, 3);
-      const knotMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.24
-      });
-      const knotMesh = new THREE.Mesh(knotGeo, knotMat);
-      rootGroup.add(knotMesh);
+    const ecosystem = new THREE.Group();
+    scene.add(ecosystem);
 
-      const shellGeo = new THREE.IcosahedronGeometry(2.15, 1);
-      const shellMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.12
-      });
-      const shellMesh = new THREE.Mesh(shellGeo, shellMat);
-      rootGroup.add(shellMesh);
+    // Shared monochromatic physical materials (obsidian core + brushed platinum)
+    const obsidianMat = new THREE.MeshPhysicalMaterial({
+      color: 0x161618,
+      metalness: 0.78,
+      roughness: 0.24,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.15,
+      flatShading: true
+    });
 
-      disposeCustom = () => {
-        knotGeo.dispose();
-        knotMat.dispose();
-        shellGeo.dispose();
-        shellMat.dispose();
-      };
+    const platinumMat = new THREE.MeshStandardMaterial({
+      color: 0xe4e4e7,
+      metalness: 0.88,
+      roughness: 0.22
+    });
+
+    const subtleSilverMat = new THREE.MeshStandardMaterial({
+      color: 0x71717a,
+      metalness: 0.75,
+      roughness: 0.32
+    });
+
+    const disposables: Array<{ dispose: () => void }> = [
+      obsidianMat,
+      platinumMat,
+      subtleSilverMat
+    ];
+
+    // 1. Central Volumetric Core (distinct complete geometry per topic)
+    let coreMesh: THREE.Mesh;
+    let innerHaloMesh: THREE.Mesh | null = null;
+
+    if (topicSlug === 'ai-automation' || topicSlug === 'e-commerce') {
+      const knotGeo = new THREE.TorusKnotGeometry(1.05, 0.3, 140, 24, 2, 3);
+      disposables.push(knotGeo);
+      coreMesh = new THREE.Mesh(knotGeo, obsidianMat);
+      ecosystem.add(coreMesh);
+    } else if (topicSlug === 'marketing-ads' || topicSlug === 'web-design') {
+      const octGeo = new THREE.OctahedronGeometry(1.35, 1);
+      disposables.push(octGeo);
+      coreMesh = new THREE.Mesh(octGeo, obsidianMat);
+      ecosystem.add(coreMesh);
     } else {
-      // True 4D Polytope Projection (Tesseract for CRM/Customer Service, 16-Cell for other topics)
-      const polytope = useTesseract ? createTesseractData() : create16CellData();
+      // Customer Service / CRM: Complete faceted Icosahedron Core + inner platinum octahedron shell
+      const icoGeo = new THREE.IcosahedronGeometry(1.18, 1);
+      disposables.push(icoGeo);
+      coreMesh = new THREE.Mesh(icoGeo, obsidianMat);
+      ecosystem.add(coreMesh);
 
-      const edgePositions = new Float32Array(polytope.edges.length * 2 * 3);
-      const edgeGeo = new THREE.BufferGeometry();
-      edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePositions, 3));
-      const edgeMat = new THREE.LineBasicMaterial({
+      const shellGeo = new THREE.DodecahedronGeometry(1.26, 0);
+      const shellMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
+        metalness: 0.3,
+        roughness: 0.1,
+        transmission: 0.35,
         transparent: true,
-        opacity: 0.42
+        opacity: 0.22,
+        flatShading: true
       });
-      const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-      rootGroup.add(edgeLines);
-
-      const nodeGeo = new THREE.SphereGeometry(0.055, 10, 10);
-      const nodeMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.85
-      });
-      const nodeMeshes = polytope.vertices.map(() => {
-        const m = new THREE.Mesh(nodeGeo, nodeMat);
-        rootGroup.add(m);
-        return m;
-      });
-
-      // Subtle outer orbital halo
-      const haloGeo = new THREE.TorusGeometry(2.55, 0.008, 8, 96);
-      const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.14
-      });
-      const halo = new THREE.Mesh(haloGeo, haloMat);
-      halo.rotation.x = Math.PI / 2.6;
-      rootGroup.add(halo);
-
-      // Store update function on rootGroup.userData
-      rootGroup.userData.update4D = (t: number, scroll: number) => {
-        const xw = t * 0.55 + scroll * Math.PI * 1.4;
-        const yw = t * 0.32 + scroll * Math.PI * 0.8;
-        const zw = t * 0.41 + scroll * Math.PI * 1.1;
-
-        const projected = polytope.vertices.map((v) =>
-          project4DTo3D(v, xw, zw, yw, useTesseract ? 1.12 : 1.38)
-        );
-
-        const posAttr = edgeGeo.getAttribute('position') as THREE.BufferAttribute;
-        polytope.edges.forEach(([a, b], idx) => {
-          const pa = projected[a];
-          const pb = projected[b];
-          posAttr.setXYZ(idx * 2, pa.x, pa.y, pa.z);
-          posAttr.setXYZ(idx * 2 + 1, pb.x, pb.y, pb.z);
-        });
-        posAttr.needsUpdate = true;
-
-        nodeMeshes.forEach((m, idx) => {
-          m.position.copy(projected[idx]);
-        });
-
-        halo.rotation.z = t * 0.2 + scroll * 1.5;
-      };
-
-      disposeCustom = () => {
-        edgeGeo.dispose();
-        edgeMat.dispose();
-        nodeGeo.dispose();
-        nodeMat.dispose();
-        haloGeo.dispose();
-        haloMat.dispose();
-      };
+      disposables.push(shellGeo, shellMat);
+      innerHaloMesh = new THREE.Mesh(shellGeo, shellMat);
+      ecosystem.add(innerHaloMesh);
     }
+
+    // 2. Complete Solid Orbital Rings (Ecosystem Layers)
+    const ring1Geo = new THREE.TorusGeometry(1.88, 0.032, 20, 100);
+    const ring2Geo = new THREE.TorusGeometry(2.35, 0.022, 18, 110);
+    const ring3Geo = new THREE.TorusGeometry(2.75, 0.015, 16, 120);
+    disposables.push(ring1Geo, ring2Geo, ring3Geo);
+
+    const ring1 = new THREE.Mesh(ring1Geo, platinumMat);
+    ring1.rotation.x = Math.PI / 2.5;
+    ring1.rotation.y = 0.35;
+    ecosystem.add(ring1);
+
+    const ring2 = new THREE.Mesh(ring2Geo, subtleSilverMat);
+    ring2.rotation.x = -Math.PI / 3.2;
+    ring2.rotation.y = -0.5;
+    ecosystem.add(ring2);
+
+    const ring3 = new THREE.Mesh(ring3Geo, subtleSilverMat);
+    ring3.rotation.x = Math.PI / 5;
+    ring3.rotation.y = 0.85;
+    ecosystem.add(ring3);
+
+    // 3. Orbiting Solid Satellites (Moons / Signal Capsules)
+    const satelliteGeo = new THREE.SphereGeometry(0.11, 20, 20);
+    const smallSatGeo = new THREE.SphereGeometry(0.065, 16, 16);
+    disposables.push(satelliteGeo, smallSatGeo);
+
+    const satellites: Array<{ mesh: THREE.Mesh; radius: number; speed: number; tilt: number; phase: number }> = [
+      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 1.88, speed: 0.7, tilt: Math.PI / 2.5, phase: 0 },
+      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 2.35, speed: -0.52, tilt: -Math.PI / 3.2, phase: 2.1 },
+      { mesh: new THREE.Mesh(smallSatGeo, platinumMat), radius: 2.75, speed: 0.42, tilt: Math.PI / 5, phase: 4.2 },
+      { mesh: new THREE.Mesh(smallSatGeo, subtleSilverMat), radius: 2.1, speed: -0.65, tilt: 0.4, phase: 1.1 }
+    ];
+    satellites.forEach((s) => ecosystem.add(s.mesh));
+
+    // 4. Ambient 3D Particle Ecosystem (Dust / Starfield around the object)
+    const particleCount = 140;
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const r = 1.6 + Math.random() * 2.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      particlePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      particlePositions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.032,
+      transparent: true,
+      opacity: 0.55
+    });
+    disposables.push(particleGeo, particleMat);
+    const particles = new THREE.Points(particleGeo, particleMat);
+    ecosystem.add(particles);
 
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frameId = 0;
@@ -254,18 +187,40 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
       const scroll = scrollProgressRef.current;
 
       if (!isReduced) {
-        time += 0.0065;
+        time += 0.007;
       }
 
-      if (typeof rootGroup.userData.update4D === 'function') {
-        rootGroup.userData.update4D(time, scroll);
+      // Volumetric core + shell rotation driven by time + GSAP ScrollTrigger progress
+      coreMesh.rotation.y = time * 0.45 + scroll * Math.PI * 1.4;
+      coreMesh.rotation.x = time * 0.25 + scroll * Math.PI * 0.6;
+      if (innerHaloMesh) {
+        innerHaloMesh.rotation.y = -time * 0.35 - scroll * Math.PI;
+        innerHaloMesh.rotation.z = time * 0.2;
       }
 
-      // Smooth 3D rotation + pointer parallax + scroll twist
-      const targetY = pointerRef.current.x * 0.35 + time * 0.18 + scroll * 0.9;
-      const targetX = -pointerRef.current.y * 0.25 + Math.sin(time * 0.4) * 0.12;
-      rootGroup.rotation.y += (targetY - rootGroup.rotation.y) * 0.07;
-      rootGroup.rotation.x += (targetX - rootGroup.rotation.x) * 0.07;
+      // Orbital rings precession
+      ring1.rotation.z = time * 0.28 + scroll * 1.2;
+      ring2.rotation.z = -time * 0.22 - scroll * 0.9;
+      ring3.rotation.z = time * 0.16 + scroll * 0.6;
+
+      // Orbiting satellites
+      satellites.forEach((s) => {
+        const a = s.phase + time * s.speed + scroll * s.speed * 2.2;
+        s.mesh.position.set(
+          Math.cos(a) * s.radius,
+          Math.sin(a) * Math.sin(s.tilt) * s.radius * 0.65,
+          Math.sin(a) * Math.cos(s.tilt) * s.radius
+        );
+      });
+
+      particles.rotation.y = time * 0.08 + scroll * 0.5;
+      particles.rotation.x = scroll * 0.25;
+
+      // Smooth pointer parallax on the entire ecosystem
+      const targetY = pointerRef.current.x * 0.32;
+      const targetX = -pointerRef.current.y * 0.22;
+      ecosystem.rotation.y += (targetY - ecosystem.rotation.y) * 0.06;
+      ecosystem.rotation.x += (targetX - ecosystem.rotation.x) * 0.06;
 
       renderer.render(scene, camera);
     };
@@ -274,8 +229,8 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const handleResize = () => {
       if (!container) return;
-      const cw = container.clientWidth || 460;
-      const ch = container.clientHeight || 460;
+      const cw = container.clientWidth || 480;
+      const ch = container.clientHeight || 480;
       camera.aspect = cw / ch;
       camera.updateProjectionMatrix();
       renderer.setSize(cw, ch);
@@ -285,7 +240,7 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(frameId);
-      disposeCustom();
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
     };
   }, [topicSlug, scrollProgressRef, pointerRef]);

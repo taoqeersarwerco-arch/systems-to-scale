@@ -372,7 +372,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
   },
   'cdp-identity-resolution-crm': {
     slug: 'cdp-identity-resolution-crm',
-    title: 'How CRM Identity Resolution Works: Building a Golden Customer Record',
+    title: 'How CRM Identity Resolution Works',
     topic: 'Customer Service',
     topicSlug: 'customer-service',
     type: 'Cluster',
