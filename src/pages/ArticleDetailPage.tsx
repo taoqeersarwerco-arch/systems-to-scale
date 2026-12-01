@@ -36,24 +36,26 @@ export const ArticleDetailPage: React.FC = () => {
   const article = resolvedSlug ? SLUG_REGISTRY[resolvedSlug] : undefined;
   const detailed = resolvedSlug ? ARTICLE_CONTENTS[resolvedSlug] : undefined;
 
-  // Scroll-triggered 3D entrance animations across all article sections
+  // Scroll-triggered 3D entrance animations across all article sections (silky non-edgy curve)
   useEffect(() => {
     if (!bodyRef.current) return;
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ctx = gsap.context(() => {
       const blocks = gsap.utils.toArray<HTMLElement>('.sts-scroll-3d');
       blocks.forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0.25, y: 36, rotateX: 4 },
+          { opacity: isReduced ? 1 : 0, y: isReduced ? 0 : 22, rotateX: isReduced ? 0 : 2 },
           {
             opacity: 1,
             y: 0,
             rotateX: 0,
-            duration: 0.7,
-            ease: 'power3.out',
+            duration: isReduced ? 0.15 : 1.05,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
-              start: 'top 86%',
+              start: 'top 88%',
               once: true
             }
           }

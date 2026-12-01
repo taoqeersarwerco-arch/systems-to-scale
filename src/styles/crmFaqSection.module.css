@@ -93,10 +93,10 @@
     0 16px 32px -14px rgba(0, 0, 0, 0.95);
   transform: translateZ(0);
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.32, 1),
-    border-color 0.25s ease,
-    border-radius 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s ease,
+    border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
   overflow: hidden;
 }
 
@@ -193,7 +193,7 @@
 .answerCollapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.32, 1);
+  transition: grid-template-rows 0.46s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .answerCollapseOpen {

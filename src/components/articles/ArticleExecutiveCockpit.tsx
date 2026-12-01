@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
+import { smoothScrollTo } from '../../utils/lenis';
 import styles from '../../styles/articleExecutiveCockpit.module.css';
 
 export interface SpecItem {
@@ -114,10 +115,7 @@ export const ArticleExecutiveCockpit: React.FC<ArticleExecutiveCockpitProps> = (
   const current = PILLARS[selectedIdx];
 
   const scrollToTarget = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    smoothScrollTo(`#${id}`, { offset: -96 });
   };
 
   return (

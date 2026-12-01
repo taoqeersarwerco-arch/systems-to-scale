@@ -23,6 +23,7 @@ import {
   Compass
 } from 'lucide-react';
 import { CosmicWeb } from '../components/articles/CosmicWeb';
+import { smoothScrollTo } from '../utils/lenis';
 import { ArticleCard } from '../components/articles/ArticleCard';
 import { CinematicCardCanvas } from '../components/articles/CinematicCardCanvas';
 import styles from '../styles/articles.module.css';
@@ -124,14 +125,10 @@ export const ArticlesPage: React.FC = () => {
 
   const handleScrollToDeck = (e: React.MouseEvent) => {
     e.preventDefault();
-    const target = document.getElementById('command-deck');
-    if (target) {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
-    }
+    smoothScrollTo('#command-deck', { offset: -96 });
   };
 
-  // GSAP ScrollTrigger reveals
+  // GSAP ScrollTrigger reveals (silky power2.out curves)
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -140,15 +137,16 @@ export const ArticlesPage: React.FC = () => {
       if (spotlightRef.current) {
         gsap.fromTo(
           spotlightRef.current,
-          { opacity: 0, y: isReduced ? 0 : 20 },
+          { opacity: 0, y: isReduced ? 0 : 18 },
           {
             opacity: 1,
             y: 0,
-            duration: isReduced ? 0.2 : 0.65,
-            ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: isReduced ? 0.2 : 1.0,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: spotlightRef.current,
-              start: 'top 85%',
+              start: 'top 88%',
               once: true
             }
           }
@@ -160,16 +158,17 @@ export const ArticlesPage: React.FC = () => {
         const cards = gridRef.current.children;
         gsap.fromTo(
           cards,
-          { opacity: 0, y: isReduced ? 0 : 22 },
+          { opacity: 0, y: isReduced ? 0 : 20 },
           {
             opacity: 1,
             y: 0,
-            duration: isReduced ? 0.2 : 0.6,
-            stagger: isReduced ? 0 : 0.05,
-            ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: isReduced ? 0.2 : 0.9,
+            stagger: isReduced ? 0 : 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: gridRef.current,
-              start: 'top 82%',
+              start: 'top 86%',
               once: true
             }
           }
@@ -180,15 +179,16 @@ export const ArticlesPage: React.FC = () => {
       if (protocolRef.current) {
         gsap.fromTo(
           protocolRef.current,
-          { opacity: 0, y: isReduced ? 0 : 20 },
+          { opacity: 0, y: isReduced ? 0 : 18 },
           {
             opacity: 1,
             y: 0,
-            duration: isReduced ? 0.2 : 0.6,
-            ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: isReduced ? 0.2 : 0.95,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: protocolRef.current,
-              start: 'top 85%',
+              start: 'top 88%',
               once: true
             }
           }

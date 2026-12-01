@@ -9,6 +9,7 @@ import { ConstellationMesh } from '../components/topics/ConstellationMesh';
 import { TopicCinematicCard } from '../components/ui/TopicCinematicCard';
 import { MethodCard } from '../components/topics/MethodCard';
 import { TopicsNewsletter } from '../components/topics/TopicsNewsletter';
+import { smoothScrollTo } from '../utils/lenis';
 import styles from '../styles/topics.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -128,17 +129,19 @@ export const TopicsHubPage: React.FC = () => {
           cards,
           {
             opacity: 0,
-            y: isReduced ? 0 : 24
+            y: isReduced ? 0 : 20
           },
           {
             opacity: 1,
             y: 0,
-            duration: isReduced ? 0.3 : 0.6,
-            stagger: isReduced ? 0 : 0.08,
-            ease: 'cubic-bezier(0.22, 1, 0.32, 1)',
+            duration: isReduced ? 0.3 : 0.95,
+            stagger: isReduced ? 0 : 0.07,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: gridRef.current,
-              start: 'top 80%'
+              start: 'top 86%',
+              once: true
             }
           }
         );
@@ -150,16 +153,20 @@ export const TopicsHubPage: React.FC = () => {
           methodRef.current,
           {
             opacity: 0,
-            scale: isReduced ? 1 : 0.97
+            y: isReduced ? 0 : 16,
+            scale: isReduced ? 1 : 0.985
           },
           {
             opacity: 1,
+            y: 0,
             scale: 1,
-            duration: 0.5,
-            ease: 'cubic-bezier(0.22, 1, 0.32, 1)',
+            duration: isReduced ? 0.3 : 0.95,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: methodRef.current,
-              start: 'top 82%'
+              start: 'top 86%',
+              once: true
             }
           }
         );
@@ -171,10 +178,7 @@ export const TopicsHubPage: React.FC = () => {
 
   const handleScrollToGrid = (e: React.MouseEvent) => {
     e.preventDefault();
-    const target = document.getElementById('topics-grid');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+    smoothScrollTo('#topics-grid', { offset: -96 });
   };
 
   return (

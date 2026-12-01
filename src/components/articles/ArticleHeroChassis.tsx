@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, Calendar, Clock, Play } from 'lucide-react';
 import { HeroDistortionCanvas } from './HeroDistortionCanvas';
+import { smoothScrollTo } from '../../utils/lenis';
 import styles from '../../styles/articleHeroChassis.module.css';
 
 export interface ArticleHeroChassisProps {
@@ -43,10 +44,7 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   };
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    smoothScrollTo(`#${id}`, { offset: -96 });
   };
 
   return (

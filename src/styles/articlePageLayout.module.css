@@ -34,7 +34,7 @@
     0 24px 56px -20px rgba(0, 0, 0, 0.85),
     0 0 0 1px rgba(255, 255, 255, 0.02) inset;
   transform: perspective(1200px) translateZ(0);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease;
   scroll-margin-top: 100px;
 }
 

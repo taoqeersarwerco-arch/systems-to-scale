@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getLenisInstance, setLenisInstance, SILKY_EASE } from './utils/lenis';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { SearchOverlay } from './components/layout/SearchOverlay';
@@ -20,11 +21,20 @@ import { SubscribePage } from './pages/SubscribePage';
 import { SearchPage } from './pages/SearchPage';
 import { LegalPage } from './pages/LegalPage';
 
-// Scroll to top helper on route transitions
+// Scroll to top helper on route transitions (synced with Lenis + ScrollTrigger)
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const lenis = getLenisInstance();
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 60);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
   return null;
 };
@@ -34,7 +44,7 @@ export const App: React.FC = () => {
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestQuery, setRequestQuery] = useState('');
 
-  // Initialize Lenis smooth scroll
+  // Initialize Lenis smooth scroll locked to GSAP's ticker
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (isReduced) return;
@@ -42,26 +52,41 @@ export const App: React.FC = () => {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 1.35,
+      easing: SILKY_EASE,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.4
     });
 
+    setLenisInstance(lenis);
     lenis.on('scroll', ScrollTrigger.update);
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const rafId = requestAnimationFrame(raf);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
+      setLenisInstance(null);
       lenis.destroy();
     };
   }, []);
+
+  // Pause background Lenis scrolling when modals are open
+  useEffect(() => {
+    const lenis = getLenisInstance();
+    if (!lenis) return;
+    if (searchOpen || requestModalOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [searchOpen, requestModalOpen]);
 
   // Global Cmd+K / Ctrl+K listener to toggle search
   useEffect(() => {

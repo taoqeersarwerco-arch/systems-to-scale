@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { smoothScrollTo } from '../utils/lenis';
 import styles from '../styles/about.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -152,16 +153,13 @@ export const AboutPage: React.FC = () => {
     startTiltLoop();
   };
 
-  // Handle #method hash anchor scrolling smoothly
+  // Handle #method hash anchor scrolling smoothly via Lenis
   useEffect(() => {
     if (location.hash === '#method') {
-      const el = document.getElementById('method');
-      if (el) {
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
-        }, 150);
-      }
+      const timer = window.setTimeout(() => {
+        smoothScrollTo('#method', { offset: -96 });
+      }, 150);
+      return () => window.clearTimeout(timer);
     }
   }, [location.hash]);
 

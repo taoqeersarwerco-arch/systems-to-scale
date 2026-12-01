@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { smoothScrollTo } from '../../utils/lenis';
 import styles from '../../styles/articleReadingHud.module.css';
 
 interface SectionLink {
@@ -51,14 +52,11 @@ export const ArticleReadingHud: React.FC = () => {
   }, []);
 
   const scrollToId = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    smoothScrollTo(`#${id}`, { offset: -96 });
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollTo(0, { offset: 0, duration: 1.35 });
   };
 
   const radius = 7;
