@@ -130,27 +130,45 @@
   gap: 0.35rem;
 }
 
-/* 2-Column Hero Grid */
-.heroGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(2.5rem, 4vw, 3.75rem);
-  align-items: center;
-}
-
-@media (max-width: 980px) {
-  .heroGrid {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-  }
-}
-
-.heroLeft {
+/* Breathable Main Hero Flow (4D Object Floats in Right Sideline) */
+.heroContentFlow {
+  position: relative;
+  z-index: 5;
+  max-width: 760px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  position: relative;
-  z-index: 5;
+}
+
+.heroSideline4D {
+  position: absolute;
+  right: clamp(-30px, 3vw, 64px);
+  top: 52%;
+  transform: translateY(-50%);
+  width: clamp(320px, 38vw, 520px);
+  height: clamp(320px, 38vw, 520px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+@media (max-width: 1080px) {
+  .heroSideline4D {
+    right: -60px;
+    width: 340px;
+    height: 340px;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroSideline4D {
+    top: 22%;
+    right: -80px;
+    width: 280px;
+    height: 280px;
+    opacity: 0.25;
+  }
 }
 
 .eyebrow {
