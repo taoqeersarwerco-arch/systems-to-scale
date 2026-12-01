@@ -59,18 +59,65 @@ export const CRM_FAQ_ITEMS: FaqItem[] = [
   }
 ];
 
-export const CrmFaqSection: React.FC = () => {
+export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = [
+  {
+    category: 'AI & Rollout',
+    question: 'What is agentic AI in a CRM?',
+    answer:
+      'Agentic AI in a CRM refers to autonomous software agents that do more than draft text—they plan multi-step workflows, read live customer and billing records, update deal stages, and trigger actions under permission guardrails.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'What is the difference between a CRM copilot and an AI agent?',
+    answer:
+      'A CRM copilot assists a human rep by summarizing calls or drafting emails for the rep to send. An AI agent executes tasks independently—checking invoices, updating fields, routing tickets, and escalating edge cases automatically.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'Why do over 40% of agentic AI CRM projects fail?',
+    answer:
+      'Most agentic AI deployments fail because of dirty CRM data, rising operational costs, unclear ROI, and missing permission guardrails. Without live API access, bots stall at ~30% resolution; without human-in-the-loop controls, they risk unintended database edits.'
+  },
+  {
+    category: 'Architecture',
+    question: 'How do live CRM and billing APIs improve AI resolution rates?',
+    answer:
+      'Static help-center bots plateau around 30% resolution because they cannot inspect customer-specific state. Connecting an AI agent to live CRM, billing, and order APIs raises end-to-end resolution to 70–80%, with roughly 22% still escalating cleanly to humans.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'What guardrails do AI agents need inside a CRM?',
+    answer:
+      'Production CRM agents need three core guardrails: scoped least-privilege permissions (separating safe reads from restricted writes), a deterministic policy gate that enforces dollar and discount caps, and a human-in-the-loop approval queue for high-risk actions.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'Do CRM AI agents replace human customer support reps?',
+    answer:
+      'No. Even deeply integrated CRM AI agents escalate roughly 22% of complex or sensitive cases to human specialists. Instead of replacing teams, AI agents handle repetitive lookups and routine requests while humans focus on high-value relationships and edge cases.'
+  }
+];
+
+interface CrmFaqSectionProps {
+  items?: FaqItem[];
+  heading?: string;
+}
+
+export const CrmFaqSection: React.FC<CrmFaqSectionProps> = ({
+  items = CRM_FAQ_ITEMS,
+  heading = 'Frequently Asked Questions About Enterprise CRM'
+}) => {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [filter, setFilter] = useState<'All' | 'Architecture' | 'Data & Sync' | 'AI & Rollout'>('All');
 
   const visibleItems =
-    filter === 'All' ? CRM_FAQ_ITEMS : CRM_FAQ_ITEMS.filter((item) => item.category === filter);
+    filter === 'All' ? items : items.filter((item) => item.category === filter);
 
   return (
     <section id="faq" className={styles.faqSection} aria-label="Frequently Asked Questions">
       <div className={styles.faqHeader}>
         <div>
-          <h2 className={styles.faqTitle}>Frequently Asked Questions About Enterprise CRM</h2>
+          <h2 className={styles.faqTitle}>{heading}</h2>
           <p className={styles.faqSubtitle}>
             Direct, scannable answers to the most searched questions about CRM architecture, data models, and integrations.
           </p>

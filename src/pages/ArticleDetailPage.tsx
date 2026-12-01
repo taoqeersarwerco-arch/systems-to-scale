@@ -10,7 +10,7 @@ import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
-import { CrmFaqSection, CRM_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
+import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
 import { applyArticleSeo } from '../utils/seo';
@@ -23,6 +23,11 @@ const Crm3DLiveDemo = lazy(() =>
 const CrmInteractiveWorkbench = lazy(() =>
   import('../components/articles/CrmInteractiveWorkbench').then((m) => ({
     default: m.CrmInteractiveWorkbench
+  }))
+);
+const AgenticCrmSandbox = lazy(() =>
+  import('../components/articles/AgenticCrmSandbox').then((m) => ({
+    default: m.AgenticCrmSandbox
   }))
 );
 
@@ -66,6 +71,13 @@ export const ArticleDetailPage: React.FC = () => {
     return () => ctx.revert();
   }, [resolvedSlug]);
 
+  const activeFaqs =
+    resolvedSlug === 'agentic-ai-in-crm-explained'
+      ? AGENTIC_CRM_FAQ_ITEMS
+      : resolvedSlug === 'how-enterprise-crm-works'
+      ? CRM_FAQ_ITEMS
+      : undefined;
+
   // Dynamic SERP Title, Canonical, OG/Twitter Tags & Unified @graph JSON-LD Schema
   useEffect(() => {
     if (!article) return;
@@ -77,9 +89,9 @@ export const ArticleDetailPage: React.FC = () => {
       topicSlug: article.topicSlug,
       focusKeyword: article.focusKeyword,
       publishDate: article.publishDate,
-      faqs: detailed ? CRM_FAQ_ITEMS : undefined
+      faqs: activeFaqs
     });
-  }, [article, detailed]);
+  }, [article, activeFaqs]);
 
   if (!article) {
     return (
@@ -135,20 +147,24 @@ export const ArticleDetailPage: React.FC = () => {
               />
             </div>
 
-            {/* Second Section: Full 3D Styled Live Demo CRM & Workarounds (Lazy-Loaded) */}
+            {/* Second Section: Bespoke 3D Interactive Demo (Per Article) */}
             <div id="demo-3d" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
               <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
-                <Crm3DLiveDemo />
+                {resolvedSlug === 'agentic-ai-in-crm-explained' ? (
+                  <AgenticCrmSandbox />
+                ) : (
+                  <Crm3DLiveDemo />
+                )}
               </Suspense>
             </div>
 
             {/* Third Section: Long-Form Deep Dive in Logical Start-to-Finish Order */}
             <div className={layoutStyles.sectionsStack}>
 
-            {/* Sections 1–5 (with Interactive Workbench inserted right after Mechanism 04) */}
+            {/* Sections 1–5 (with Interactive Workbench inserted right after Mechanism 04 for Core CRM) */}
             {detailed.sections.map((sec, secIdx) => (
               <React.Fragment key={secIdx}>
-              {secIdx === 4 && (
+              {secIdx === 4 && resolvedSlug === 'how-enterprise-crm-works' && (
                 <div id="workbench" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
                   <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
                     <CrmInteractiveWorkbench />
@@ -331,7 +347,16 @@ export const ArticleDetailPage: React.FC = () => {
             ))}
 
             {/* Frequently Asked Questions (SERP Rich Results) */}
-            <CrmFaqSection />
+            {activeFaqs && (
+              <CrmFaqSection
+                items={activeFaqs}
+                heading={
+                  resolvedSlug === 'agentic-ai-in-crm-explained'
+                    ? 'Frequently Asked Questions About AI Agents in CRM'
+                    : 'Frequently Asked Questions About Enterprise CRM'
+                }
+              />
+            )}
             </div>
           </div>
         ) : (

@@ -71,9 +71,8 @@ function extractArticleContents() {
   return sandbox.result || {};
 }
 
-function extractCrmFaqs() {
+function extractFaqArray(marker) {
   const src = fs.readFileSync(path.join(ROOT, 'src/components/articles/CrmFaqSection.tsx'), 'utf8');
-  const marker = 'export const CRM_FAQ_ITEMS: FaqItem[] = ';
   const start = src.indexOf(marker);
   if (start === -1) return [];
   const after = src.slice(start + marker.length);
@@ -210,7 +209,8 @@ function main() {
   const articles = extractPublishedArticles();
   const topics = extractTopics();
   const articleContents = extractArticleContents();
-  const crmFaqs = extractCrmFaqs();
+  const crmFaqs = extractFaqArray('export const CRM_FAQ_ITEMS: FaqItem[] = ');
+  const agenticCrmFaqs = extractFaqArray('export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = ');
   const today = new Date().toISOString().split('T')[0];
 
   const sitemapUrls = [
@@ -343,7 +343,12 @@ function main() {
     sitemapUrls.push({ loc: canonicalUrl, priority: '0.9', changefreq: 'monthly' });
 
     const detailed = articleContents[a.slug];
-    const faqs = a.slug === 'how-enterprise-crm-works' ? crmFaqs : [];
+    const faqs =
+      a.slug === 'how-enterprise-crm-works'
+        ? crmFaqs
+        : a.slug === 'agentic-ai-in-crm-explained'
+        ? agenticCrmFaqs
+        : [];
 
     const graph = [
       {

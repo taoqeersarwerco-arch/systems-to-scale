@@ -324,12 +324,32 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     publishDate: 'Nov 02, 2026',
     readingTime: '12 min read',
     ghostLinks: [
+      'agentic-ai-in-crm-explained',
       'sales-force-automation-pipeline-mechanics',
       'cdp-identity-resolution-crm',
       'service-desk-routing-sla-architecture',
       'crm-churn-prediction-ltv-intelligence',
-      'automation-pipelines-explained',
-      'how-online-checkout-works'
+      'automation-pipelines-explained'
+    ]
+  },
+  'agentic-ai-in-crm-explained': {
+    slug: 'agentic-ai-in-crm-explained',
+    title: 'How AI Agents Work Inside a CRM (And Why 40% Fail)',
+    topic: 'Customer Service',
+    topicSlug: 'customer-service',
+    type: 'Cluster',
+    focusKeyword: 'AI agents in CRM',
+    status: 'published',
+    standfirst: 'How autonomous AI agents move beyond chat drafts to execute real CRM workflows—and why permission sandboxes, live APIs, and human-in-the-loop approvals determine ROI.',
+    beginnerStandfirst: 'See how AI agents actually work inside a CRM—why 40% fail without guardrails, how live API access boosts resolution to 80%, and test a live AI sandbox.',
+    focusQuestion: 'How do AI agents execute multi-step actions inside a CRM safely, and why do 40% of deployments fail without live APIs and permission guardrails?',
+    publishDate: 'Dec 01, 2026',
+    readingTime: '11 min read',
+    ghostLinks: [
+      'how-enterprise-crm-works',
+      'service-desk-routing-sla-architecture',
+      'crm-churn-prediction-ltv-intelligence',
+      'automation-pipelines-explained'
     ]
   },
   'sales-force-automation-pipeline-mechanics': {
