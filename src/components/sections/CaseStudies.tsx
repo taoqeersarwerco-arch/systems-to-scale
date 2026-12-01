@@ -11,6 +11,7 @@ import {
   CloudflareLogo
 } from '../ui/BrandLogos';
 import { CaseStudySimCanvas } from './CaseStudySimCanvas';
+import { CaseStudyVisualStage } from './CaseStudyVisualStage';
 import './CaseStudies.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -498,38 +499,48 @@ const CaseStudyCard: React.FC<{
               )}
             </div>
 
-            <div className="sts-sim-steps">
-              {cs.simulation.steps.map((st, i) => {
-                const isDone = completedSteps.includes(i);
-                const isRunningNow = simStatus === 'running' && currentExecutingStep === i;
-                const isPending = !isDone && !isRunningNow;
-                const isPopping = justCompletedStep === i;
+            {/* Subtle Topic-Card-Style Visual Micro-Diagram */}
+            <CaseStudyVisualStage
+              companyId={cs.id}
+              step={simStatus === 'completed' ? 3 : currentExecutingStep}
+              simStatus={simStatus}
+            />
 
-                return (
-                  <div
-                    key={i}
-                    className={`sts-sim-step ${isDone ? 'done' : isRunningNow ? 'executing' : 'pending'} ${
-                      isPopping ? 'just-settled' : ''
-                    }`}
-                  >
-                    <div className="sts-sim-step-marker">
-                      {isDone ? (
-                        <span className="sts-sim-check-mark">✓</span>
-                      ) : isRunningNow ? (
-                        <span className="sts-sim-pulse-ring" />
-                      ) : (
-                        <span className="sts-sim-idle-dot" />
-                      )}
-                      <span className="sts-sim-step-num">[0{i + 1}]</span>
-                    </div>
-
-                    <div className="sts-sim-step-content">
-                      <div className="sts-sim-step-label">{st.label}</div>
-                      {!isPending && <div className="sts-sim-step-detail">{st.detail}</div>}
-                    </div>
-                  </div>
-                );
-              })}
+            {/* Minimal 4-Step Progress Strip + Active Label */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+                {cs.simulation.steps.map((st, i) => {
+                  const isDone = completedSteps.includes(i);
+                  const isRunningNow = simStatus === 'running' && currentExecutingStep === i;
+                  return (
+                    <div
+                      key={st.label}
+                      style={{
+                        height: '3px',
+                        borderRadius: '9999px',
+                        background: isDone
+                          ? 'rgba(255, 255, 255, 0.85)'
+                          : isRunningNow
+                          ? 'rgba(255, 255, 255, 0.45)'
+                          : 'rgba(255, 255, 255, 0.1)',
+                        transition: 'background 0.4s ease'
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--sts-font-mono, monospace)',
+                  fontSize: '10.5px',
+                  color: 'rgba(255, 255, 255, 0.68)',
+                  letterSpacing: '0.02em'
+                }}
+              >
+                {simStatus === 'completed'
+                  ? cs.simulation.steps[3].label
+                  : cs.simulation.steps[currentExecutingStep]?.label}
+              </div>
             </div>
 
             {simStatus === 'completed' && (
@@ -552,11 +563,12 @@ const CaseStudyCard: React.FC<{
       )}
 
       {/* Action Controls */}
-      <div className="sts-sim-action-group">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <button
           className={`sts-sim-action-btn ${
             simStatus === 'running' ? 'running' : simStatus === 'completed' ? 'completed' : 'idle'
           }`}
+          style={{ flex: 1 }}
           onClick={runSimulation}
           disabled={simStatus === 'running'}
           aria-label={
@@ -595,12 +607,28 @@ const CaseStudyCard: React.FC<{
 
         {isSimulating && simStatus !== 'running' && (
           <button
-            className="sts-sim-exit-btn"
+            type="button"
             onClick={resetSimulation}
             title="Close walkthrough"
             aria-label="Close walkthrough"
+            style={{
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              color: '#FFFFFF',
+              borderRadius: '8px',
+              padding: '10px 12px',
+              fontFamily: 'var(--sts-font-mono, monospace)',
+              fontSize: '10.5px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              flexShrink: 0,
+              transition: 'all 0.25s ease'
+            }}
           >
             <X size={13} />
+            <span>CLOSE</span>
           </button>
         )}
       </div>
