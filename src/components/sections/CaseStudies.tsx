@@ -295,35 +295,44 @@ const CaseStudyCard: React.FC<{
         scrollSnapAlign: 'start',
         flexShrink: 0,
         width: 'clamp(340px, 40vw, 440px)',
-        background: isCurrentCard ? 'rgba(255, 255, 255, 0.035)' : 'rgba(255, 255, 255, 0.018)',
-        backdropFilter: 'blur(16px)',
-        border: isCurrentCard ? '1px solid rgba(255, 255, 255, 0.2)' : '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '16px',
+        background: isCurrentCard
+          ? 'linear-gradient(160deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.012) 100%)'
+          : 'linear-gradient(160deg, rgba(255, 255, 255, 0.016) 0%, rgba(255, 255, 255, 0.006) 100%)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        border: isCurrentCard
+          ? '1px solid rgba(255, 255, 255, 0.12)'
+          : '1px solid rgba(255, 255, 255, 0.055)',
+        borderRadius: '20px',
         padding: '28px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: '16px',
-        position: 'relative'
+        position: 'relative',
+        boxShadow: isCurrentCard ? '0 24px 48px -24px rgba(0, 0, 0, 0.85)' : 'none'
       }}
       onMouseEnter={(e) => {
         if (!(isSimulating && simStatus === 'running')) {
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.35)';
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.045)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+          e.currentTarget.style.background =
+            'linear-gradient(160deg, rgba(255, 255, 255, 0.042) 0%, rgba(255, 255, 255, 0.016) 100%)';
           e.currentTarget.style.transform = 'translateY(-3px)';
           e.currentTarget.style.boxShadow =
-            '0 20px 40px -12px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(255, 255, 255, 0.08)';
+            '0 24px 48px -18px rgba(0, 0, 0, 0.85), 0 0 28px -8px rgba(255, 255, 255, 0.06)';
         }
       }}
       onMouseLeave={(e) => {
         if (!(isSimulating && simStatus === 'running')) {
           e.currentTarget.style.borderColor = isCurrentCard
-            ? 'rgba(255, 255, 255, 0.2)'
-            : 'rgba(255, 255, 255, 0.08)';
+            ? 'rgba(255, 255, 255, 0.12)'
+            : 'rgba(255, 255, 255, 0.055)';
           e.currentTarget.style.background = isCurrentCard
-            ? 'rgba(255, 255, 255, 0.035)'
-            : 'rgba(255, 255, 255, 0.018)';
+            ? 'linear-gradient(160deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.012) 100%)'
+            : 'linear-gradient(160deg, rgba(255, 255, 255, 0.016) 0%, rgba(255, 255, 255, 0.006) 100%)';
           e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.boxShadow = 'none';
+          e.currentTarget.style.boxShadow = isCurrentCard
+            ? '0 24px 48px -24px rgba(0, 0, 0, 0.85)'
+            : 'none';
         }
       }}
     >
@@ -688,12 +697,14 @@ export const CaseStudies: React.FC = () => {
         {
           opacity: 1,
           y: 0,
-          duration: 0.6,
+          duration: 1.0,
           stagger: 0.08,
           ease: 'power2.out',
+          clearProps: 'transform',
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 80%'
+            start: 'top 86%',
+            once: true
           }
         }
       );
@@ -708,12 +719,12 @@ export const CaseStudies: React.FC = () => {
       ref={sectionRef}
       className="sts-section"
       style={{
-        background: 'var(--sts-ground, #0E1112)',
+        background:
+          'radial-gradient(ellipse 75% 55% at 50% 48%, rgba(255, 255, 255, 0.024) 0%, transparent 72%), linear-gradient(180deg, rgba(8, 8, 8, 0) 0%, rgba(12, 12, 12, 0.42) 22%, rgba(12, 12, 12, 0.42) 78%, rgba(8, 8, 8, 0) 100%)',
         position: 'relative',
         zIndex: 10,
-        borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-        paddingTop: '80px',
-        paddingBottom: '80px',
+        paddingTop: '92px',
+        paddingBottom: '92px',
         scrollMarginTop: '80px'
       }}
     >
@@ -880,7 +891,10 @@ export const CaseStudies: React.FC = () => {
             marginTop: '-8px',
             paddingBottom: '20px',
             paddingRight: 'calc(100% - clamp(340px, 40vw, 440px) - 24px)',
-            scrollBehavior: 'smooth'
+            scrollBehavior: 'smooth',
+            maskImage: 'linear-gradient(90deg, transparent 0%, black 2%, black 88%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(90deg, transparent 0%, black 2%, black 88%, transparent 100%)'
           }}
         >
           {CASE_STUDIES_DATA.map((cs, cardIdx) => (
