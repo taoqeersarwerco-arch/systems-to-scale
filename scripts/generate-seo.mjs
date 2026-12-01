@@ -85,13 +85,19 @@ function extractFaqArray(marker) {
 }
 
 function renderInlineHtml(text) {
-  const regex = /\[([^\]]+)\]\((\/[^)]+)\)/g;
+  const regex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)]+)\)/g;
   let out = '';
   let lastIdx = 0;
   let m;
   while ((m = regex.exec(text)) !== null) {
     out += escapeHtml(text.slice(lastIdx, m.index));
-    out += `<a href="${SITE_ORIGIN}${escapeHtml(m[2])}">${escapeHtml(m[1])}</a>`;
+    const url = m[2];
+    const isExternal = url.startsWith('http://') || url.startsWith('https://');
+    if (isExternal) {
+      out += `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m[1])}</a>`;
+    } else {
+      out += `<a href="${SITE_ORIGIN}${escapeHtml(url)}">${escapeHtml(m[1])}</a>`;
+    }
     lastIdx = regex.lastIndex;
   }
   out += escapeHtml(text.slice(lastIdx));

@@ -93,30 +93,46 @@ const TOPIC_FALLBACK_SOURCES: Record<string, ArticleSource[]> = {
 };
 
 function renderRichText(text: string): React.ReactNode {
-  const regex = /\[([^\]]+)\]\((\/[^)]+)\)/g;
+  const regex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)]+)\)/g;
   const parts: React.ReactNode[] = [];
   let lastIdx = 0;
   let match: RegExpExecArray | null;
+
+  const linkStyle: React.CSSProperties = {
+    color: '#FFFFFF',
+    textDecoration: 'underline',
+    textUnderlineOffset: '3px',
+    textDecorationColor: 'rgba(255, 255, 255, 0.45)',
+    fontWeight: 500
+  };
 
   while ((match = regex.exec(text)) !== null) {
     if (match.index > lastIdx) {
       parts.push(text.slice(lastIdx, match.index));
     }
-    parts.push(
-      <Link
-        key={`${match[2]}-${match.index}`}
-        to={match[2]}
-        style={{
-          color: '#FFFFFF',
-          textDecoration: 'underline',
-          textUnderlineOffset: '3px',
-          textDecorationColor: 'rgba(255, 255, 255, 0.45)',
-          fontWeight: 500
-        }}
-      >
-        {match[1]}
-      </Link>
-    );
+    const label = match[1];
+    const url = match[2];
+    const isExternal = url.startsWith('http://') || url.startsWith('https://');
+
+    if (isExternal) {
+      parts.push(
+        <a
+          key={`${url}-${match.index}`}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={linkStyle}
+        >
+          {label}
+        </a>
+      );
+    } else {
+      parts.push(
+        <Link key={`${url}-${match.index}`} to={url} style={linkStyle}>
+          {label}
+        </Link>
+      );
+    }
     lastIdx = regex.lastIndex;
   }
 
