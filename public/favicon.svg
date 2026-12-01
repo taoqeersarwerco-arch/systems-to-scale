@@ -1,8 +1,12 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="48" height="48" rx="10" fill="#0E1112"/>
-  <circle cx="12" cy="36" r="4.5" fill="#C9974A" />
-  <path d="M12 36 L12 24 L24 24" stroke="#C9974A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="20" y="20" width="8" height="8" rx="2" fill="#0E1112" stroke="#C9974A" stroke-width="3.2"/>
-  <path d="M28 24 L36 24 L36 12" stroke="#C9974A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="36,6 42,14 30,14" fill="#C9974A"/>
+  <rect width="48" height="48" rx="11" fill="#080808"/>
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="10.25" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <path d="M12 36 L12 24 L24 24" stroke="rgba(255,255,255,0.55)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 24 L36 24 L36 12" stroke="rgba(255,255,255,0.55)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12" cy="36" r="4.5" fill="#FFFFFF"/>
+  <rect x="20" y="20" width="8" height="8" rx="2" fill="#080808" stroke="#FFFFFF" stroke-width="2.8"/>
+  <circle cx="24" cy="24" r="1.5" fill="#FFFFFF"/>
+  <polygon points="36,6 42,14 30,14" fill="#FFFFFF"/>
+  <line x1="16.5" y1="36" x2="22" y2="36" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="24" cy="36" r="1.8" fill="rgba(255,255,255,0.65)"/>
 </svg>
