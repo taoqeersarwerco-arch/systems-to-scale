@@ -13,6 +13,7 @@ export interface ArticleSeoConfig {
   publishDate?: string;
   modifiedDate?: string;
   faqs?: SeoFaqItem[];
+  citations?: string[];
 }
 
 export interface PageSeoConfig {
@@ -104,6 +105,7 @@ export function buildArticleJsonLd(config: ArticleSeoConfig) {
       dateModified: isoModified,
       articleSection: config.topic,
       keywords: config.focusKeyword || config.topic,
+      ...(config.citations && config.citations.length > 0 ? { citation: config.citations } : {}),
       author: { '@id': `${SITE_ORIGIN}/#organization` },
       publisher: { '@id': `${SITE_ORIGIN}/#organization` }
     }

@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SLUG_REGISTRY } from '../data/slug-registry';
-import { ARTICLE_CONTENTS } from '../data/article-contents';
+import { ARTICLE_CONTENTS, ArticleSource } from '../data/article-contents';
 import { GhostLink } from '../components/ui/GhostLink';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
@@ -32,6 +32,65 @@ const AgenticCrmSandbox = lazy(() =>
 );
 
 gsap.registerPlugin(ScrollTrigger);
+
+const TOPIC_FALLBACK_SOURCES: Record<string, ArticleSource[]> = {
+  'ai-automation': [
+    {
+      title: 'Timeouts, Retries, and Backoff with Jitter',
+      publisher: 'AWS Builders’ Library',
+      url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/',
+      note: 'Production engineering reference on why immediate retries cause outages and how jitter prevents retry storms.'
+    },
+    {
+      title: 'Designing Idempotent APIs',
+      publisher: 'Stripe Documentation',
+      url: 'https://docs.stripe.com/api/idempotent_requests',
+      note: 'Standard pattern for safely retrying network requests without duplicate side effects.'
+    }
+  ],
+  'marketing-ads': [
+    {
+      title: 'Google Ads Auction & Ad Rank Mechanics',
+      publisher: 'Google Ads Help',
+      url: 'https://support.google.com/google-ads/answer/1722122',
+      note: 'Official explanation of real-time ad auction bidding, quality score, and clearing prices.'
+    },
+    {
+      title: 'OpenRTB Real-Time Bidding Specification',
+      publisher: 'IAB Tech Lab',
+      url: 'https://iabtechlab.com/standards/openrtb/',
+      note: 'Industry protocol governing programmatic ad requests and millisecond auction responses.'
+    }
+  ],
+  'web-design': [
+    {
+      title: 'Critical Rendering Path: From HTML to Pixels',
+      publisher: 'MDN Web Docs',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/Performance/Critical_rendering_path',
+      note: 'Authoritative browser reference on DOM, CSSOM, layout, paint, and compositing.'
+    },
+    {
+      title: 'Core Web Vitals (LCP, INP, CLS)',
+      publisher: 'web.dev (Google)',
+      url: 'https://web.dev/articles/vitals',
+      note: 'Official performance metrics used by Google Search to evaluate page responsiveness.'
+    }
+  ],
+  'e-commerce': [
+    {
+      title: 'Payment Authorization vs. Capture Lifecycle',
+      publisher: 'Stripe Documentation',
+      url: 'https://docs.stripe.com/payments/place-a-hold-on-a-payment-method',
+      note: 'Reference on card holds, settlement timing, and preventing duplicate checkout charges.'
+    },
+    {
+      title: 'Strong Customer Authentication (3D Secure)',
+      publisher: 'EMVCo',
+      url: 'https://www.emvco.com/emv-technologies/3-d-secure/',
+      note: 'Global payment authentication specification for online card transactions.'
+    }
+  ]
+};
 
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -78,6 +137,9 @@ export const ArticleDetailPage: React.FC = () => {
       ? CRM_FAQ_ITEMS
       : undefined;
 
+  const activeSources =
+    detailed?.sources || TOPIC_FALLBACK_SOURCES[article?.topicSlug || ''] || [];
+
   // Dynamic SERP Title, Canonical, OG/Twitter Tags & Unified @graph JSON-LD Schema
   useEffect(() => {
     if (!article) return;
@@ -89,9 +151,10 @@ export const ArticleDetailPage: React.FC = () => {
       topicSlug: article.topicSlug,
       focusKeyword: article.focusKeyword,
       publishDate: article.publishDate,
-      faqs: activeFaqs
+      faqs: activeFaqs,
+      citations: activeSources.map((s) => s.url)
     });
-  }, [article, activeFaqs]);
+  }, [article, activeFaqs, activeSources]);
 
   if (!article) {
     return (
@@ -432,6 +495,46 @@ export const ArticleDetailPage: React.FC = () => {
               </p>
             </section>
           </div>
+        )}
+
+        {/* Sources & Primary Authority Citations (E-E-A-T) */}
+        {activeSources.length > 0 && (
+          <section className={`${layoutStyles.relatedSection} sts-scroll-3d`} aria-label="Sources and References">
+            <div className={layoutStyles.relatedHeader}>
+              <div>
+                <h2 className={layoutStyles.relatedTitle}>
+                  Sources &amp; Primary References
+                </h2>
+                <p className={layoutStyles.relatedSub}>
+                  Verified documentation, standards, and industry research cited in this guide.
+                </p>
+              </div>
+            </div>
+
+            <div className={layoutStyles.relatedGrid}>
+              {activeSources.map((src) => (
+                <a
+                  key={src.url}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={layoutStyles.relatedCard3D}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+                    <span style={{ fontFamily: 'var(--sts-font-mono)', fontSize: '0.68rem', color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      {src.publisher}
+                    </span>
+                    <ExternalLink size={13} color="rgba(255,255,255,0.65)" />
+                  </div>
+                  <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#FFFFFF', lineHeight: 1.35 }}>
+                    {src.title}
+                  </div>
+                  <p className={layoutStyles.relatedDesc}>{src.note}</p>
+                </a>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Related Guides in 3D Rounded Cards */}

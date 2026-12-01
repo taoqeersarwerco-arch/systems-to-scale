@@ -35,11 +35,19 @@ export interface ArticleSection {
   };
 }
 
+export interface ArticleSource {
+  title: string;
+  publisher: string;
+  url: string;
+  note: string;
+}
+
 export interface DetailedArticleContent {
   slug: string;
   answerIsland: string;
   keyTakeaways: string[];
   sections: ArticleSection[];
+  sources?: ArticleSource[];
 }
 
 export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
@@ -237,6 +245,32 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
           ]
         }
       }
+    ],
+    sources: [
+      {
+        title: 'What Is CRM? Core Architecture & Customer Lifecycle',
+        publisher: 'Salesforce',
+        url: 'https://www.salesforce.com/crm/what-is-crm/',
+        note: 'Explains how modern CRMs unify sales, service, and marketing around a single customer profile.'
+      },
+      {
+        title: 'Customer Data Platforms & Identity Unification',
+        publisher: 'Salesforce',
+        url: 'https://www.salesforce.com/data/customer-data-platform/',
+        note: 'Primary overview of stitching cross-channel signals into unified customer profiles.'
+      },
+      {
+        title: 'Transaction Isolation & Concurrency Control (MVCC)',
+        publisher: 'PostgreSQL Documentation',
+        url: 'https://www.postgresql.org/docs/current/mvcc.html',
+        note: 'Technical reference on how relational databases prevent conflicting simultaneous writes.'
+      },
+      {
+        title: 'Designing Safe Idempotent APIs & Retries',
+        publisher: 'Stripe Documentation',
+        url: 'https://docs.stripe.com/api/idempotent_requests',
+        note: 'Industry standard for preventing duplicate mutations during network retries and sync-backs.'
+      }
     ]
   },
   'agentic-ai-in-crm-explained': {
@@ -362,6 +396,32 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
             ]
           }
         ]
+      }
+    ],
+    sources: [
+      {
+        title: 'Gartner Newsroom: Agentic AI Adoption & Cancellation Forecasts',
+        publisher: 'Gartner',
+        url: 'https://www.gartner.com/en/newsroom',
+        note: 'Research predicting 40%+ of agentic AI projects face cancellation without clear ROI and governance.'
+      },
+      {
+        title: 'Center for AI Standards and Innovation (CAISI) — AI Agent Security',
+        publisher: 'NIST (U.S. Dept. of Commerce)',
+        url: 'https://www.nist.gov/caisi',
+        note: 'Official standards and red-teaming research on indirect prompt injection and agent hijacking.'
+      },
+      {
+        title: 'Agentforce: CRM-Native Autonomous AI Agents',
+        publisher: 'Salesforce',
+        url: 'https://www.salesforce.com/agentforce/',
+        note: 'Reference architecture for connecting autonomous agents to live CRM data and guardrails.'
+      },
+      {
+        title: 'AI Governance & Risk Management Frameworks',
+        publisher: 'Gartner',
+        url: 'https://www.gartner.com/en/topics/artificial-intelligence',
+        note: 'Industry benchmarks on permission scoping and human-in-the-loop controls.'
       }
     ]
   }

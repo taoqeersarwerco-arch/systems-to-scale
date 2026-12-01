@@ -132,11 +132,23 @@ function renderSemanticArticleHtml(article, detailed, faqs) {
           .join('')}</section>`
       : '';
 
+  const sourcesHtml =
+    detailed.sources && detailed.sources.length > 0
+      ? `<section><h2>Sources &amp; Primary References</h2><ul>${detailed.sources
+          .map(
+            (s) =>
+              `<li><a href="${escapeHtml(s.url)}" rel="noopener noreferrer">${escapeHtml(
+                s.title
+              )}</a> (${escapeHtml(s.publisher)}) — ${escapeHtml(s.note)}</li>`
+          )
+          .join('')}</ul></section>`
+      : '';
+
   return `<main><article><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(
     article.standfirst
   )}</p><section><h2>What an Enterprise CRM Actually Does (At a Glance)</h2><p>${escapeHtml(
     detailed.answerIsland
-  )}</p><ul>${takeawaysHtml}</ul></section>${sectionsHtml}${faqHtml}</article></main>`;
+  )}</p><ul>${takeawaysHtml}</ul></section>${sectionsHtml}${faqHtml}${sourcesHtml}</article></main>`;
 }
 
 function injectHeadAndBody(baseHtml, { title, description, canonicalUrl, ogType, jsonLd, bodyHtml }) {
@@ -385,6 +397,7 @@ function main() {
         dateModified: today,
         articleSection: a.topic,
         keywords: a.focusKeyword || a.topic,
+        ...(detailed?.sources?.length ? { citation: detailed.sources.map((s) => s.url) } : {}),
         author: { '@id': `${SITE_ORIGIN}/#organization` },
         publisher: { '@id': `${SITE_ORIGIN}/#organization` }
       }
