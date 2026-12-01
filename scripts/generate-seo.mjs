@@ -243,6 +243,7 @@ function main() {
   const articleContents = extractArticleContents();
   const crmFaqs = extractFaqArray('export const CRM_FAQ_ITEMS: FaqItem[] = ');
   const agenticCrmFaqs = extractFaqArray('export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = ');
+  const cdpIdentityFaqs = extractFaqArray('export const CDP_IDENTITY_FAQ_ITEMS: FaqItem[] = ');
   const today = new Date().toISOString().split('T')[0];
 
   const sitemapUrls = [
@@ -380,6 +381,8 @@ function main() {
         ? crmFaqs
         : a.slug === 'agentic-ai-in-crm-explained'
         ? agenticCrmFaqs
+        : a.slug === 'cdp-identity-resolution-crm'
+        ? cdpIdentityFaqs
         : [];
 
     const graph = [

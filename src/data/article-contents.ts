@@ -159,7 +159,7 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
         title: 'Identity Resolution: Turning Scattered Clues Into One "Golden Profile"',
         content: [
           'Think about how one real customer interacts with a business: they browse your website anonymously on Monday, download a guide using a work email on Tuesday, pay via Stripe on Wednesday, and file a support ticket from a personal Gmail on Friday.',
-          'Without an Identity Engine, your CRM ends up with four separate, conflicting records for the same person. [Customer identity unification](https://www.salesforce.com/data/customer-data-platform/) is the step-by-step matching system that stitches those breadcrumbs into a single "Golden Profile" without accidentally merging two different customers.'
+          'Without a dedicated [CRM identity resolution engine](/articles/cdp-identity-resolution-crm), your CRM ends up with four separate, conflicting records for the same person. [Customer identity unification](https://www.salesforce.com/data/customer-data-platform/) is the step-by-step matching system that stitches those breadcrumbs into a single "Golden Profile" without accidentally merging two different customers.'
         ],
         subsections: [
           {
@@ -422,6 +422,166 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
         publisher: 'Gartner',
         url: 'https://www.gartner.com/en/topics/artificial-intelligence',
         note: 'Industry benchmarks on permission scoping and human-in-the-loop controls.'
+      }
+    ]
+  },
+  'cdp-identity-resolution-crm': {
+    slug: 'cdp-identity-resolution-crm',
+    answerIsland:
+      'CRM identity resolution is the matching engine that turns fragmented customer signals—anonymous browser cookies, marketing emails, Stripe invoices, and support tickets—into one authoritative Golden Customer Record. Great teams anchor with deterministic exact-key matching, gate fuzzy similarity at 95%+ confidence to prevent transitive graph contamination, and enforce field-level survivorship rules so Billing and Sales never overwrite each other.',
+    keyTakeaways: [
+      'The \$12.9M/yr Data Tax: Gartner estimates poor data quality costs organizations \$12.9M annually, while 76% of teams report less than half of their CRM data is accurate and complete.',
+      'Data Rot + Duplicates: B2B contact records decay at ~2.1% per month (22.5%–30% per year), and unmanaged CRMs carry a 10%–30% duplicate rate costing ~\$96 per record to clean.',
+      'Deterministic First, Fuzzy Second: Exact keys (verified email, user ID, Stripe ID) link with 100% certainty; Jaro-Winkler similarity catches typos and personal emails.',
+      'The 80% False-Merge Cliff: Auto-merging below 95% confidence causes transitive graph contamination—one bad merge silently pulls two unrelated companies’ invoices and tickets together.',
+      'Field-Level Survivorship: Every Golden Profile field needs a single owner (Billing owns Tax IDs & addresses; Sales owns buying champions; Product owns usage telemetry).'
+    ],
+    sections: [
+      {
+        badge: 'Part 01',
+        title: 'Why Duplicate CRM Records Silently Break Revenue & AI',
+        content: [
+          'Every customer touches your company through disconnected tools: an anonymous browser session on Monday, a webinar sign-up with a work email on Tuesday, a Stripe invoice on Wednesday, and an urgent support ticket from a personal Gmail on Friday.',
+          'Without identity resolution, your CRM creates four separate profiles for one buyer. [Gartner data quality research](https://www.gartner.com/en/topics/data-and-analytics) estimates poor data costs enterprises an average of $12.9 million per year, while [Validity CRM benchmarks](https://www.validity.com/resource-center/) show 76% of organizations trust less than half of their CRM data and 37% have directly lost revenue from bad records.'
+        ],
+        subsections: [
+          {
+            title: '1. The 2.1% Monthly Data Decay Clock',
+            content: [
+              'People change jobs, companies rebrand, and domains merge. B2B contact records decay at roughly 2.1% every month—compounding to 22.5%–30% annual data rot if your CRM never reconciles fresh signals.'
+            ]
+          },
+          {
+            title: '2. The $96-Per-Record Duplicate Tax',
+            content: [
+              'Without automated deduplication, corporate databases accumulate 10%–30% duplicate records. Identifying, auditing, and manually merging a single duplicate costs upwards of $96 in wasted operations time and collided sales outreach.'
+            ]
+          }
+        ],
+        callout: {
+          type: 'note',
+          title: 'Why Identity Resolution Is Step Zero Before AI',
+          text: 'If your CRM holds three conflicting profiles for the same enterprise buyer, an automated workflow or AI agent will quote the wrong plan tier, miss an open support escalation, or email the wrong stakeholder.'
+        }
+      },
+      {
+        badge: 'Part 02',
+        title: 'Deterministic vs. Probabilistic Matching: How the Engine Links Clues',
+        content: [
+          'Production identity engines—such as [Salesforce Data Cloud](https://www.salesforce.com/data/customer-data-platform/) and [Twilio Segment Unify](https://www.twilio.com/en-us/segment)—never rely on a single matching trick. They run a two-stage waterfall that pairs 100% exact keys with scored similarity checks.'
+        ],
+        formula: {
+          expression: 'Match Confidence = (Exact Key Weight × Key Match) + (0.45 × Jaro-Winkler Name) + (0.35 × Domain Match) + (0.20 × Phone/Geo Match)',
+          explanation: 'In plain English: exact unique IDs jump straight to 100% confidence; when exact keys are missing, the engine scores name similarity, domain overlap, and phone/location clues before deciding whether to merge.'
+        },
+        table: {
+          headers: ['Matching Mode', 'How It Links Records', 'Accuracy vs. Reach', 'Best Used For'],
+          rows: [
+            [
+              'Deterministic (Exact Key)',
+              'Matches 100% identical verified emails, user_ids, tax IDs, or Stripe customer IDs.',
+              '~100% precision; misses typos, personal emails, and anonymous sessions.',
+              'Billing, contracts, login authentication, and GDPR/CCPA compliance.'
+            ],
+            [
+              'Probabilistic / Fuzzy',
+              'Scores string similarity (Jaro-Winkler), IP/device overlap, and company domains.',
+              'High reach across messy forms; risks false merges below 95% confidence.',
+              'Lead enrichment, typo recovery ("Acme Inc" vs "Acme Corp"), and anonymous stitching.'
+            ],
+            [
+              'Hybrid Confidence-Banded',
+              'Deterministic keys first; fuzzy matches >=95% auto-merge; 75%–94% pause for human review.',
+              'Best balance: captures cross-channel reach while blocking accidental merges.',
+              'Enterprise Golden Customer Records feeding both CRM reps and AI agents.'
+            ]
+          ]
+        }
+      },
+      {
+        badge: 'Part 03',
+        title: 'The "80% False-Merge Cliff" & Transitive Graph Contamination',
+        content: [
+          'Most teams assume setting a fuzzy matching threshold at 80% is "safe enough" to catch messy typos. In practice, 80% auto-merging triggers a dangerous failure mode called transitive graph contamination.',
+          'Here is how it happens: a loose 81% name match accidentally links "Acme Global Inc." (US) with "Acme Global Ltd." (UK). Once those two nodes share one Golden ID in the identity graph, every future deterministic match—invoices, VAT IDs, and private support threads—gets pulled into the same contaminated profile. Even worse, [AI agents operating inside the CRM](/articles/agentic-ai-in-crm-explained) will read those leaked notes and act on the wrong customer.'
+        ],
+        subsections: [
+          {
+            title: '1. Why Un-Merging a Graph Is Painful',
+            content: [
+              'Splitting two falsely merged companies is not a simple "undo" button. Downstream data warehouses, email tools, and billing webhooks have already stamped events with the shared Golden ID.'
+            ]
+          },
+          {
+            title: '2. The Three-Band Confidence Gate',
+            content: [
+              'Healthy teams enforce three strict bands: 95%–100% auto-merges immediately; 75%–94% pauses in a human data-steward queue; anything below 75% stays separate.'
+            ]
+          }
+        ],
+        callout: {
+          type: 'warning',
+          title: 'Never Auto-Merge on Name + IP Address Alone',
+          text: 'Shared corporate VPNs, co-working spaces, and common executive names routinely score 78%–84% on naive fuzzy rules. Require at least one secondary corroborating signal (domain, phone, or verified cookie) before auto-merging.'
+        }
+      },
+      {
+        badge: 'Part 04',
+        title: 'Survivorship Rules: Who Wins When Systems Disagree?',
+        content: [
+          'Linking four records together is only half the battle. Once two records merge into a Golden Profile, they often disagree: Stripe says the billing address is "Suite 400," while a sales rep typed "Suite 410" last quarter.',
+          'As covered in our breakdown of [how an enterprise CRM stores records and routes live actions](/articles/how-enterprise-crm-works), every field on the Golden Record needs a deterministic survivorship rule—one authoritative source of truth that wins conflicts, backed by field-level provenance.'
+        ],
+        codeBlock: {
+          language: 'json',
+          title: 'Golden Customer Record Payload with Field-Level Survivorship Provenance',
+          code: `{
+  "golden_id": "gp_4092_acmeglobal",
+  "match_confidence": 0.96,
+  "match_strategy": "deterministic_email + phone_e164",
+  "survivorship_fields": {
+    "legal_name": { "value": "Acme Global Inc.", "winner": "stripe_billing", "updated_at": "2026-11-18T09:12:00Z" },
+    "billing_address": { "value": "500 Congress Ave, Suite 400", "winner": "stripe_billing", "priority": 1 },
+    "buying_champion": { "value": "Maya Lin (VP Operations)", "winner": "crm_sales_rep", "priority": 1 },
+    "weekly_active_seats": { "value": 42, "winner": "product_telemetry", "priority": 1 }
+  },
+  "linked_identities": ["cookie_8a91", "cus_98f1a", "maya.lin@acmeglobal.com", "maya.lin.tx@gmail.com"]
+}`
+        }
+      },
+      {
+        badge: 'Part 05',
+        title: 'Packaged SaaS CDP vs. Warehouse-Native Identity Resolution',
+        content: [
+          'Modern RevOps and data teams choose between two architectures: a packaged SaaS CDP (fast out-of-the-box identity graphs) or a warehouse-native composable CDP built directly on [Snowflake](https://docs.snowflake.com/en/user-guide/intro-key-concepts) or BigQuery, where SQL joins and open-source probabilistic models run on raw warehouse tables without duplicating data.',
+          'Whichever architecture you pick, pair identity resolution with [point-of-entry validation](https://www.experian.com/data-quality/) on web forms and strict [Reverse ETL sync-back rules](/articles/how-enterprise-crm-works) so clean Golden Profiles flow back to sales and support screens without creating update loops.'
+        ]
+      }
+    ],
+    sources: [
+      {
+        title: 'Data & Analytics: The Business Cost of Poor Data Quality',
+        publisher: 'Gartner',
+        url: 'https://www.gartner.com/en/topics/data-and-analytics',
+        note: 'Industry research estimating poor data quality costs organizations an average of $12.9 million annually.'
+      },
+      {
+        title: 'The State of CRM Data Management & Decay Benchmarks',
+        publisher: 'Validity',
+        url: 'https://www.validity.com/resource-center/',
+        note: 'Empirical CRM benchmarks on data accuracy (76% <50% complete), revenue loss (37%), and duplicate rates.'
+      },
+      {
+        title: 'Customer Data Platforms & Identity Unification',
+        publisher: 'Salesforce',
+        url: 'https://www.salesforce.com/data/customer-data-platform/',
+        note: 'Reference architecture for deterministic and rule-based fuzzy identity resolution rulesets.'
+      },
+      {
+        title: 'Snowflake Key Concepts & Warehouse-Native Architecture',
+        publisher: 'Snowflake Documentation',
+        url: 'https://docs.snowflake.com/en/user-guide/intro-key-concepts',
+        note: 'Technical foundation for composable, warehouse-native identity graphs without third-party data silos.'
       }
     ]
   }

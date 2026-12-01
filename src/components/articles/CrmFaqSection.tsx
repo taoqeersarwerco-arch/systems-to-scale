@@ -98,6 +98,45 @@ export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = [
   }
 ];
 
+export const CDP_IDENTITY_FAQ_ITEMS: FaqItem[] = [
+  {
+    category: 'Architecture',
+    question: 'What is a Golden Customer Record in CRM identity resolution?',
+    answer:
+      'A Golden Customer Record is the single, authoritative customer profile created by stitching together fragmented touchpoints—such as anonymous website cookies, marketing emails, Stripe billing records, and support tickets—while using survivorship rules to resolve conflicting fields.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'What is the difference between deterministic and probabilistic identity resolution?',
+    answer:
+      'Deterministic matching links records using 100% exact shared identifiers like verified email addresses, user IDs, or Stripe customer IDs. Probabilistic (or fuzzy) matching uses statistical scoring and string similarity like Jaro-Winkler to catch typos, personal emails, and anonymous sessions.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'What is transitive graph contamination in a CDP or CRM?',
+    answer:
+      'Transitive graph contamination happens when a loose fuzzy-matching rule accidentally merges two unrelated customers (for example, "Acme Global Inc." and "Acme Global Ltd."). Once they share one Golden ID, all future deterministic invoices and support tickets for both companies leak into the same corrupted profile.'
+  },
+  {
+    category: 'Architecture',
+    question: 'How do survivorship rules work when CRM and billing systems disagree?',
+    answer:
+      'Survivorship rules assign one clear authoritative owner to every field on the Golden Record. For example, Finance and Stripe Billing always win on tax IDs and invoice addresses, Sales reps win on buying champions, and Product telemetry wins on active seat counts.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'How much do duplicate CRM records and data decay actually cost?',
+    answer:
+      'B2B contact data decays at roughly 2.1% per month (22.5%–30% per year), and unmanaged CRMs typically carry a 10%–30% duplicate rate. Cleaning a single duplicate record costs upwards of $96 in wasted admin time, while Gartner estimates poor data quality costs enterprises $12.9 million annually.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'Should we use a packaged SaaS CDP or a warehouse-native identity graph?',
+    answer:
+      'Packaged SaaS CDPs (like Salesforce Data Cloud or Twilio Segment) are ideal for fast, out-of-the-box real-time event stitching. Warehouse-native composable CDPs (built on Snowflake or BigQuery) are ideal when you want full SQL/ML control over matching logic without duplicating customer data into another vendor silo.'
+  }
+];
+
 interface CrmFaqSectionProps {
   items?: FaqItem[];
   heading?: string;

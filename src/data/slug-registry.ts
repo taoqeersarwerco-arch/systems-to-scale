@@ -372,20 +372,22 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
   },
   'cdp-identity-resolution-crm': {
     slug: 'cdp-identity-resolution-crm',
-    title: 'CDPs and identity resolution: the golden record',
+    title: 'How CRM Identity Resolution Works: Building a Golden Customer Record',
     topic: 'Customer Service',
     topicSlug: 'customer-service',
     type: 'Cluster',
-    focusKeyword: 'CRM identity resolution CDP',
-    status: 'planned',
-    standfirst: 'Deterministic matching keys, probabilistic Jaro-Winkler string similarity, survivorship rules, and reverse ETL race condition traps.',
-    beginnerStandfirst: 'How a company recognizes that a website visitor, an email subscriber, and a paying customer are all the exact same person.',
-    focusQuestion: 'How do enterprise data engines reconcile fragmented cross-device records into a golden customer profile without false-positive merges?',
+    focusKeyword: 'CRM identity resolution',
+    status: 'published',
+    standfirst: 'Deterministic matching keys, probabilistic Jaro-Winkler string similarity, survivorship rules, and preventing transitive graph contamination across CDPs and CRMs.',
+    beginnerStandfirst: 'How modern CRMs and CDPs stitch scattered website clicks, Stripe invoices, and support emails into one clean Golden Customer Record—without accidentally merging two different clients.',
+    focusQuestion: 'How do enterprise identity engines reconcile fragmented cross-channel signals into a golden customer profile without false-positive merges?',
+    publishDate: 'Dec 01, 2026',
+    readingTime: '11 min read',
     ghostLinks: [
       'how-enterprise-crm-works',
+      'agentic-ai-in-crm-explained',
       'sales-force-automation-pipeline-mechanics',
-      'consent-mode-conversion-tracking',
-      'how-online-checkout-works'
+      'service-desk-routing-sla-architecture'
     ]
   },
   'service-desk-routing-sla-architecture': {
