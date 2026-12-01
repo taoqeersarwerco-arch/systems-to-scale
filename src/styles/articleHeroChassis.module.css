@@ -133,8 +133,8 @@
 /* 2-Column Hero Grid */
 .heroGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 4.5rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(2.5rem, 4vw, 3.75rem);
   align-items: center;
 }
 
@@ -181,15 +181,28 @@
 
 .headline {
   font-family: var(--sts-font-display, sans-serif);
-  font-size: clamp(2.45rem, 4.6vw, 3.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.05rem, 3.3vw, 3.0rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   font-weight: 700;
-  margin: 0 0 1.35rem 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, #DCDCDC 45%, #8C8C8C 100%);
+  text-wrap: balance;
+  margin: 0 0 1.4rem 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCDCDC 50%, #9A9A9A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 6px 32px rgba(0, 0, 0, 0.95);
+}
+
+.headlineSub {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: clamp(1.15rem, 1.75vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.58) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .standfirst {

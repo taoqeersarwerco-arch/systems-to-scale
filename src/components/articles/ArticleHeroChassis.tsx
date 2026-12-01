@@ -94,6 +94,10 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   const scrollProgressRef = useRef(0);
 
   const config = (slug && HERO_CONFIGS[slug]) || DEFAULT_HERO_CONFIG;
+  const colonIdx = title.indexOf(':');
+  const hasColonSplit = colonIdx > 0 && colonIdx < title.length - 1;
+  const primaryTitle = hasColonSplit ? title.slice(0, colonIdx).trim() : title;
+  const secondaryTitle = hasColonSplit ? title.slice(colonIdx + 1).trim() : null;
 
   // 1. GSAP Entrance + ScrollTrigger Parallax Scrub (synced with Lenis)
   useEffect(() => {
@@ -382,7 +386,15 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
         <div className={styles.heroGrid}>
           {/* Left Column: Title, Standfirst, CTAs, Article-Specific Telemetry */}
           <div ref={leftColRef} className={styles.heroLeft}>
-            <h1 className={`${styles.headline} sts-hero-stagger`}>{title}</h1>
+            <h1 className={`${styles.headline} sts-hero-stagger`}>
+              {primaryTitle}
+              {secondaryTitle && (
+                <span className={styles.headlineSub}>
+                  <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>: </span>
+                  {secondaryTitle}
+                </span>
+              )}
+            </h1>
 
             <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
 
