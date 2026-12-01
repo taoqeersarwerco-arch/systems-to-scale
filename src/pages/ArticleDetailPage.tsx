@@ -246,6 +246,7 @@ export const ArticleDetailPage: React.FC = () => {
 
       {/* Hero Section (2-Column 3D-Alive Observatory Stage) */}
       <ArticleHeroChassis
+        slug={article.slug}
         topic={article.topic}
         topicSlug={article.topicSlug}
         type={article.type}
