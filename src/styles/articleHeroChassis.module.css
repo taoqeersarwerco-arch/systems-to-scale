@@ -7,13 +7,14 @@
 .heroChassis {
   position: relative;
   width: 100%;
-  min-height: clamp(500px, 68vh, 640px);
-  padding-top: calc(var(--sts-header-height, 52px) + 3.5rem);
-  padding-bottom: 4.5rem;
+  min-height: clamp(640px, 84vh, 820px);
+  padding-top: calc(var(--sts-header-height, 52px) + 5rem);
+  padding-bottom: 6.5rem;
+  margin-bottom: 2rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: radial-gradient(circle at 68% 45%, rgba(255, 255, 255, 0.045) 0%, rgba(5, 5, 6, 0.98) 68%), #050506;
+  background: radial-gradient(circle at 72% 48%, rgba(255, 255, 255, 0.04) 0%, rgba(5, 5, 6, 0.98) 68%), #050506;
   border-bottom: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
   overflow: hidden;
   user-select: none;
@@ -26,10 +27,9 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(5, 5, 6, 0.88) 0%,
-    rgba(5, 5, 6, 0.62) 44%,
-    rgba(5, 5, 6, 0.12) 72%,
-    rgba(5, 5, 6, 0) 100%
+    rgba(5, 5, 6, 0.72) 0%,
+    rgba(5, 5, 6, 0.42) 44%,
+    rgba(5, 5, 6, 0) 75%
   );
 }
 
@@ -83,7 +83,7 @@
 
 /* Top Navigation Breadcrumb Row */
 .breadcrumbRow {
-  margin-bottom: 2.25rem;
+  margin-bottom: 3rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -135,7 +135,7 @@
   gap: 0.35rem;
 }
 
-/* Blended Editorial Title Flow + Overlapping Atmospheric 3D Stage */
+/* Full-Bleed Unconfined 3D Stage (Zero Rectangular Box / Natural Bloom Physics) */
 .heroContentFlow {
   position: relative;
   z-index: 5;
@@ -147,38 +147,29 @@
 
 .heroBlended3D {
   position: absolute;
-  right: clamp(-40px, 3vw, 48px);
-  top: 50%;
-  transform: translateY(-48%);
-  width: clamp(420px, 48vw, 680px);
-  height: clamp(420px, 48vw, 620px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.96;
+  mix-blend-mode: screen;
 }
 
 @media (max-width: 1024px) {
   .heroBlended3D {
-    right: -80px;
-    width: 420px;
-    height: 420px;
-    opacity: 0.55;
+    opacity: 0.65;
   }
 }
 
 @media (max-width: 768px) {
   .heroChassis {
-    min-height: auto;
-    padding-top: calc(var(--sts-header-height, 52px) + 2.5rem);
-    padding-bottom: 3.5rem;
+    min-height: clamp(540px, 72vh, 680px);
+    padding-top: calc(var(--sts-header-height, 52px) + 3.25rem);
+    padding-bottom: 4.5rem;
   }
 
   .heroBlended3D {
-    top: 24%;
-    right: -110px;
-    width: 320px;
-    height: 320px;
-    opacity: 0.32;
+    opacity: 0.35;
   }
 }
 

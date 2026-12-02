@@ -85,21 +85,20 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 1.0
+              scrub: 1.6
             }
           });
         }
 
         if (stage3DRef.current) {
           gsap.to(stage3DRef.current, {
-            y: 44,
-            scale: 1.06,
+            y: 36,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 1.0,
+              scrub: 1.6,
               onUpdate: (self) => {
                 scrollProgressRef.current = self.progress;
               }

@@ -238,7 +238,7 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.45, 7.2);
+    camera.position.set(0, 0.35, 7.6);
 
     const envTex = buildStudioEnv(renderer);
     scene.environment = envTex;
@@ -287,6 +287,21 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const stage = new THREE.Group();
     stage.rotation.set(0.2, 0, -0.07);
+    stage.scale.setScalar(0.75);
+    // Position on the right side of the full-bleed hero canvas on desktop
+    const updateStageOffset = (w: number) => {
+      if (w >= 1024) {
+        stage.position.x = 1.85;
+        stage.position.y = -0.05;
+      } else if (w >= 768) {
+        stage.position.x = 1.25;
+        stage.position.y = -0.05;
+      } else {
+        stage.position.x = 0.65;
+        stage.position.y = 0.35;
+      }
+    };
+    updateStageOffset(width);
     scene.add(stage);
 
     const knotGroup = new THREE.Group();
@@ -349,26 +364,29 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     let spin = 0;
     let px = 0;
     let py = 0;
+    let smoothedScroll = 0;
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
-      const scroll = scrollProgressRef.current;
+
+      // Silky exponential damping on ScrollTrigger + Lenis progress
+      smoothedScroll += (scrollProgressRef.current - smoothedScroll) * 0.065;
 
       if (!isReduced) {
         spin += dt * 0.32;
       }
 
-      px += (pointerRef.current.x - px) * 0.05;
-      py += (pointerRef.current.y - py) * 0.05;
+      px += (pointerRef.current.x - px) * 0.045;
+      py += (pointerRef.current.y - py) * 0.045;
 
-      stage.rotation.x = 0.2 + py * 0.09;
-      stage.rotation.z = -0.07 - px * 0.07;
+      stage.rotation.x = 0.2 + py * 0.08;
+      stage.rotation.z = -0.07 - px * 0.06;
 
-      knotGroup.rotation.y = spin + scroll * Math.PI * 1.5;
-      knotGroup.rotation.x = scroll * Math.PI * 0.65;
-      haloGroup.rotation.z = 0.35 + t * 0.28 + scroll * 1.4;
+      knotGroup.rotation.y = spin + smoothedScroll * Math.PI * 1.45;
+      knotGroup.rotation.x = smoothedScroll * Math.PI * 0.6;
+      haloGroup.rotation.z = 0.35 + t * 0.28 + smoothedScroll * 1.35;
       coreMesh.rotation.y = -t * 0.7;
 
       composer.render();
@@ -384,6 +402,7 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(cw, ch);
       composer.setSize(cw, ch);
+      updateStageOffset(cw);
     };
     window.addEventListener('resize', handleResize);
 
