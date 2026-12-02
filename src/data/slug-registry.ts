@@ -354,20 +354,22 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
   },
   'sales-force-automation-pipeline-mechanics': {
     slug: 'sales-force-automation-pipeline-mechanics',
-    title: 'Sales force automation and pipeline velocity',
+    title: 'How Sales Force Automation Works',
     topic: 'Customer Service',
     topicSlug: 'customer-service',
     type: 'Cluster',
-    focusKeyword: 'sales force automation mechanics',
-    status: 'planned',
-    standfirst: 'Algorithmic lead scoring, multi-stakeholder buying committee graphs, CPQ pricing engines, and deal velocity state machines.',
-    beginnerStandfirst: 'How sales teams track interested buyers, score which leads are ready to talk, and keep deals moving without manual spreadsheets.',
+    focusKeyword: 'sales force automation pipeline velocity',
+    status: 'published',
+    standfirst: 'Algorithmic 2D lead scoring with exponential time decay, multi-stakeholder buying committee graphs, automated CPQ policy gates, and the denominator math behind pipeline velocity.',
+    beginnerStandfirst: 'How modern CRMs score leads without false alarms, map 6–10 decision-makers per deal, and remove quoting bottlenecks to accelerate daily revenue velocity.',
     focusQuestion: 'What mathematical models and state machine transitions govern the progression from inbound buying signal to recognized revenue?',
+    publishDate: 'Dec 02, 2026',
+    readingTime: '11 min read',
     ghostLinks: [
       'how-enterprise-crm-works',
       'cdp-identity-resolution-crm',
-      'attribution-models',
-      'how-task-delegation-works'
+      'agentic-ai-in-crm-explained',
+      'service-desk-routing-sla-architecture'
     ]
   },
   'cdp-identity-resolution-crm': {

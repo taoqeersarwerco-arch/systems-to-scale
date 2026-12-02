@@ -24,13 +24,15 @@ export interface ArticleHeroChassisProps {
 const CTA_LABELS: Record<string, string> = {
   'how-enterprise-crm-works': 'Launch 3D Demo CRM',
   'agentic-ai-in-crm-explained': 'Launch AI Agent Sandbox',
-  'cdp-identity-resolution-crm': 'Launch Identity Simulator'
+  'cdp-identity-resolution-crm': 'Launch Identity Simulator',
+  'sales-force-automation-pipeline-mechanics': 'Launch Velocity Simulator'
 };
 
 const PLATE_LABELS: Record<string, string> = {
   'how-enterprise-crm-works': 'PLATE 01 · UNIFIED RECORD',
   'agentic-ai-in-crm-explained': 'PLATE 02 · AGENTIC GUARDRAILS',
-  'cdp-identity-resolution-crm': 'PLATE 03 · GOLDEN IDENTITY'
+  'cdp-identity-resolution-crm': 'PLATE 03 · GOLDEN IDENTITY',
+  'sales-force-automation-pipeline-mechanics': 'PLATE 04 · PIPELINE VELOCITY'
 };
 
 /**

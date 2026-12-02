@@ -244,6 +244,7 @@ function main() {
   const crmFaqs = extractFaqArray('export const CRM_FAQ_ITEMS: FaqItem[] = ');
   const agenticCrmFaqs = extractFaqArray('export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = ');
   const cdpIdentityFaqs = extractFaqArray('export const CDP_IDENTITY_FAQ_ITEMS: FaqItem[] = ');
+  const sfaPipelineFaqs = extractFaqArray('export const SFA_PIPELINE_FAQ_ITEMS: FaqItem[] = ');
   const today = new Date().toISOString().split('T')[0];
 
   const sitemapUrls = [
@@ -383,6 +384,8 @@ function main() {
         ? agenticCrmFaqs
         : a.slug === 'cdp-identity-resolution-crm'
         ? cdpIdentityFaqs
+        : a.slug === 'sales-force-automation-pipeline-mechanics'
+        ? sfaPipelineFaqs
         : [];
 
     const graph = [

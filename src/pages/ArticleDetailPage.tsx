@@ -10,7 +10,7 @@ import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
-import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS, CDP_IDENTITY_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
+import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS, CDP_IDENTITY_FAQ_ITEMS, SFA_PIPELINE_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
 import { applyArticleSeo } from '../utils/seo';
@@ -33,6 +33,11 @@ const AgenticCrmSandbox = lazy(() =>
 const CdpIdentitySandbox = lazy(() =>
   import('../components/articles/CdpIdentitySandbox').then((m) => ({
     default: m.CdpIdentitySandbox
+  }))
+);
+const SfaPipelineSandbox = lazy(() =>
+  import('../components/articles/SfaPipelineSandbox').then((m) => ({
+    default: m.SfaPipelineSandbox
   }))
 );
 
@@ -190,6 +195,8 @@ export const ArticleDetailPage: React.FC = () => {
       ? AGENTIC_CRM_FAQ_ITEMS
       : resolvedSlug === 'cdp-identity-resolution-crm'
       ? CDP_IDENTITY_FAQ_ITEMS
+      : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
+      ? SFA_PIPELINE_FAQ_ITEMS
       : resolvedSlug === 'how-enterprise-crm-works'
       ? CRM_FAQ_ITEMS
       : undefined;
@@ -269,6 +276,8 @@ export const ArticleDetailPage: React.FC = () => {
                     ? 'CRM-AI'
                     : resolvedSlug === 'cdp-identity-resolution-crm'
                     ? 'CRM-CDP'
+                    : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
+                    ? 'CRM-SFA'
                     : 'CRM-CORE'
                 }
               />
@@ -281,6 +290,8 @@ export const ArticleDetailPage: React.FC = () => {
                   <AgenticCrmSandbox />
                 ) : resolvedSlug === 'cdp-identity-resolution-crm' ? (
                   <CdpIdentitySandbox />
+                ) : resolvedSlug === 'sales-force-automation-pipeline-mechanics' ? (
+                  <SfaPipelineSandbox />
                 ) : (
                   <Crm3DLiveDemo />
                 )}
@@ -484,6 +495,8 @@ export const ArticleDetailPage: React.FC = () => {
                     ? 'Frequently Asked Questions About AI Agents in CRM'
                     : resolvedSlug === 'cdp-identity-resolution-crm'
                     ? 'Frequently Asked Questions About CRM Identity Resolution'
+                    : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
+                    ? 'Frequently Asked Questions About Sales Force Automation'
                     : 'Frequently Asked Questions About Enterprise CRM'
                 }
               />

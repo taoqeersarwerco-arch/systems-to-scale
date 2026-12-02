@@ -137,6 +137,45 @@ export const CDP_IDENTITY_FAQ_ITEMS: FaqItem[] = [
   }
 ];
 
+export const SFA_PIPELINE_FAQ_ITEMS: FaqItem[] = [
+  {
+    category: 'Architecture',
+    question: 'What is Sales Force Automation (SFA) inside a CRM?',
+    answer:
+      'Sales Force Automation (SFA) is the operational state machine inside a CRM that automates lead scoring, opportunity stage transitions, buying-committee tracking, and CPQ quote approvals so deals progress predictably from inbound signal to closed revenue.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'How is CRM pipeline velocity calculated, and what lever matters most?',
+    answer:
+      'Pipeline Velocity equals (Qualified Opportunities × Average Deal Size × Win Rate) ÷ Sales Cycle Length in Days. Because Sales Cycle Length sits in the denominator, removing 10 days of internal quoting or handoff delay on a 50-day cycle boosts daily revenue velocity by +25% immediately.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'Why do over a third of sales reps ignore MQL lead scores?',
+    answer:
+      'Reps abandon MQL queues when 1D vanity scoring awards points for bot link clicks or 6-month-old ebook downloads with zero time decay. Separating ICP Fit (Grade A–D) from exponential half-life decayed intent eliminates false positives and restores rep trust.'
+  },
+  {
+    category: 'Architecture',
+    question: 'What is a Buying Committee Graph in enterprise SFA?',
+    answer:
+      'Because modern B2B deals involve 6 to 10 decision-makers across Finance, Legal, Security, and Operations, a Buying Committee Graph maps each required stakeholder role directly onto the Opportunity and enforces Stage-Exit Gates before a deal can advance to Commit.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'How do automated CPQ policy gates accelerate deal velocity?',
+    answer:
+      'Automated CPQ policy gates validate custom pricing and discounts against pre-approved VP margin rules in under a second—eliminating 10 to 12 days of manual Finance email approvals while keeping out-of-band exceptions routed to human reviewers.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'What MQL-to-Opportunity conversion rate indicates a healthy scoring model?',
+    answer:
+      'While average B2B lead-to-opportunity conversion sits between 10% and 30%, dropping below 10% is a mathematical signal that your scoring threshold is too low or inflated by vanity metrics and missing time decay.'
+  }
+];
+
 interface CrmFaqSectionProps {
   items?: FaqItem[];
   heading?: string;
