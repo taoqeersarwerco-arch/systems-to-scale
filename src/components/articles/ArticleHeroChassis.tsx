@@ -175,15 +175,6 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
       <HeroDistortionCanvas />
       <div className={styles.readingPocket} aria-hidden="true" />
 
-      {/* Unboxed Individual 4D/3D Monochromatic Sideline Sculpture */}
-      <div ref={sidelineRef} className={styles.heroSideline4D} aria-hidden="true">
-        <HeroTopic4DObject
-          topicSlug={topicSlug}
-          scrollProgressRef={scrollProgressRef}
-          pointerRef={pointerRef}
-        />
-      </div>
-
       {/* 4-Corner Observatory Reticles */}
       <div className={styles.reticleTl} aria-hidden="true" />
       <div className={styles.reticleTr} aria-hidden="true" />
@@ -210,57 +201,67 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           </div>
         </div>
 
-        {/* Breathable Main Headline & Telemetry (Sideline 4D Object Floats Right) */}
-        <div ref={leftColRef} className={styles.heroContentFlow}>
-          <h1 className={`${styles.headline} sts-hero-stagger`}>
-            {primaryTitle}
-            {secondaryTitle && (
-              <span className={styles.headlineSub}>
-                <span
-                  style={{
-                    position: 'absolute',
-                    width: 1,
-                    height: 1,
-                    overflow: 'hidden',
-                    clip: 'rect(0,0,0,0)'
-                  }}
-                >
-                  :{' '}
+        {/* Balanced Asymmetric Split: Editorial Title + Unboxed 3D Ecosystem */}
+        <div className={styles.heroSplitGrid}>
+          <div ref={leftColRef} className={styles.heroContentFlow}>
+            <h1 className={`${styles.headline} sts-hero-stagger`}>
+              {primaryTitle}
+              {secondaryTitle && (
+                <span className={styles.headlineSub}>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      width: 1,
+                      height: 1,
+                      overflow: 'hidden',
+                      clip: 'rect(0,0,0,0)'
+                    }}
+                  >
+                    :{' '}
+                  </span>
+                  {secondaryTitle}
                 </span>
-                {secondaryTitle}
-              </span>
-            )}
-          </h1>
+              )}
+            </h1>
 
-          <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
+            <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
 
-          <div className={`${styles.ctaRow} sts-hero-stagger`}>
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              onClick={() => scrollToSection('demo-3d')}
-            >
-              <Play size={13} fill="currentColor" />
-              <span>{config.ctaLabel}</span>
-            </button>
+            <div className={`${styles.ctaRow} sts-hero-stagger`}>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={() => scrollToSection('demo-3d')}
+              >
+                <Play size={13} fill="currentColor" />
+                <span>{config.ctaLabel}</span>
+              </button>
 
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() => scrollToSection('cockpit')}
-            >
-              <ArrowDown size={13} />
-              <span>Read System Blueprint</span>
-            </button>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => scrollToSection('cockpit')}
+              >
+                <ArrowDown size={13} />
+                <span>Read System Blueprint</span>
+              </button>
+            </div>
+
+            <div className={`${styles.statsStrip} sts-hero-stagger`}>
+              {config.stats.map((st) => (
+                <div key={st.num} className={styles.statItem}>
+                  <span className={styles.statNum}>{st.num}</span>
+                  <span className={styles.statDesc}>{st.desc}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className={`${styles.statsStrip} sts-hero-stagger`}>
-            {config.stats.map((st) => (
-              <div key={st.num} className={styles.statItem}>
-                <span className={styles.statNum}>{st.num}</span>
-                <span className={styles.statDesc}>{st.desc}</span>
-              </div>
-            ))}
+          <div ref={sidelineRef} className={styles.hero3DColumn} aria-hidden="true">
+            <HeroTopic4DObject
+              topicSlug={topicSlug}
+              scrollProgressRef={scrollProgressRef}
+              pointerRef={pointerRef}
+            />
           </div>
         </div>
       </div>

@@ -78,12 +78,16 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     topSpot.position.set(0, 4, 3);
     scene.add(topSpot);
 
+    const backRimLight = new THREE.PointLight(0xffffff, 2.8, 16);
+    backRimLight.position.set(0, 0.5, -4.2);
+    scene.add(backRimLight);
+
     const ecosystem = new THREE.Group();
     scene.add(ecosystem);
 
     // Smooth monochromatic physical materials
     const obsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x18181b,
+      color: 0x27272c,
       metalness: 0.82,
       roughness: 0.18,
       clearcoat: 1.0,
