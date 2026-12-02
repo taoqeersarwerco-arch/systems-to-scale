@@ -8,10 +8,63 @@ export interface ArticleTable {
   rows: string[][];
 }
 
+export interface EditorialSidenote {
+  kicker: string;
+  title?: string;
+  text?: string;
+  metrics?: Array<{ label: string; value: string }>;
+  source?: string;
+}
+
+export interface EditorialEquationTerm {
+  label: string;
+  value: string;
+  op?: '×' | '+' | '−';
+}
+
+export interface EditorialEquation {
+  kicker: string;
+  mode: 'fraction' | 'linear';
+  numerator?: EditorialEquationTerm[];
+  denominator?: { label: string; value: string };
+  terms?: EditorialEquationTerm[];
+  resultValue: string;
+  resultUnit: string;
+  plainEnglish: string;
+}
+
+export interface EditorialScale {
+  ariaLabel: string;
+  trackMinLabel: string;
+  bandStartRatio: number;
+  bandEndRatio: number;
+  bandLabel: string;
+  bandStartLabel: string;
+  bandEndLabel: string;
+  markerRatio: number;
+  markerTopLabel: string;
+  caption: string;
+}
+
+export interface EditorialPullQuote {
+  quote: string;
+  cite?: string;
+}
+
 export interface ArticleSection {
   badge?: string;
+  kicker?: string;
+  spineLabel?: string;
   title: string;
+  titleHighlight?: string;
+  lede?: string;
   content: string[];
+  sidenotes?: EditorialSidenote[];
+  equationDisplay?: EditorialEquation;
+  benchmarkScale?: EditorialScale;
+  pullQuote?: EditorialPullQuote;
+  closingContent?: string[];
+  closingSidenotes?: EditorialSidenote[];
   subsections?: Array<{
     title: string;
     content: string[];
@@ -65,10 +118,28 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
     sections: [
       {
         badge: 'Part 01',
-        title: 'The Two Halves of a CRM: Vault of Truth vs. Action Engine',
+        kicker: 'The two-engine architecture',
+        spineLabel: 'Vault vs. Engine',
+        title: 'The Two Halves of a CRM:',
+        titleHighlight: 'Vault of Truth vs. Action Engine',
+        lede: 'Most people picture a CRM as a shared spreadsheet for call notes. Under the hood, an enterprise CRM runs two opposite systems side by side.',
         content: [
-          'Most people picture a CRM as a giant spreadsheet where salespeople type notes after phone calls. In reality, a [modern enterprise CRM](https://www.salesforce.com/crm/what-is-crm/)—like Salesforce, HubSpot Enterprise, or Dynamics 365—is a live nervous system connecting sales, marketing, billing, and customer support.',
-          'Under the hood, it has to solve two opposite problems at the exact same time: keeping financial and legal facts 100% accurate, while reacting to thousands of customer signals in real time.'
+          'A [modern enterprise CRM](https://www.salesforce.com/crm/what-is-crm/)—like Salesforce, HubSpot Enterprise, or Dynamics 365—connects sales, marketing, billing, and customer support into one live nervous system.',
+          'It has to solve two conflicting engineering jobs at the exact same instant: keeping financial and legal contracts 100% locked and consistent, while reacting to thousands of live customer clicks and emergencies in milliseconds.'
+        ],
+        sidenotes: [
+          {
+            kicker: 'Why two engines matter',
+            metrics: [
+              { label: 'Vault writes', value: 'ACID locked' },
+              { label: 'Alert latency', value: '< 100 ms' },
+              { label: 'Stores kept', value: 'State + Timeline' }
+            ]
+          },
+          {
+            kicker: 'State vs. history',
+            text: 'Current Facts hold what is true right now (Acme Corp = Pro Plan). The Event Timeline logs what happened forever so updates never erase attribution.'
+          }
         ],
         subsections: [
           {
@@ -187,11 +258,42 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       },
       {
         badge: 'Part 04',
-        title: 'Why Heavy Analytics Lives Outside the CRM (Warehouse + Sync-Back)',
+        kicker: 'Compute separation',
+        spineLabel: 'Warehouse Sync',
+        title: 'Why Heavy Analytics Lives Outside the CRM',
+        titleHighlight: '(Warehouse + Sync-Back)',
+        lede: 'Running multi-year churn models and Customer Lifetime Value queries inside your live CRM database locks tables and slows down every screen reps open.',
         content: [
-          'A classic mistake companies make is running complex reports, AI churn models, and multi-year revenue math directly inside the CRM database. That slows down every page load for sales and support reps.',
-          'Modern teams split the workload: raw activity and billing history are copied to a cloud data warehouse (like Snowflake or BigQuery) built for massive calculations. Once the warehouse computes each customer’s Health Score or Lifetime Value, a "Reverse ETL" sync-back tool pushes just those simple, actionable flags back onto the rep’s CRM screen—relying on [idempotent API request guards](https://docs.stripe.com/api/idempotent_requests) so network retries never create duplicate updates.'
+          'Modern teams separate writes from heavy math. Raw product clicks and billing history stream into a cloud warehouse (like Snowflake or BigQuery) built for massive analytical joins.',
+          'Once the warehouse computes each customer’s Health Score or Lifetime Value, a "Reverse ETL" sync-back job pushes just the finished score onto the rep’s CRM record—relying on [idempotent API request guards](https://docs.stripe.com/api/idempotent_requests) so network retries never duplicate updates.'
         ],
+        sidenotes: [
+          {
+            kicker: 'Workload split',
+            metrics: [
+              { label: 'Live CRM', value: 'Deal & ticket writes' },
+              { label: 'Warehouse', value: 'LTV & churn joins' },
+              { label: 'Sync-back guard', value: 'Version-checked' }
+            ]
+          }
+        ],
+        equationDisplay: {
+          kicker: 'Customer lifetime value · discounted profit',
+          mode: 'fraction',
+          numerator: [
+            { label: 'Annual Revenue', value: '$18,000', op: '−' },
+            { label: 'Support & Serve Cost', value: '$3,000' }
+          ],
+          denominator: { label: 'Discount Factor (4 Yrs @ 10%)', value: '(1 + 0.10)^t' },
+          resultValue: '$47.5K',
+          resultUnit: '4-YR NET LTV',
+          plainEnglish:
+            'In plain English: the warehouse subtracts support costs from yearly revenue, discounts future years for risk, and sends a simple "VIP / High Risk" score back to the CRM.'
+        },
+        pullQuote: {
+          quote: 'Heavy analytical joins belong in a warehouse replica; the live CRM only stores finished fields reps can read in milliseconds.',
+          cite: 'Keep transactional locks out of the analytical loop'
+        },
         formula: {
           expression: 'Customer Lifetime Value (LTV) = Sum over each year of: (Annual Revenue − Support & Serving Costs) ÷ (1 + Discount Rate)^Year',
           explanation: 'In plain English: the warehouse adds up how much profit a customer brings in over their expected stay, adjusted for time and support costs—then sends a simple "VIP / High Risk" badge back to the CRM.'
@@ -314,11 +416,30 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       },
       {
         badge: 'Part 02',
-        title: 'The 30% vs. 80% Resolution Cliff: Why Static Docs Aren’t Enough',
+        kicker: 'The integration threshold',
+        spineLabel: '30% vs. 80% Cliff',
+        title: 'The 30% vs. 80% Resolution Cliff:',
+        titleHighlight: 'Why Static Docs Aren’t Enough',
+        lede: 'Many teams launch an AI agent by pointing it at Help Center articles and expecting support tickets to disappear. In practice, read-only bots stall at roughly 30% resolution.',
         content: [
-          'Many teams launch an AI agent by pointing it at their Help Center articles and expecting support tickets to disappear. In practice, read-only bots hit a hard wall at around 30% resolution.',
-          'Why? Because real customer questions aren’t textbook questions—they are account-specific ("Why was I charged $420 instead of $350?", "Can you add 5 seats to our contract?"). Only when the agent understands [how an enterprise CRM stores records and routes live actions](/articles/how-enterprise-crm-works) and connects directly to billing APIs does end-to-end resolution jump to 70–80%.'
+          'Real customer questions are rarely textbook questions—they are account-specific ("Why was I charged $420 instead of $350?", "Can you add 5 seats to our contract?").',
+          'Only when an agent understands [how an enterprise CRM stores records and routes live actions](/articles/how-enterprise-crm-works) and connects to live billing APIs does end-to-end resolution climb to 70%–80%.'
         ],
+        sidenotes: [
+          {
+            kicker: 'Benchmark · resolution ceiling',
+            metrics: [
+              { label: 'Docs-only bot', value: '~30% resolved' },
+              { label: 'Read-only copilot', value: '~45% resolved' },
+              { label: 'API CRM agent', value: '70% — 80%' },
+              { label: 'Human escalation', value: '~22% edge cases' }
+            ]
+          }
+        ],
+        pullQuote: {
+          quote: 'Connecting live CRM and billing APIs more than doubles autonomous resolution—from 30% to 70–80%.',
+          cite: 'Static FAQs cannot verify invoices or entitlements'
+        },
         table: {
           headers: ['Setup Level', 'What the AI Can See', 'Typical Resolution Rate', 'Main Bottleneck'],
           rows: [
@@ -439,10 +560,26 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
     sections: [
       {
         badge: 'Part 01',
+        kicker: 'The fragmentation tax',
+        spineLabel: 'Duplicate Cost',
         title: 'Why Duplicate CRM Records Silently Break Revenue & AI',
+        lede: 'Every customer touches your company across disconnected tools—leaving breadcrumbs your CRM turns into conflicting shadow records.',
         content: [
-          'Every customer touches your company through disconnected tools: an anonymous browser session on Monday, a webinar sign-up with a work email on Tuesday, a Stripe invoice on Wednesday, and an urgent support ticket from a personal Gmail on Friday.',
-          'Without identity resolution, your CRM creates four separate profiles for one buyer. [Gartner data quality research](https://www.gartner.com/en/topics/data-and-analytics) estimates poor data costs enterprises an average of $12.9 million per year, while [Validity CRM benchmarks](https://www.validity.com/resource-center/) show 76% of organizations trust less than half of their CRM data and 37% have directly lost revenue from bad records.'
+          'An anonymous browser session on Monday, a webinar sign-up with a work email on Tuesday, a Stripe invoice on Wednesday, and a support ticket from Gmail on Friday easily fragment into four profiles for one buyer.',
+          '[Gartner data quality research](https://www.gartner.com/en/topics/data-and-analytics) estimates poor data costs enterprises an average of $12.9M per year, while [Validity CRM benchmarks](https://www.validity.com/resource-center/) show most teams cannot rely on their own pipeline records.'
+        ],
+        sidenotes: [
+          {
+            kicker: 'Benchmark · CRM data decay',
+            metrics: [
+              { label: 'Annual quality tax', value: '$12.9M avg' },
+              { label: 'Monthly B2B rot', value: '~2.1% / mo' },
+              { label: 'Duplicate rate', value: '10% — 30%' },
+              { label: 'Cleanup cost', value: '~$96 / record' },
+              { label: 'Low data trust', value: '76% of orgs' }
+            ],
+            source: 'Source · Gartner & Validity CRM benchmarks'
+          }
         ],
         subsections: [
           {
@@ -466,10 +603,51 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       },
       {
         badge: 'Part 02',
-        title: 'Deterministic vs. Probabilistic Matching: How the Engine Links Clues',
+        kicker: 'The matching waterfall',
+        spineLabel: 'Match Engine',
+        title: 'Deterministic vs. Probabilistic Matching:',
+        titleHighlight: 'How the Engine Links Clues',
+        lede: 'Production identity engines never bet on a single matching rule—they run a two-stage waterfall pairing hard identifiers with scored similarity.',
         content: [
-          'Production identity engines—such as [Salesforce Data Cloud](https://www.salesforce.com/data/customer-data-platform/) and [Twilio Segment Unify](https://www.twilio.com/en-us/segment)—never rely on a single matching trick. They run a two-stage waterfall that pairs 100% exact keys with scored similarity checks.'
+          'Platforms like [Salesforce Data Cloud](https://www.salesforce.com/data/customer-data-platform/) and [Twilio Segment Unify](https://www.twilio.com/en-us/segment) link verified emails and Stripe IDs deterministically first, then score typos and soft clues through a confidence gate.'
         ],
+        sidenotes: [
+          {
+            kicker: 'Confidence policy',
+            metrics: [
+              { label: '95% — 100%', value: 'Auto-merge' },
+              { label: '75% — 94%', value: 'Human quarantine' },
+              { label: 'Below 75%', value: 'Keep separate' }
+            ]
+          }
+        ],
+        equationDisplay: {
+          kicker: 'Hybrid identity confidence · weighted sum',
+          mode: 'linear',
+          terms: [
+            { label: 'Exact Key Gate', value: 'Email / Stripe (0.00)', op: '+' },
+            { label: '0.45 × Name Score', value: 'Jaro-Winkler 94%', op: '+' },
+            { label: '0.35 × Domain Match', value: 'acmeglobal.com', op: '+' },
+            { label: '0.20 × Geo / Phone', value: 'Verified Match' }
+          ],
+          resultValue: '96%',
+          resultUnit: 'CONFIDENCE',
+          plainEnglish:
+            'In plain English: exact unique IDs jump straight to 100% certainty; when missing, weighted name, domain, and location signals must pass 95% before auto-merging.'
+        },
+        benchmarkScale: {
+          ariaLabel: 'Identity match confidence bands showing 96% within auto-merge band',
+          trackMinLabel: '0%',
+          bandStartRatio: 0.75,
+          bandEndRatio: 0.95,
+          bandLabel: 'QUARANTINE REVIEW',
+          bandStartLabel: '75%',
+          bandEndLabel: '95% AUTO-MERGE',
+          markerRatio: 0.96,
+          markerTopLabel: '96% · SAFE MERGE',
+          caption:
+            'Matches scoring below 75% stay isolated; gray-area pairs between 75% and 94% pause for steward review; only 95%+ stitches automatically.'
+        },
         formula: {
           expression: 'Match Confidence = (Exact Key Weight × Key Match) + (0.45 × Jaro-Winkler Name) + (0.35 × Domain Match) + (0.20 × Phone/Geo Match)',
           explanation: 'In plain English: exact unique IDs jump straight to 100% confidence; when exact keys are missing, the engine scores name similarity, domain overlap, and phone/location clues before deciding whether to merge.'
@@ -599,10 +777,71 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
     sections: [
       {
         badge: 'Part 01',
-        title: 'The Pipeline Velocity Equation: How Daily Sales Speed Works',
+        kicker: 'The core metric',
+        spineLabel: 'Pipeline Velocity',
+        title: 'The Pipeline Velocity Equation:',
+        titleHighlight: 'How Daily Sales Speed Works',
+        lede: 'Most sales teams count total open deals — "we have 3× our target in the pipeline" — and still miss their quarterly numbers.',
         content: [
-          'Most sales teams count total open deals ("we have 3x our target in the pipeline") and still miss their quarterly numbers. As [Gartner sales force automation research](https://www.gartner.com/en/topics/sales-force-automation) highlights, fewer than half of sales leaders trust their own forecasts because raw deal totals hide deals that are quietly stuck.',
-          'Inside a well-built [enterprise CRM](/articles/how-enterprise-crm-works), Sales Force Automation (SFA) focuses on one clear metric—**Pipeline Velocity**—which tells you how much revenue your team generates per day. Across typical software companies ($13k–$15k average deal size, 19%–21% win rate, 46–75 day sales cycle), healthy velocity runs between $743 and $1,850+ per day.'
+          'As [Gartner sales force automation research](https://www.gartner.com/en/topics/sales-force-automation) highlights, fewer than half of sales leaders trust their own forecasts, because raw deal totals hide deals that are quietly stuck. A pipeline measured by volume alone says nothing about movement, and movement is the only thing that turns into revenue.',
+          'Inside a well-built [enterprise CRM](/articles/how-enterprise-crm-works), Sales Force Automation narrows all of that to one figure: **Pipeline Velocity**, the amount of revenue your team generates per day. It is deliberately a rate rather than a total, which is what makes a stalled deal visible — a deal that does not move contributes nothing to it.'
+        ],
+        sidenotes: [
+          {
+            kicker: 'Benchmark · software, mid-market',
+            metrics: [
+              { label: 'Average deal size', value: '$13K — $15K' },
+              { label: 'Win rate', value: '19% — 21%' },
+              { label: 'Sales cycle', value: '46 — 75 days' },
+              { label: 'Healthy velocity', value: '$743 — $1,850+/day' }
+            ],
+            source: 'Source · Gartner SFA & pipeline management research'
+          },
+          {
+            kicker: 'Why a rate, not a total',
+            text: 'A total answers "how much might we close." A rate answers "how fast are we closing it." Only the second one can be missed by a deadline.'
+          }
+        ],
+        equationDisplay: {
+          kicker: 'Pipeline velocity · dollars per day',
+          mode: 'fraction',
+          numerator: [
+            { label: 'Qualified Deals', value: '28', op: '×' },
+            { label: 'Average Deal Size', value: '$14,000', op: '×' },
+            { label: 'Win Rate', value: '20%' }
+          ],
+          denominator: { label: 'Sales Cycle Length', value: '50 DAYS' },
+          resultValue: '$1,568',
+          resultUnit: 'PER DAY',
+          plainEnglish:
+            'In plain English: multiply your real deals, your average price, and your win rate, then divide by how long deals take to close.'
+        },
+        benchmarkScale: {
+          ariaLabel: 'Velocity scale showing $1,568 within the healthy band',
+          trackMinLabel: '$0',
+          bandStartRatio: 0.235,
+          bandEndRatio: 0.605,
+          bandLabel: 'HEALTHY BAND',
+          bandStartLabel: '$743',
+          bandEndLabel: '$1,850',
+          markerRatio: 0.506,
+          markerTopLabel: '$1,568 · THIS EXAMPLE',
+          caption:
+            'A typical software company sits inside that band. Below it, the pipeline is either too thin or too slow to hit a quarterly number; well above it usually means deal size or win rate has been measured optimistically.'
+        },
+        pullQuote: {
+          quote: 'Shaving ten days off a fifty-day cycle lifts daily revenue speed by 25% — without adding a single deal.',
+          cite: 'Cycle length is the only variable under the bar'
+        },
+        closingContent: [
+          'That asymmetry is the practical takeaway. Three of the four variables sit in the numerator and move the result in proportion: ten percent more deals is ten percent more velocity. Cycle length sits in the denominator, so cutting it compounds — and it is usually the cheapest of the four to change, because the delay is almost always internal. Quote approvals, legal review, a stage gate nobody owns.',
+          'Adding pipeline takes a quarter. Lifting a win rate takes months of enablement. Removing ten days of waiting from your own process can take a single sprint.'
+        ],
+        closingSidenotes: [
+          {
+            kicker: 'Where the ten days usually hide',
+            text: 'Quote approval threads, security review with no named owner, and contract redlines passed by email. All three are process, not selling.'
+          }
         ],
         formula: {
           expression: 'Pipeline Velocity ($/day) = (Qualified Deals × Average Deal Size × Win Rate) ÷ Sales Cycle Length (Days)',
@@ -786,11 +1025,42 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       },
       {
         badge: 'Part 02',
-        title: 'How Dynamic Priority & Skills-Based Routing Pick the Right Agent',
+        kicker: 'Real-time prioritization',
+        spineLabel: 'Priority & SLA',
+        title: 'How Dynamic Priority & Skills-Based Routing',
+        titleHighlight: 'Pick the Right Agent',
+        lede: 'Platforms like Salesforce Service Cloud and Zendesk replace manual triage with two instant checks: how urgent is this ticket right now, and which online specialist can actually solve it?',
         content: [
-          'Platforms like [Salesforce Service Cloud](https://www.salesforce.com/service/cloud/) and [Zendesk](https://www.zendesk.com/service/ticketing-system/) replace manual ticket sorting with two instant checks: **how urgent is this ticket**, and **which available agent actually has the right skills to solve it**?',
-          'Before a human ever opens the queue, the Service CRM relies on [unified customer profiles](/articles/cdp-identity-resolution-crm) to tag the ticket with the customer’s plan tier, language, and product area—then calculates a live priority score so urgent VIP issues jump straight to the front.'
+          'Before a human ever opens the queue, [Salesforce Service Cloud](https://www.salesforce.com/service/cloud/) and [Zendesk](https://www.zendesk.com/service/ticketing-system/) rely on [unified customer profiles](/articles/cdp-identity-resolution-crm) to tag incoming cases with contract tier, language, and product area.',
+          'Unlike static ticket buckets, a dynamic priority score climbs continuously as the promised SLA deadline approaches—ensuring a high-value checkout outage never stalls behind routine requests.'
         ],
+        sidenotes: [
+          {
+            kicker: 'Benchmark · SLA discipline',
+            metrics: [
+              { label: 'Top-tier SLA met', value: '91% — 95%' },
+              { label: 'Global average', value: '~86% met' },
+              { label: 'Breach penalty', value: '-12 CSAT / hr' }
+            ]
+          }
+        ],
+        equationDisplay: {
+          kicker: 'Live ticket priority · continuous rank',
+          mode: 'linear',
+          terms: [
+            { label: 'Customer Plan Weight', value: 'Enterprise +40', op: '+' },
+            { label: 'Issue Severity', value: 'P1 Outage +35', op: '+' },
+            { label: 'SLA Urgency Boost', value: '12m Left (+22)' }
+          ],
+          resultValue: '97',
+          resultUnit: 'PRIORITY SCORE',
+          plainEnglish:
+            'In plain English: a ticket never stays frozen at its arrival rank. As the reply clock ticks toward zero, its urgency score climbs automatically.'
+        },
+        pullQuote: {
+          quote: 'Every hour a reply slips past its SLA promise erodes customer satisfaction by roughly 12 percentage points.',
+          cite: 'Dynamic timers outperform arrival-order queues'
+        },
         formula: {
           expression: 'Live Ticket Priority = Customer Plan Weight + Issue Severity + SLA Urgency Boost (as timer nears 0)',
           explanation: 'In plain English: a ticket does not stay at the same rank forever. As its promised reply deadline gets closer, its priority score automatically climbs so it never gets forgotten at the bottom of the inbox.'

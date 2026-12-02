@@ -8,14 +8,13 @@ import { GhostLink } from '../components/ui/GhostLink';
 import { NewsletterCta } from '../components/sections/NewsletterCta';
 import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
-import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
-import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
+import { EditorialArticleSection } from '../components/articles/EditorialArticleSection';
 import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS, CDP_IDENTITY_FAQ_ITEMS, SFA_PIPELINE_FAQ_ITEMS, SERVICE_DESK_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
 import { applyArticleSeo } from '../utils/seo';
 import layoutStyles from '../styles/articlePageLayout.module.css';
-import { ArrowLeft, Clock, Calendar, CheckCircle2, Shield, AlertCircle, AlertTriangle, ExternalLink, HelpCircle, Layers, Info, Activity } from 'lucide-react';
+import { ArrowLeft, Shield, ExternalLink } from 'lucide-react';
 
 const Crm3DLiveDemo = lazy(() =>
   import('../components/articles/Crm3DLiveDemo').then((m) => ({ default: m.Crm3DLiveDemo }))
@@ -106,83 +105,6 @@ const TOPIC_FALLBACK_SOURCES: Record<string, ArticleSource[]> = {
     }
   ]
 };
-
-function renderRichText(text: string): React.ReactNode {
-  const regex = /(\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`)/g;
-  const parts: React.ReactNode[] = [];
-  let lastIdx = 0;
-  let match: RegExpExecArray | null;
-
-  const linkStyle: React.CSSProperties = {
-    color: '#FFFFFF',
-    textDecoration: 'underline',
-    textUnderlineOffset: '3px',
-    textDecorationColor: 'rgba(255, 255, 255, 0.35)',
-    fontWeight: 500
-  };
-
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIdx) {
-      parts.push(text.slice(lastIdx, match.index));
-    }
-
-    if (match[2] && match[3]) {
-      const label = match[2];
-      const url = match[3];
-      const isExternal = url.startsWith('http://') || url.startsWith('https://');
-
-      if (isExternal) {
-        parts.push(
-          <a
-            key={`${url}-${match.index}`}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={linkStyle}
-          >
-            {label}
-          </a>
-        );
-      } else {
-        parts.push(
-          <Link key={`${url}-${match.index}`} to={url} style={linkStyle}>
-            {label}
-          </Link>
-        );
-      }
-    } else if (match[4]) {
-      parts.push(
-        <strong key={`b-${match.index}`} style={{ color: '#F4F4F5', fontWeight: 600 }}>
-          {match[4]}
-        </strong>
-      );
-    } else if (match[5]) {
-      parts.push(
-        <code
-          key={`c-${match.index}`}
-          style={{
-            fontFamily: 'ui-monospace, SFMono-Regular, JetBrains Mono, Menlo, monospace',
-            fontSize: '0.88em',
-            color: '#F4F4F5',
-            background: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '4px',
-            padding: '0.1em 0.38em'
-          }}
-        >
-          {match[5]}
-        </code>
-      );
-    }
-
-    lastIdx = regex.lastIndex;
-  }
-
-  if (lastIdx < text.length) {
-    parts.push(text.slice(lastIdx));
-  }
-  return parts.length > 0 ? parts : text;
-}
 
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -342,157 +264,18 @@ export const ArticleDetailPage: React.FC = () => {
             {/* Sections 1–5 (with Interactive Workbench inserted right after Mechanism 04 for Core CRM) */}
             {detailed.sections.map((sec, secIdx) => (
               <React.Fragment key={secIdx}>
-              {secIdx === 4 && resolvedSlug === 'how-enterprise-crm-works' && (
-                <div id="workbench" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
-                  <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
-                    <CrmInteractiveWorkbench />
-                  </Suspense>
-                </div>
-              )}
-              <section
-                id={`mechanism-0${secIdx + 1}`}
-                className={`${layoutStyles.mechanismCard} sts-scroll-3d`}
-              >
-                <div className={layoutStyles.secHeader}>
-                  {sec.badge && (
-                    <div className={layoutStyles.partRow}>
-                      <span className={layoutStyles.partDiamond} aria-hidden="true" />
-                      <span>{sec.badge}</span>
-                    </div>
-                  )}
-                  <h2 className={layoutStyles.sectionTitle}>
-                    {sec.title}
-                  </h2>
-                  <div className={layoutStyles.secRule} />
-                </div>
-
-                <div className={layoutStyles.leadProse}>
-                  {sec.content.map((p, pIdx) => (
-                    <p key={pIdx}>
-                      {renderRichText(p)}
-                    </p>
-                  ))}
-                </div>
-
-                {/* Subsections in unified hairline split-grid */}
-                {sec.subsections && sec.subsections.length > 0 && (
-                  <div className={layoutStyles.subsectionGrid}>
-                    {sec.subsections.map((sub, subIdx) => (
-                      <div key={subIdx} className={layoutStyles.subsectionCard}>
-                        <div className={layoutStyles.subsectionHead}>
-                          <span className={layoutStyles.subsectionIdx}>
-                            {String(subIdx + 1).padStart(2, '0')}
-                          </span>
-                          <h3 className={layoutStyles.subsectionTitle}>
-                            {sub.title}
-                          </h3>
-                        </div>
-                        {sub.content.map((subP, subPIdx) => (
-                          <p key={subPIdx} className={layoutStyles.subsectionText}>
-                            {renderRichText(subP)}
-                          </p>
-                        ))}
-                      </div>
-                    ))}
+                {secIdx === 4 && resolvedSlug === 'how-enterprise-crm-works' && (
+                  <div id="workbench" className="sts-scroll-3d" style={{ scrollMarginTop: '100px' }}>
+                    <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
+                      <CrmInteractiveWorkbench />
+                    </Suspense>
                   </div>
                 )}
-
-                {/* Architecture Topology / ASCII Diagram */}
-                {sec.diagramAscii && (
-                  sec.diagramTitle?.includes('Reference Topology') ? (
-                    <CrmArchitectureTopology rawAscii={sec.diagramAscii} />
-                  ) : (
-                    <div className={layoutStyles.monoBlockWrap}>
-                      {sec.diagramTitle && (
-                        <div className={layoutStyles.monoBlockLabel}>
-                          // {sec.diagramTitle}
-                        </div>
-                      )}
-                      <pre className={layoutStyles.monoPre}>
-                        {sec.diagramAscii}
-                      </pre>
-                    </div>
-                  )
-                )}
-
-                {/* Code Block */}
-                {sec.codeBlock && (
-                  <div className={layoutStyles.monoBlockWrap}>
-                    <div className={layoutStyles.monoBlockLabel}>
-                      // {sec.codeBlock.title}
-                    </div>
-                    <pre className={layoutStyles.monoPre}>
-                      {sec.codeBlock.code}
-                    </pre>
-                  </div>
-                )}
-
-                {/* Formula */}
-                {sec.formula && (
-                  <div className={layoutStyles.formulaStrip}>
-                    <span className={layoutStyles.formulaTag}>EQUATION // CORE METRIC</span>
-                    <div className={layoutStyles.formulaExpr}>
-                      {sec.formula.expression}
-                    </div>
-                    <div className={layoutStyles.formulaRule} />
-                    <div className={layoutStyles.formulaExplain}>
-                      {renderRichText(sec.formula.explanation)}
-                    </div>
-                  </div>
-                )}
-
-                {/* Failure Modes Interactive Explorer or Standard Hairline Data Table */}
-                {sec.table && (
-                  sec.badge === 'Part 05' || sec.badge === 'Mechanism 05' ? (
-                    <CrmFailureModesExplorer />
-                  ) : (
-                    <div className={layoutStyles.tableWrap}>
-                      <table className={layoutStyles.dataTable}>
-                        <thead>
-                          <tr>
-                            {sec.table.headers.map((h, hIdx) => (
-                              <th key={hIdx}>{h}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {sec.table.rows.map((row, rIdx) => (
-                            <tr key={rIdx}>
-                              {row.map((cell, cIdx) => (
-                                <td key={cIdx}>{renderRichText(cell)}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )
-                )}
-
-                {/* Callout Note Rail */}
-                {sec.callout && (
-                  <div
-                    className={`${layoutStyles.calloutRail} ${
-                      sec.callout.type === 'warning' ? layoutStyles.calloutRailWarn : ''
-                    }`}
-                  >
-                    <div className={layoutStyles.calloutHeader}>
-                      {sec.callout.type === 'warning' ? (
-                        <AlertTriangle size={14} color="#F4F4F5" />
-                      ) : (
-                        <Info size={14} color="#F4F4F5" />
-                      )}
-                      <span>{sec.callout.title}</span>
-                      <span className={layoutStyles.calloutTag}>
-                        {sec.callout.type === 'warning' ? 'CAUTION' : 'BENCHMARK NOTE'}
-                      </span>
-                    </div>
-                    <div className={layoutStyles.calloutBody}>
-                      {renderRichText(sec.callout.text)}
-                    </div>
-                  </div>
-                )}
-              </section>
+                <EditorialArticleSection
+                  section={sec}
+                  index={secIdx}
+                  totalSections={detailed.sections.length}
+                />
               </React.Fragment>
             ))}
 
