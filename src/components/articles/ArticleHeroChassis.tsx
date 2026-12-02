@@ -49,7 +49,7 @@ function splitHeadlineLines(rawTitle: string): { line1: string; line2: string | 
   if (words.length <= 3) {
     return { line1: rawTitle, line2: null };
   }
-  const splitAt = Math.ceil(words.length / 2);
+  const splitAt = Math.floor(words.length / 2);
   return {
     line1: words.slice(0, splitAt).join(' '),
     line2: words.slice(splitAt).join(' ')
@@ -218,7 +218,7 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           <text
             x="55"
             y="-3"
-            fill="#52525b"
+            fill="rgba(255,255,255,0.48)"
             fontSize="2.3"
             fontFamily="monospace"
             letterSpacing="0.3"

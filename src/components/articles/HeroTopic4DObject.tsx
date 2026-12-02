@@ -288,7 +288,7 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const stage = new THREE.Group();
     stage.rotation.set(0.22, 0, -0.08);
-    stage.scale.setScalar(0.75);
+    stage.scale.setScalar(0.64);
     scene.add(stage);
 
     const knotGroup = new THREE.Group();
