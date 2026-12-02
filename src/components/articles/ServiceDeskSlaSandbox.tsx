@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
 import { RotateCcw, Shield, SlidersHorizontal } from 'lucide-react';
 import styles from '../../styles/serviceDeskSlaSandbox.module.css';
 
@@ -190,8 +189,7 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
   const shellRef = useRef<HTMLElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const coreRef = useRef<HTMLDivElement>(null);
-  const glMountRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<SVGSVGElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
 
   const wBaseARef = useRef<SVGPathElement>(null);
@@ -209,16 +207,14 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
   const runningRef = useRef(false);
   const animRafRef = useRef(0);
   const typeRafRef = useRef(0);
-  const coreBoostRef = useRef(1);
-  const urgencyRef = useRef(0.4);
   const slaStateRef = useRef({ active: false, left: 0, max: 1 });
 
   const layoutWires = useCallback(() => {
     const wrapEl = wrapRef.current;
     const svgEl = svgRef.current;
-    const coreEl = coreRef.current;
+    const ringEl = ringRef.current;
     const verdictEl = verdictRef.current;
-    if (!wrapEl || !svgEl || !coreEl || !verdictEl) return;
+    if (!wrapEl || !svgEl || !ringEl || !verdictEl) return;
 
     const r = wrapEl.getBoundingClientRect();
     svgEl.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
@@ -237,16 +233,16 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
     if (!srcEl) return;
 
     const a0 = getPt(srcEl, 1, 0.5);
-    const a1 = getPt(coreEl, 0.16, 0.5);
-    const dA = roundPath([a0, [(a0[0] + a1[0]) / 2 + 14, a0[1]], [(a0[0] + a1[0]) / 2 + 14, a1[1]], a1], 22);
+    const a1 = getPt(ringEl, 0.04, 0.5);
+    const dA = roundPath([a0, [(a0[0] + a1[0]) / 2, a0[1]], [(a0[0] + a1[0]) / 2, a1[1]], a1], 22);
 
     const nodes = gateNodeRefs.current.map((n) => (n ? getPt(n, 0.5, 0.5) : ([0, 0] as [number, number])));
-    const c1 = getPt(coreEl, 0.84, 0.5);
+    const c1 = getPt(ringEl, 0.96, 0.5);
     const axis = nodes[0][0];
-    const vPt = getPt(verdictEl, 0, 0.5);
-    const vEnd: [number, number] = [vPt[0] + 44, vPt[1]];
+    const vTopY = getPt(verdictEl, 0.5, 0)[1];
+    // Route straight down from the 3rd gate directly into the top of the full-span verdict card
     const dB = roundPath(
-      [c1, [axis - 34, c1[1]], [axis - 34, nodes[0][1]], nodes[0], nodes[1], nodes[2], [axis, nodes[2][1] + 50], [vEnd[0], nodes[2][1] + 50], vEnd],
+      [c1, [axis - 34, c1[1]], [axis - 34, nodes[0][1]], nodes[0], nodes[1], nodes[2], [axis, vTopY]],
       18
     );
 
@@ -315,8 +311,6 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
       setFailGates([false, false, false]);
       setVerdictOn(false);
       slaStateRef.current = { active: true, left: ticket.sla, max: ticket.sla };
-      urgencyRef.current = 0.4 + ticket.urgency * 1.3;
-      coreBoostRef.current = 1.6;
 
       if (wDeadRef.current) {
         wDeadRef.current.style.opacity = R.stop >= 0 ? '1' : '0';
@@ -350,7 +344,6 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
         } else if (e < DA + HOLD) {
           lA.style.strokeDashoffset = '0';
           pk.setAttribute('opacity', '0');
-          coreBoostRef.current = 3.4;
         } else {
           pk.setAttribute('opacity', '1');
           const u = Math.min(1, ease((e - DA - HOLD) / DB)) * stopF;
@@ -394,69 +387,16 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
     [startTypewriter]
   );
 
-  // Full-bleed 3D WebGL Object (existing Icosahedron + Torus scaled up inside the 310px SLA ring)
+  // Live ×60 SLA Clock Loop + Wire Layout Sync
   useEffect(() => {
-    const container = glMountRef.current;
-    if (!container) return;
+    let lastTime = performance.now();
+    let clockRaf = 0;
 
-    const w = container.clientWidth || 360;
-    const h = container.clientHeight || 410;
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-    camera.position.set(0, 0.3, 4.4);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-
-    const icoGeo = new THREE.IcosahedronGeometry(1.05, 0);
-    const icoMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.36
-    });
-    const ico = new THREE.Mesh(icoGeo, icoMat);
-    scene.add(ico);
-
-    const ringGeo = new THREE.TorusGeometry(1.52, 0.016, 8, 64);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.32
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI / 2.5;
-    scene.add(ring);
-
-    const clock = new THREE.Clock();
-    let isVisible = true;
-    const io = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-        if (isVisible) clock.getDelta();
-      },
-      { threshold: 0 }
-    );
-    if (shellRef.current) io.observe(shellRef.current);
-
-    let spin = 0;
-    renderer.setAnimationLoop(() => {
-      if (!isVisible || document.hidden) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
-      coreBoostRef.current += (1 - coreBoostRef.current) * Math.min(1, dt * 1.8);
-      const speed = 0.28 * urgencyRef.current * coreBoostRef.current;
-      spin += dt * speed;
-
-      ico.rotation.y = spin;
-      ico.rotation.x = spin * 0.4;
-      ring.rotation.z = spin * 0.9;
-
-      // Live ×60 SLA clock tick
-      if (slaStateRef.current.active) {
+      if (slaStateRef.current.active && !document.hidden) {
         slaStateRef.current.left = Math.max(0, slaStateRef.current.left - dt * 60);
         const f = slaStateRef.current.left / slaStateRef.current.max;
         if (arcRef.current) {
@@ -467,17 +407,11 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
         const s = Math.floor(slaStateRef.current.left % 60);
         setClockDisplay(`${m}:${String(s).padStart(2, '0')}`);
       }
-
-      renderer.render(scene, camera);
-    });
+      clockRaf = requestAnimationFrame(tick);
+    };
+    clockRaf = requestAnimationFrame(tick);
 
     const onResize = () => {
-      if (!container) return;
-      const cw = container.clientWidth || 360;
-      const ch = container.clientHeight || 410;
-      camera.aspect = cw / ch;
-      camera.updateProjectionMatrix();
-      renderer.setSize(cw, ch);
       layoutWires();
     };
     window.addEventListener('resize', onResize);
@@ -485,15 +419,9 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
 
     return () => {
       window.removeEventListener('resize', onResize);
-      io.disconnect();
-      renderer.setAnimationLoop(null);
+      cancelAnimationFrame(clockRaf);
       cancelAnimationFrame(animRafRef.current);
       cancelAnimationFrame(typeRafRef.current);
-      icoGeo.dispose();
-      icoMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
-      renderer.dispose();
     };
   }, [layoutWires]);
 
@@ -530,7 +458,6 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
     cancelAnimationFrame(typeRafRef.current);
     runningRef.current = false;
     slaStateRef.current = { active: false, left: 0, max: 1 };
-    urgencyRef.current = 0.4;
     setSmart(true);
     setHand(true);
     setSelectedId(null);
@@ -651,10 +578,9 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
             ))}
           </div>
 
-          {/* Column 2: Full-Bleed 3D Core + SLA Countdown Ring */}
-          <div ref={coreRef} className={styles.core}>
-            <div ref={glMountRef} className={styles.glMount} aria-hidden="true" />
-            <svg className={styles.ring} viewBox="0 0 200 200" aria-hidden="true">
+          {/* Column 2: Clean SLA Countdown Ring (No 3D Object) */}
+          <div className={styles.core}>
+            <svg ref={ringRef} className={styles.ring} viewBox="0 0 200 200" aria-hidden="true">
               <circle className={styles.rTrk} cx="100" cy="100" r="92" />
               <circle className={styles.rTick} cx="100" cy="100" r="97" />
               <circle
@@ -670,7 +596,7 @@ export const ServiceDeskSlaSandbox: React.FC = () => {
             <div className={styles.idleLabel} style={{ opacity: selectedId ? 0 : 1 }}>
               AWAITING TICKET
             </div>
-            <div className={styles.clockBox} style={{ opacity: selectedId ? 1 : 0 }}>
+            <div className={styles.clockCenter} style={{ opacity: selectedId ? 1 : 0 }}>
               <b>{clockDisplay}</b>
               <span>SLA REMAINING · SIM ×60</span>
             </div>

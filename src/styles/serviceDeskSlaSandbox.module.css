@@ -377,28 +377,28 @@
   stroke-dasharray: 0.6 7.4;
 }
 
-.clockBox {
-  position: absolute;
-  bottom: 10px;
+.clockCenter {
+  position: relative;
+  z-index: 2;
   text-align: center;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
-.clockBox b {
+.clockCenter b {
   display: block;
   font-family: var(--sts-font-mono, monospace);
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: #ffffff;
 }
 
-.clockBox span {
+.clockCenter span {
   display: block;
-  margin-top: 4px;
+  margin-top: 6px;
   font-family: var(--sts-font-mono, monospace);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.16em;
   color: #71717a;
 }
