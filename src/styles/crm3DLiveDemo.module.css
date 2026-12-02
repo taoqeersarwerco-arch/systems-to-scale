@@ -5,12 +5,11 @@
 
 .demoShell {
   margin: 0;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #101010 0%, #090909 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 32px 72px -18px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 2.5rem;
   display: flex;
   flex-direction: column;

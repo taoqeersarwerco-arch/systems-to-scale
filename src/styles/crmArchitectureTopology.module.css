@@ -4,9 +4,11 @@
    ============================================================================ */
 
 .journeyWrapper {
-  background: #070707;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
   padding: 2rem;
   display: flex;
   flex-direction: column;

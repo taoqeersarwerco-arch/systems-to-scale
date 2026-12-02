@@ -347,9 +347,9 @@ export const ArticleDetailPage: React.FC = () => {
                       )}
                       <pre
                         style={{
-                          background: '#040404',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
-                          borderRadius: '6px',
+                          background: 'rgba(255, 255, 255, 0.015)',
+                          border: '1px solid rgba(255, 255, 255, 0.06)',
+                          borderRadius: '12px',
                           padding: '1.25rem',
                           fontFamily: 'var(--sts-font-mono)',
                           fontSize: '0.8rem',
@@ -373,14 +373,14 @@ export const ArticleDetailPage: React.FC = () => {
                     </div>
                     <pre
                       style={{
-                        background: '#030303',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        borderRadius: '6px',
+                        background: 'rgba(255, 255, 255, 0.015)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        borderRadius: '12px',
                         padding: '1.25rem',
                         fontFamily: 'var(--sts-font-mono)',
                         fontSize: '0.82rem',
                         lineHeight: 1.5,
-                        color: '#FFFFFF',
+                        color: '#F4F4F5',
                         overflowX: 'auto',
                         margin: 0
                       }}
@@ -394,14 +394,14 @@ export const ArticleDetailPage: React.FC = () => {
                 {sec.formula && (
                   <div
                     style={{
-                      background: '#090909',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      borderRadius: '6px',
+                      background: 'rgba(255, 255, 255, 0.018)',
+                      border: '1px solid rgba(255, 255, 255, 0.07)',
+                      borderRadius: '12px',
                       padding: '1.25rem 1.5rem',
                       fontFamily: 'var(--sts-font-mono)',
                       fontSize: '0.92rem',
                       lineHeight: 1.6,
-                      color: '#FFFFFF',
+                      color: '#F4F4F5',
                       marginTop: '0.5rem',
                       marginBottom: '0.5rem'
                     }}
@@ -453,10 +453,10 @@ export const ArticleDetailPage: React.FC = () => {
                     style={{
                       marginTop: '0.75rem',
                       padding: '1.25rem 1.5rem',
-                      borderRadius: '6px',
-                      background: '#090909',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
-                      borderLeft: '3px solid #FFFFFF',
+                      borderRadius: '12px',
+                      background: 'rgba(255, 255, 255, 0.018)',
+                      border: '1px solid rgba(255, 255, 255, 0.07)',
+                      borderLeft: '2px solid rgba(255, 255, 255, 0.45)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '0.4rem'

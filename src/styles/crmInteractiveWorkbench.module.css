@@ -5,10 +5,11 @@
 
 .workbenchContainer {
   margin: 3.5rem 0;
-  border-radius: var(--sts-card-radius, 12px);
-  background: var(--sts-raised, #111111);
-  border: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.8);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 2rem;
   display: flex;
   flex-direction: column;
