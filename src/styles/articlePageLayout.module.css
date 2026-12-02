@@ -1,6 +1,6 @@
 /* ============================================================================
-   Article Page 3D-Layered Layout & Generous Spacing
-   Pure Monochromatic (Stark Black & White) Architectural Design
+   Article Page Subtle Architectural Layout & Typography
+   Pure Monochromatic (Frosted Translucent) Identity
    ============================================================================ */
 
 .articleContainer {
@@ -9,8 +9,8 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 5.5rem;
-  padding-top: 4.5rem;
+  gap: 5rem;
+  padding-top: 4rem;
 }
 
 .sectionsStack {
@@ -19,33 +19,304 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 4.5rem;
+  gap: 3.75rem;
 }
 
 .mechanismCard {
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.014);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.075);
   border-radius: 20px;
-  padding: 2.75rem 3rem;
+  padding: 2.6rem 2.85rem;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-  transform: perspective(1200px) translateZ(0);
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease, background 0.45s ease;
+  gap: 1.65rem;
+  transition: border-color 0.35s ease, background 0.35s ease;
   scroll-margin-top: 100px;
 }
 
 .mechanismCard:hover {
-  background: rgba(255, 255, 255, 0.024);
-  border-color: rgba(255, 255, 255, 0.13);
-  transform: perspective(1200px) translateY(-2px);
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- SECTION HEADER & RULE ---------- */
+.secHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.partRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.partDiamond {
+  width: 7px;
+  height: 7px;
+  border: 1.3px solid rgba(255, 255, 255, 0.75);
+  background: #ffffff;
+  transform: rotate(45deg);
+  flex: none;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+}
+
+.sectionTitle {
+  font-size: clamp(1.5rem, 2.5vw, 2.02rem);
+  font-weight: 600;
+  color: #f4f4f5;
+  margin: 0;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
+}
+
+.secRule {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 0.2rem 0 0.15rem 0;
+}
+
+/* ---------- EDITORIAL LEAD PROSE ---------- */
+.leadProse {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  max-width: 78ch;
+}
+
+.leadProse p {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.76;
+  color: #a1a1aa;
+}
+
+/* ---------- SUBSECTIONS SPLIT-GRID ---------- */
+.subsectionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 0.35rem;
+}
+
+.subsectionCard {
+  background: rgba(10, 10, 12, 0.72);
+  padding: 1.45rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: background 0.25s ease;
+}
+
+.subsectionCard:hover {
+  background: rgba(255, 255, 255, 0.032);
+}
+
+.subsectionHead {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.subsectionIdx {
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #52525b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.subsectionTitle {
+  font-size: 1.04rem;
+  color: #f4f4f5;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.32;
+}
+
+.subsectionText {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.66;
+  color: #a1a1aa;
+}
+
+/* ---------- FORMULA STRIP ---------- */
+.formulaStrip {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  border-left: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.008) 72%);
+  padding: 1.35rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.formulaTag {
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.formulaExpr {
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f4f4f5;
+  letter-spacing: -0.01em;
+}
+
+.formulaRule {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.formulaExplain {
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: #a1a1aa;
+}
+
+/* ---------- CALLOUT NOTE RAIL ---------- */
+.calloutRail {
+  padding: 1.1rem 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 2px solid rgba(255, 255, 255, 0.48);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.024), rgba(255, 255, 255, 0) 82%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.calloutRailWarn {
+  border-left-color: #ffffff;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.038), rgba(255, 255, 255, 0) 82%);
+}
+
+.calloutHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f4f4f5;
+  font-weight: 600;
+  font-size: 0.94rem;
+  letter-spacing: -0.01em;
+}
+
+.calloutTag {
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #52525b;
+  margin-left: auto;
+}
+
+.calloutBody {
+  font-size: 0.92rem;
+  color: #a1a1aa;
+  line-height: 1.64;
+}
+
+/* ---------- CODE & DIAGRAM PANELS ---------- */
+.monoBlockWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.monoBlockLabel {
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+
+.monoPre {
+  background: rgba(255, 255, 255, 0.014);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 12px;
+  padding: 1.25rem 1.4rem;
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 0.81rem;
+  line-height: 1.52;
+  color: #e4e4e7;
+  overflow-x: auto;
+  margin: 0;
+}
+
+/* ---------- HAIRLINE TABLE ---------- */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.dataTable th {
+  padding: 0.85rem 1.1rem;
+  color: #f4f4f5;
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dataTable td {
+  padding: 0.9rem 1.1rem;
+  color: #a1a1aa;
+  vertical-align: top;
+  line-height: 1.56;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dataTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dataTable tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.dataTable td:first-child {
+  color: #f4f4f5;
+  font-weight: 600;
 }
 
 @media (max-width: 768px) {
   .mechanismCard {
-    padding: 1.75rem 1.35rem;
+    padding: 1.75rem 1.3rem;
     gap: 1.35rem;
   }
 
@@ -54,90 +325,26 @@
   }
 
   .sectionsStack {
-    gap: 3rem;
+    gap: 2.75rem;
+  }
+
+  .formulaStrip {
+    padding: 1.15rem 1.25rem;
   }
 }
 
-.partBadge {
-  align-self: flex-start;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.75rem;
-  border-radius: 5px;
-  font-weight: 600;
-}
-
-.sectionTitle {
-  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
-  color: #ffffff;
-  margin: 0;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-}
-
-.leadProse {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.leadProse p {
-  margin: 0;
-  font-size: 1.04rem;
-  line-height: 1.78;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.subsectionGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
-  margin-top: 0.5rem;
-}
-
-.subsectionCard {
-  background: rgba(255, 255, 255, 0.014);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  padding: 1.5rem 1.65rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.subsectionTitle {
-  font-size: 1.08rem;
-  color: #ffffff;
-  margin: 0;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.subsectionText {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.68;
-  color: rgba(255, 255, 255, 0.72);
-}
-
 /* ============================================================================
-   Related Articles 3D Card Grid & Editorial Note
+   Related Articles Card Grid & Editorial Note
    ============================================================================ */
 
 .relatedSection {
   margin-top: 5rem;
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.014);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.075);
   border-radius: 20px;
-  padding: 2.75rem 3rem;
+  padding: 2.6rem 2.85rem;
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
@@ -159,21 +366,21 @@
 
 .relatedTitle {
   font-size: clamp(1.45rem, 2.3vw, 1.85rem);
-  color: #ffffff;
+  color: #f4f4f5;
   margin: 0;
   letter-spacing: -0.02em;
 }
 
 .relatedSub {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: #a1a1aa;
   margin: 0.35rem 0 0 0;
 }
 
 .topicHubLink {
-  font-family: var(--sts-font-mono, monospace);
+  font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
   font-size: 0.72rem;
-  color: #ffffff;
+  color: #f4f4f5;
   text-decoration: none;
   padding: 0.5rem 1rem;
   border-radius: 9999px;
@@ -191,7 +398,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
-  perspective: 1200px;
 }
 
 @media (max-width: 780px) {
@@ -201,26 +407,25 @@
 }
 
 .relatedCard3D {
-  background: rgba(255, 255, 255, 0.018);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
   padding: 1.35rem 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.32, 1), border-color 0.25s ease, background 0.25s ease;
+  transition: border-color 0.25s ease, background 0.25s ease;
 }
 
 .relatedCard3D:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.032);
+  background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.18);
 }
 
 .relatedDesc {
   font-size: 0.84rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.65);
+  color: #a1a1aa;
   margin: 0;
 }
 
@@ -229,7 +434,7 @@
   padding: 1.5rem 1.85rem;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.012);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: flex-start;
   gap: 1rem;

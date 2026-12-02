@@ -108,7 +108,7 @@ const TOPIC_FALLBACK_SOURCES: Record<string, ArticleSource[]> = {
 };
 
 function renderRichText(text: string): React.ReactNode {
-  const regex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)]+)\)/g;
+  const regex = /(\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`)/g;
   const parts: React.ReactNode[] = [];
   let lastIdx = 0;
   let match: RegExpExecArray | null;
@@ -117,7 +117,7 @@ function renderRichText(text: string): React.ReactNode {
     color: '#FFFFFF',
     textDecoration: 'underline',
     textUnderlineOffset: '3px',
-    textDecorationColor: 'rgba(255, 255, 255, 0.45)',
+    textDecorationColor: 'rgba(255, 255, 255, 0.35)',
     fontWeight: 500
   };
 
@@ -125,29 +125,56 @@ function renderRichText(text: string): React.ReactNode {
     if (match.index > lastIdx) {
       parts.push(text.slice(lastIdx, match.index));
     }
-    const label = match[1];
-    const url = match[2];
-    const isExternal = url.startsWith('http://') || url.startsWith('https://');
 
-    if (isExternal) {
+    if (match[2] && match[3]) {
+      const label = match[2];
+      const url = match[3];
+      const isExternal = url.startsWith('http://') || url.startsWith('https://');
+
+      if (isExternal) {
+        parts.push(
+          <a
+            key={`${url}-${match.index}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={linkStyle}
+          >
+            {label}
+          </a>
+        );
+      } else {
+        parts.push(
+          <Link key={`${url}-${match.index}`} to={url} style={linkStyle}>
+            {label}
+          </Link>
+        );
+      }
+    } else if (match[4]) {
       parts.push(
-        <a
-          key={`${url}-${match.index}`}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={linkStyle}
-        >
-          {label}
-        </a>
+        <strong key={`b-${match.index}`} style={{ color: '#F4F4F5', fontWeight: 600 }}>
+          {match[4]}
+        </strong>
       );
-    } else {
+    } else if (match[5]) {
       parts.push(
-        <Link key={`${url}-${match.index}`} to={url} style={linkStyle}>
-          {label}
-        </Link>
+        <code
+          key={`c-${match.index}`}
+          style={{
+            fontFamily: 'ui-monospace, SFMono-Regular, JetBrains Mono, Menlo, monospace',
+            fontSize: '0.88em',
+            color: '#F4F4F5',
+            background: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '4px',
+            padding: '0.1em 0.38em'
+          }}
+        >
+          {match[5]}
+        </code>
       );
     }
+
     lastIdx = regex.lastIndex;
   }
 
@@ -326,9 +353,18 @@ export const ArticleDetailPage: React.FC = () => {
                 id={`mechanism-0${secIdx + 1}`}
                 className={`${layoutStyles.mechanismCard} sts-scroll-3d`}
               >
-                <h2 className={layoutStyles.sectionTitle}>
-                  {sec.title}
-                </h2>
+                <div className={layoutStyles.secHeader}>
+                  {sec.badge && (
+                    <div className={layoutStyles.partRow}>
+                      <span className={layoutStyles.partDiamond} aria-hidden="true" />
+                      <span>{sec.badge}</span>
+                    </div>
+                  )}
+                  <h2 className={layoutStyles.sectionTitle}>
+                    {sec.title}
+                  </h2>
+                  <div className={layoutStyles.secRule} />
+                </div>
 
                 <div className={layoutStyles.leadProse}>
                   {sec.content.map((p, pIdx) => (
@@ -338,14 +374,19 @@ export const ArticleDetailPage: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Subsections in balanced 3D cards */}
+                {/* Subsections in unified hairline split-grid */}
                 {sec.subsections && sec.subsections.length > 0 && (
                   <div className={layoutStyles.subsectionGrid}>
                     {sec.subsections.map((sub, subIdx) => (
                       <div key={subIdx} className={layoutStyles.subsectionCard}>
-                        <h3 className={layoutStyles.subsectionTitle}>
-                          {sub.title}
-                        </h3>
+                        <div className={layoutStyles.subsectionHead}>
+                          <span className={layoutStyles.subsectionIdx}>
+                            {String(subIdx + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className={layoutStyles.subsectionTitle}>
+                            {sub.title}
+                          </h3>
+                        </div>
                         {sub.content.map((subP, subPIdx) => (
                           <p key={subPIdx} className={layoutStyles.subsectionText}>
                             {renderRichText(subP)}
@@ -361,26 +402,13 @@ export const ArticleDetailPage: React.FC = () => {
                   sec.diagramTitle?.includes('Reference Topology') ? (
                     <CrmArchitectureTopology rawAscii={sec.diagramAscii} />
                   ) : (
-                    <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
+                    <div className={layoutStyles.monoBlockWrap}>
                       {sec.diagramTitle && (
-                        <div style={{ fontSize: '0.75rem', fontFamily: 'var(--sts-font-mono)', color: 'rgba(255, 255, 255, 0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
+                        <div className={layoutStyles.monoBlockLabel}>
                           // {sec.diagramTitle}
                         </div>
                       )}
-                      <pre
-                        style={{
-                          background: 'rgba(255, 255, 255, 0.015)',
-                          border: '1px solid rgba(255, 255, 255, 0.06)',
-                          borderRadius: '12px',
-                          padding: '1.25rem',
-                          fontFamily: 'var(--sts-font-mono)',
-                          fontSize: '0.8rem',
-                          lineHeight: 1.45,
-                          color: 'rgba(255, 255, 255, 0.85)',
-                          overflowX: 'auto',
-                          margin: 0
-                        }}
-                      >
+                      <pre className={layoutStyles.monoPre}>
                         {sec.diagramAscii}
                       </pre>
                     </div>
@@ -389,24 +417,11 @@ export const ArticleDetailPage: React.FC = () => {
 
                 {/* Code Block */}
                 {sec.codeBlock && (
-                  <div style={{ marginTop: '0.75rem', marginBottom: '0.75rem' }}>
-                    <div style={{ fontSize: '0.75rem', fontFamily: 'var(--sts-font-mono)', color: '#FFFFFF', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
+                  <div className={layoutStyles.monoBlockWrap}>
+                    <div className={layoutStyles.monoBlockLabel}>
                       // {sec.codeBlock.title}
                     </div>
-                    <pre
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.015)',
-                        border: '1px solid rgba(255, 255, 255, 0.06)',
-                        borderRadius: '12px',
-                        padding: '1.25rem',
-                        fontFamily: 'var(--sts-font-mono)',
-                        fontSize: '0.82rem',
-                        lineHeight: 1.5,
-                        color: '#F4F4F5',
-                        overflowX: 'auto',
-                        margin: 0
-                      }}
-                    >
+                    <pre className={layoutStyles.monoPre}>
                       {sec.codeBlock.code}
                     </pre>
                   </div>
@@ -414,52 +429,37 @@ export const ArticleDetailPage: React.FC = () => {
 
                 {/* Formula */}
                 {sec.formula && (
-                  <div
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.018)',
-                      border: '1px solid rgba(255, 255, 255, 0.07)',
-                      borderRadius: '12px',
-                      padding: '1.25rem 1.5rem',
-                      fontFamily: 'var(--sts-font-mono)',
-                      fontSize: '0.92rem',
-                      lineHeight: 1.6,
-                      color: '#F4F4F5',
-                      marginTop: '0.5rem',
-                      marginBottom: '0.5rem'
-                    }}
-                  >
-                    <div style={{ color: '#FFFFFF', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+                  <div className={layoutStyles.formulaStrip}>
+                    <span className={layoutStyles.formulaTag}>EQUATION // CORE METRIC</span>
+                    <div className={layoutStyles.formulaExpr}>
                       {sec.formula.expression}
                     </div>
-                    <div style={{ fontSize: '0.84rem', color: 'rgba(255, 255, 255, 0.65)' }}>
-                      {sec.formula.explanation}
+                    <div className={layoutStyles.formulaRule} />
+                    <div className={layoutStyles.formulaExplain}>
+                      {renderRichText(sec.formula.explanation)}
                     </div>
                   </div>
                 )}
 
-                {/* Failure Modes Interactive Explorer or Standard Data Table */}
+                {/* Failure Modes Interactive Explorer or Standard Hairline Data Table */}
                 {sec.table && (
                   sec.badge === 'Part 05' || sec.badge === 'Mechanism 05' ? (
                     <CrmFailureModesExplorer />
                   ) : (
-                    <div style={{ marginTop: '1rem', marginBottom: '1rem', overflowX: 'auto' }}>
-                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem', textAlign: 'left' }}>
+                    <div className={layoutStyles.tableWrap}>
+                      <table className={layoutStyles.dataTable}>
                         <thead>
-                          <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.16)' }}>
+                          <tr>
                             {sec.table.headers.map((h, hIdx) => (
-                              <th key={hIdx} style={{ padding: '0.75rem 1rem', color: '#FFFFFF', fontFamily: 'var(--sts-font-mono)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                                {h}
-                              </th>
+                              <th key={hIdx}>{h}</th>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
                           {sec.table.rows.map((row, rIdx) => (
-                            <tr key={rIdx} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)', background: rIdx % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }}>
+                            <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx} style={{ padding: '0.85rem 1rem', color: cIdx === 0 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.7)', fontWeight: cIdx === 0 ? 600 : 400, verticalAlign: 'top', lineHeight: 1.5 }}>
-                                  {cell}
-                                </td>
+                                <td key={cIdx}>{renderRichText(cell)}</td>
                               ))}
                             </tr>
                           ))}
@@ -469,27 +469,26 @@ export const ArticleDetailPage: React.FC = () => {
                   )
                 )}
 
-                {/* Callout */}
+                {/* Callout Note Rail */}
                 {sec.callout && (
                   <div
-                    style={{
-                      marginTop: '0.75rem',
-                      padding: '1.25rem 1.5rem',
-                      borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.018)',
-                      border: '1px solid rgba(255, 255, 255, 0.07)',
-                      borderLeft: '2px solid rgba(255, 255, 255, 0.45)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.4rem'
-                    }}
+                    className={`${layoutStyles.calloutRail} ${
+                      sec.callout.type === 'warning' ? layoutStyles.calloutRailWarn : ''
+                    }`}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#FFFFFF', fontWeight: 600, fontSize: '0.9rem' }}>
-                      {sec.callout.type === 'warning' ? <AlertTriangle size={15} color="#FFFFFF" /> : <Info size={15} color="#FFFFFF" />}
+                    <div className={layoutStyles.calloutHeader}>
+                      {sec.callout.type === 'warning' ? (
+                        <AlertTriangle size={14} color="#F4F4F5" />
+                      ) : (
+                        <Info size={14} color="#F4F4F5" />
+                      )}
                       <span>{sec.callout.title}</span>
+                      <span className={layoutStyles.calloutTag}>
+                        {sec.callout.type === 'warning' ? 'CAUTION' : 'BENCHMARK NOTE'}
+                      </span>
                     </div>
-                    <div style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.75)', lineHeight: 1.6 }}>
-                      {sec.callout.text}
+                    <div className={layoutStyles.calloutBody}>
+                      {renderRichText(sec.callout.text)}
                     </div>
                   </div>
                 )}
