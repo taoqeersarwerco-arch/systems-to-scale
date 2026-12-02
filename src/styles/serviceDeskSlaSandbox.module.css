@@ -80,6 +80,11 @@
   gap: 24px;
 }
 
+.busThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
 .bus::before {
   content: '';
   position: absolute;
@@ -595,7 +600,8 @@
     margin-top: 24px;
   }
 
-  .bus {
+  .bus,
+  .busThree {
     grid-template-columns: 1fr;
   }
 

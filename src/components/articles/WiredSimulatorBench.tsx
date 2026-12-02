@@ -44,7 +44,7 @@ export interface WiredSimulatorBenchProps {
   titleLead: string;
   titleEm: string;
   subtitle: string;
-  switches: [WiredSwitchConfig, WiredSwitchConfig];
+  switches: WiredSwitchConfig[];
   queueLabel: string;
   gatesLabel: string;
   idleLabel: string;
@@ -52,6 +52,7 @@ export interface WiredSimulatorBenchProps {
   scenarios: WiredScenarioConfig[];
   resolveScenario: (scenarioId: string) => WiredResolution;
   onResetExtra?: () => void;
+  onScenarioChange?: (scenarioId: string | null) => void;
   extraVerdictFooter?: React.ReactNode;
 }
 
@@ -91,6 +92,7 @@ export const WiredSimulatorBench: React.FC<WiredSimulatorBenchProps> = ({
   scenarios,
   resolveScenario,
   onResetExtra,
+  onScenarioChange,
   extraVerdictFooter
 }) => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -326,7 +328,7 @@ export const WiredSimulatorBench: React.FC<WiredSimulatorBenchProps> = ({
   }, [layoutWires]);
 
   // Re-run active scenario when switches change
-  const switchSig = `${switches[0].active}-${switches[1].active}`;
+  const switchSig = switches.map((s) => (s.active ? '1' : '0')).join('-');
   useEffect(() => {
     if (selectedId) {
       requestAnimationFrame(() => runSequence(selectedId));
@@ -336,6 +338,7 @@ export const WiredSimulatorBench: React.FC<WiredSimulatorBenchProps> = ({
 
   const handlePick = (id: string) => {
     setSelectedId(id);
+    onScenarioChange?.(id);
     requestAnimationFrame(() => {
       layoutWires();
       runSequence(id);
@@ -347,6 +350,7 @@ export const WiredSimulatorBench: React.FC<WiredSimulatorBenchProps> = ({
     cancelAnimationFrame(typeRafRef.current);
     runningRef.current = false;
     setSelectedId(null);
+    onScenarioChange?.(null);
     setLitGates([false, false, false]);
     setFailGates([false, false, false]);
     setGateValues(['—', '—', '—']);
@@ -387,8 +391,8 @@ export const WiredSimulatorBench: React.FC<WiredSimulatorBenchProps> = ({
 
       <div className={styles.rule} />
 
-      {/* 2-Switch Live Bus */}
-      <div className={styles.bus}>
+      {/* Live Bus Switches */}
+      <div className={`${styles.bus} ${switches.length === 3 ? styles.busThree : ''}`}>
         {switches.map((sw) => (
           <button
             key={sw.title}
