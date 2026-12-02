@@ -1,0 +1,627 @@
+/* ============================================================================
+   Service Desk SLA Queue Simulator — Wired Signal-Flow Bench
+   Subtle Frosted Monochromatic Design
+   ============================================================================ */
+
+.simShell {
+  position: relative;
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 2.5rem;
+  color: #f4f4f5;
+}
+
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+  color: #ffffff;
+}
+
+.title em {
+  font-style: normal;
+  color: #a1a1aa;
+}
+
+.dek {
+  margin: 0.75rem 0 0 0;
+  max-width: 640px;
+  color: #a1a1aa;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.resetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 9px 17px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  flex: none;
+}
+
+.resetBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.rule {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 1.75rem 0 0 0;
+}
+
+/* ===== TOGGLE RAIL ON A LIVE BUS ===== */
+.bus {
+  position: relative;
+  margin: 2rem 0 2.5rem 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.bus::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sw {
+  position: relative;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 19px 21px 44px 21px;
+  cursor: pointer;
+  transition: all 0.28s ease;
+  user-select: none;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+}
+
+.sw:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.swOn {
+  background: rgba(255, 255, 255, 0.032);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.sw::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffffff;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.35s ease;
+}
+
+.swOn::after {
+  transform: scaleY(1);
+}
+
+.swTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.swTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f4f4f5;
+}
+
+.swDesc {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.52;
+  color: #a1a1aa;
+  max-width: 92%;
+}
+
+.knob {
+  flex: none;
+  width: 56px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.35);
+  position: relative;
+  transition: all 0.28s ease;
+}
+
+.knob i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #52525b;
+  transition: all 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.swOn .knob {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.swOn .knob i {
+  left: 33px;
+  background: #09090b;
+}
+
+.tag {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #71717a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 3px 10px;
+  transition: all 0.28s ease;
+}
+
+.swOn .tag {
+  color: #09090b;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
+/* ===== WIRED BENCH ===== */
+.wrap {
+  position: relative;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.wBase {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.2;
+}
+
+.wDead {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+  transition: opacity 0.3s ease;
+}
+
+.wLive {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.45));
+}
+
+.pk {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+}
+
+.bench {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 276px 1fr 258px;
+  gap: 0;
+  align-items: start;
+}
+
+.lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #71717a;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 16px;
+}
+
+/* Ticket Queue */
+.tk {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 11px;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1), background 0.25s, border-color 0.25s;
+}
+
+.tk:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.tkSel {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateX(12px);
+}
+
+.tkTitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #f4f4f5;
+}
+
+.tkClock {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 10px;
+  color: #71717a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.tkSel .tkClock {
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.tkDesc {
+  margin-top: 6px;
+  font-size: 12.4px;
+  line-height: 1.48;
+  color: #a1a1aa;
+}
+
+/* Full-Bleed 3D Core + SLA Countdown Ring */
+.core {
+  position: relative;
+  height: 410px;
+  display: grid;
+  place-items: center;
+}
+
+.glMount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  pointer-events: none;
+}
+
+.ring circle {
+  fill: none;
+}
+
+.rTrk {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1.4;
+}
+
+.rArc {
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.2s linear, stroke 0.3s;
+}
+
+.rArcWarn {
+  stroke: #9b9ba3;
+}
+
+.rTick {
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 0.8;
+  stroke-dasharray: 0.6 7.4;
+}
+
+.clockBox {
+  position: absolute;
+  bottom: 10px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.clockBox b {
+  display: block;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.clockBox span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: #71717a;
+}
+
+.idleLabel {
+  position: absolute;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: #71717a;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+/* Routing Gate Ladder */
+.gates {
+  padding-left: 48px;
+  position: relative;
+}
+
+.gate {
+  position: relative;
+  padding: 12px 0 22px 18px;
+  opacity: 0.42;
+  transition: opacity 0.4s ease;
+}
+
+.gateLit {
+  opacity: 1;
+}
+
+.node {
+  position: absolute;
+  left: -10px;
+  top: 16px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #08080a;
+  transform: rotate(45deg);
+  transition: all 0.3s ease;
+}
+
+.gateLit .node {
+  border-color: #ffffff;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
+}
+
+.gateFail.gateLit .node {
+  background: #08080a;
+  border-color: #8b8b93;
+  box-shadow: none;
+}
+
+.gKey {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.gVal {
+  margin-top: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.35;
+  color: #f4f4f5;
+}
+
+.gState {
+  margin-top: 6px;
+  display: inline-block;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #71717a;
+}
+
+.gateLit .gState {
+  color: #09090b;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.gateFail.gateLit .gState {
+  color: #a1a1aa;
+  background: none;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* ===== VERDICT STRIP ===== */
+.verdict {
+  position: relative;
+  z-index: 2;
+  margin-top: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.015);
+  padding: 26px 30px;
+  display: grid;
+  grid-template-columns: 175px 185px 1fr;
+  gap: 28px;
+  align-items: center;
+  opacity: 0.42;
+  transition: opacity 0.45s ease, border-color 0.45s ease;
+}
+
+.verdictOn {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.vKey {
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  color: #71717a;
+  text-transform: uppercase;
+}
+
+.vNum {
+  margin-top: 8px;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.vNumLow {
+  color: #a1a1aa;
+}
+
+.vOut {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f4f4f5;
+}
+
+.vTxt {
+  font-size: 14px;
+  line-height: 1.66;
+  color: #a1a1aa;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  padding-left: 28px;
+  min-height: 68px;
+}
+
+.cur {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  background: #ffffff;
+  vertical-align: -2px;
+  margin-left: 3px;
+  animation: blinkCur 0.9s steps(1) infinite;
+}
+
+@keyframes blinkCur {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1060px) {
+  .simShell {
+    padding: 1.75rem 1.35rem;
+  }
+
+  .bench {
+    grid-template-columns: 1fr;
+  }
+
+  .wires {
+    display: none;
+  }
+
+  .gates {
+    padding-left: 0;
+    margin-top: 28px;
+  }
+
+  .core {
+    height: 320px;
+    margin-top: 24px;
+  }
+
+  .bus {
+    grid-template-columns: 1fr;
+  }
+
+  .bus::before {
+    display: none;
+  }
+
+  .verdict {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .vTxt {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 0 0 0;
+  }
+
+  .tkSel {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cur {
+    animation: none;
+  }
+}
