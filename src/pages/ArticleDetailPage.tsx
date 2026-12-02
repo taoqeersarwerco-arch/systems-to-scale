@@ -256,7 +256,7 @@ export const ArticleDetailPage: React.FC = () => {
         readingTime={article.readingTime || '12 min read'}
       />
 
-      <div ref={bodyRef} className="sts-container" style={{ position: 'relative', zIndex: 2 }}>
+      <div ref={bodyRef} className="sts-container" style={{ position: 'relative', zIndex: 2, paddingTop: '3rem' }}>
         {detailed ? (
           <div className={layoutStyles.articleContainer}>
             {/* First Section: Executive Cockpit (Answer Island & Architectural Spec Sheet) */}

@@ -27,6 +27,35 @@ const CTA_LABELS: Record<string, string> = {
   'cdp-identity-resolution-crm': 'Launch Identity Simulator'
 };
 
+const PLATE_LABELS: Record<string, string> = {
+  'how-enterprise-crm-works': 'PLATE 01 · UNIFIED RECORD',
+  'agentic-ai-in-crm-explained': 'PLATE 02 · AGENTIC GUARDRAILS',
+  'cdp-identity-resolution-crm': 'PLATE 03 · GOLDEN IDENTITY'
+};
+
+/**
+ * Splits an article title cleanly into two balanced lines so line 2 (.l2)
+ * can indent naturally for the editorial Hero Plate layout.
+ */
+function splitHeadlineLines(rawTitle: string): { line1: string; line2: string | null } {
+  const colonIdx = rawTitle.indexOf(':');
+  if (colonIdx > 0 && colonIdx < rawTitle.length - 1) {
+    return {
+      line1: rawTitle.slice(0, colonIdx).trim(),
+      line2: rawTitle.slice(colonIdx + 1).trim()
+    };
+  }
+  const words = rawTitle.trim().split(/\s+/);
+  if (words.length <= 3) {
+    return { line1: rawTitle, line2: null };
+  }
+  const splitAt = Math.ceil(words.length / 2);
+  return {
+    line1: words.slice(0, splitAt).join(' '),
+    line2: words.slice(splitAt).join(' ')
+  };
+}
+
 export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   slug,
   topic,
@@ -37,16 +66,14 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
   readingTime = '12 min read'
 }) => {
   const heroRef = useRef<HTMLElement>(null);
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const stage3DRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const plateRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollProgressRef = useRef(0);
 
   const ctaLabel = (slug && CTA_LABELS[slug]) || 'Launch Interactive Demo';
-  const colonIdx = title.indexOf(':');
-  const hasColonSplit = colonIdx > 0 && colonIdx < title.length - 1;
-  const primaryTitle = hasColonSplit ? title.slice(0, colonIdx).trim() : title;
-  const secondaryTitle = hasColonSplit ? title.slice(colonIdx + 1).trim() : null;
+  const plateLabel = (slug && PLATE_LABELS[slug]) || 'PLATE 01 · SYSTEM BLUEPRINT';
+  const { line1, line2 } = splitHeadlineLines(title);
 
   // GSAP Entrance + ScrollTrigger Scrub synced with Lenis
   useEffect(() => {
@@ -65,46 +92,39 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           clearProps: 'transform'
         });
 
-        if (stage3DRef.current) {
-          gsap.from(stage3DRef.current, {
+        if (plateRef.current) {
+          gsap.from(plateRef.current, {
             opacity: 0,
-            scale: 0.92,
+            scale: 0.94,
             duration: 1.15,
-            delay: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform'
+            delay: 0.1,
+            ease: 'power3.out'
           });
         }
 
-        if (leftColRef.current) {
-          gsap.to(leftColRef.current, {
-            y: -36,
-            opacity: 0.4,
+        if (copyRef.current) {
+          gsap.to(copyRef.current, {
+            y: -44,
+            opacity: 0.35,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
               start: 'top top',
               end: 'bottom top',
-              scrub: 1.6
+              scrub: 1.5
             }
           });
         }
 
-        if (stage3DRef.current) {
-          gsap.to(stage3DRef.current, {
-            y: 36,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroEl,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.6,
-              onUpdate: (self) => {
-                scrollProgressRef.current = self.progress;
-              }
-            }
-          });
-        }
+        ScrollTrigger.create({
+          trigger: heroEl,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.5,
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+          }
+        });
       }
     }, heroEl);
 
@@ -131,82 +151,130 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Living Atmospheric Distortion Canvas */}
+      {/* Constellation Background */}
       <HeroDistortionCanvas />
 
-      {/* Blended Right-Side 3D Unified Knot Stage */}
-      <div ref={stage3DRef} className={styles.heroBlended3D} aria-hidden="true">
+      {/* Full-Viewport Blended 3D Unified Knot Canvas */}
+      <div className={styles.plateCanvasWrap} aria-hidden="true">
         <HeroTopic4DObject
           topicSlug={topicSlug}
           scrollProgressRef={scrollProgressRef}
           pointerRef={pointerRef}
+          plateRef={plateRef}
+          heroRef={heroRef}
         />
       </div>
 
-      {/* Soft Reading Pocket so overlapping long titles stay crisp */}
-      <div className={styles.readingPocket} aria-hidden="true" />
+      {/* Technical Frame, Axis Hairline & Tick Rulers */}
+      <div className={styles.axis} aria-hidden="true" />
+      <div className={styles.frame} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className={`${styles.ruler} ${styles.rulerTop}`} aria-hidden="true" />
+      <div className={`${styles.ruler} ${styles.rulerBottom}`} aria-hidden="true" />
 
-      {/* 4-Corner Observatory Reticles */}
-      <div className={styles.reticleTl} aria-hidden="true" />
-      <div className={styles.reticleTr} aria-hidden="true" />
-      <div className={styles.reticleBl} aria-hidden="true" />
-      <div className={styles.reticleBr} aria-hidden="true" />
+      {/* SVG Observatory Plate Ring */}
+      <div ref={plateRef} className={styles.plate} aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle
+            cx="50"
+            cy="50"
+            r="49.5"
+            fill="none"
+            stroke="rgba(255,255,255,0.14)"
+            strokeWidth="0.18"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="44"
+            fill="none"
+            stroke="rgba(255,255,255,0.06)"
+            strokeWidth="0.15"
+            strokeDasharray="1.4 2.6"
+          />
+          <g className={styles.tick}>
+            <circle
+              cx="50"
+              cy="50"
+              r="52.5"
+              fill="none"
+              stroke="rgba(255,255,255,0.3)"
+              strokeWidth="0.7"
+              strokeDasharray="0.35 5.1"
+            />
+          </g>
+          <path
+            d="M50 .5 A49.5 49.5 0 0 1 93 25"
+            fill="none"
+            stroke="rgba(255,255,255,0.45)"
+            strokeWidth="0.3"
+          />
+          <line x1="50" y1="-4" x2="50" y2="2" stroke="rgba(255,255,255,0.35)" strokeWidth="0.3" />
+          <line x1="50" y1="98" x2="50" y2="104" stroke="rgba(255,255,255,0.35)" strokeWidth="0.3" />
+          <text
+            x="55"
+            y="-3"
+            fill="#52525b"
+            fontSize="2.3"
+            fontFamily="monospace"
+            letterSpacing="0.3"
+          >
+            {plateLabel}
+          </text>
+        </svg>
+      </div>
 
-      <div className={styles.innerContainer}>
-        {/* Top Breadcrumb + Date/Read Time */}
-        <div className={`${styles.breadcrumbRow} sts-hero-stagger`}>
-          <Link to={`/topics/${topicSlug}`} className={styles.backLink}>
-            <ArrowLeft size={14} />
-            <span>{topic}</span>
-          </Link>
+      {/* Editorial Copy with shape-outside Plate Carve & Single Primary CTA */}
+      <div ref={copyRef} className={styles.copy}>
+        <Link to={`/topics/${topicSlug}`} className={`${styles.crumb} sts-hero-stagger`}>
+          <ArrowLeft size={15} />
+          <span>{topic}</span>
+        </Link>
 
-          <div className={styles.metaCluster}>
-            <span className={styles.metaInlineItem}>
-              <Clock size={13} />
-              <span>{readingTime}</span>
-            </span>
-            <span className={styles.metaInlineItem}>
-              <Calendar size={13} />
-              <span>{publishDate}</span>
-            </span>
-          </div>
+        <h1 className={`${styles.headline} sts-hero-stagger`}>
+          {line1}
+          {line2 && <span className={styles.line2}>{line2}</span>}
+        </h1>
+
+        <p className={`${styles.dek} sts-hero-stagger`}>
+          <span className={styles.carve} aria-hidden="true" />
+          {standfirst}
+        </p>
+
+        <div className={`${styles.acts} sts-hero-stagger`}>
+          <button
+            type="button"
+            className={styles.goBtn}
+            onClick={() => smoothScrollTo('#demo-3d', { offset: -96 })}
+          >
+            <Play size={12} fill="currentColor" />
+            <span>{ctaLabel}</span>
+          </button>
         </div>
+      </div>
 
-        {/* Clean, Uncluttered Editorial Hero Flow */}
-        <div ref={leftColRef} className={styles.heroContentFlow}>
-          <h1 className={`${styles.headline} sts-hero-stagger`}>
-            {primaryTitle}
-            {secondaryTitle && (
-              <span className={styles.headlineSub}>
-                <span
-                  style={{
-                    position: 'absolute',
-                    width: 1,
-                    height: 1,
-                    overflow: 'hidden',
-                    clip: 'rect(0,0,0,0)'
-                  }}
-                >
-                  :{' '}
-                </span>
-                {secondaryTitle}
-              </span>
-            )}
-          </h1>
+      {/* Right-Edge Vertical Meta Rail */}
+      <div className={`${styles.rail} sts-hero-stagger`}>
+        <span>
+          <Clock size={12} />
+          {readingTime}
+        </span>
+        <div className={styles.railBar} />
+        <span>
+          <Calendar size={12} />
+          {publishDate}
+        </span>
+      </div>
 
-          <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
-
-          <div className={`${styles.ctaRow} sts-hero-stagger`}>
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              onClick={() => smoothScrollTo('#demo-3d', { offset: -96 })}
-            >
-              <Play size={13} fill="currentColor" />
-              <span>{ctaLabel}</span>
-            </button>
-          </div>
-        </div>
+      {/* Bottom-Left Figure Index */}
+      <div className={`${styles.indexTag} sts-hero-stagger`}>
+        <span>FIG. 01</span>
+        <div className={styles.indexBar} />
+        <span>SCROLL TO DISASSEMBLE</span>
       </div>
     </section>
   );

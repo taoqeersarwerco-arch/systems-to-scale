@@ -9,6 +9,8 @@ export interface HeroTopic4DObjectProps {
   topicSlug: string;
   scrollProgressRef: React.MutableRefObject<number>;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
+  plateRef: React.RefObject<HTMLDivElement | null>;
+  heroRef: React.RefObject<HTMLElement | null>;
 }
 
 const clamp = THREE.MathUtils.clamp;
@@ -211,13 +213,14 @@ function chamferProfile(w: number, h: number, b: number): [number, number][] {
 
 /**
  * Renders the Studio v2 Unified Knot ("Forged Iron" preset + 0.28 Specular Bloom)
- * with strip-light PMREM reflections, rotation-minimizing chamfered sweep,
- * and GSAP ScrollTrigger + pointer-reactive motion.
+ * locked mathematically inside the CSS .plate circle via camera.setViewOffset.
  */
 export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
   topicSlug,
   scrollProgressRef,
-  pointerRef
+  pointerRef,
+  plateRef,
+  heroRef
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -225,8 +228,8 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 560;
-    const height = container.clientHeight || 520;
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -238,7 +241,6 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 7.6);
 
     const envTex = buildStudioEnv(renderer);
     scene.environment = envTex;
@@ -253,7 +255,6 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const grain = createFractalNoiseTexture(renderer);
 
-    // Forged Iron preset from Studio v2
     const primaryMat = new THREE.MeshPhysicalMaterial({
       color: 0x2d2e33,
       metalness: 0.8,
@@ -286,28 +287,13 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     });
 
     const stage = new THREE.Group();
-    stage.rotation.set(0.2, 0, -0.07);
+    stage.rotation.set(0.22, 0, -0.08);
     stage.scale.setScalar(0.75);
-    // Position on the right side of the full-bleed hero canvas on desktop
-    const updateStageOffset = (w: number) => {
-      if (w >= 1024) {
-        stage.position.x = 1.85;
-        stage.position.y = -0.05;
-      } else if (w >= 768) {
-        stage.position.x = 1.25;
-        stage.position.y = -0.05;
-      } else {
-        stage.position.x = 0.65;
-        stage.position.y = 0.35;
-      }
-    };
-    updateStageOffset(width);
     scene.add(stage);
 
     const knotGroup = new THREE.Group();
     stage.add(knotGroup);
 
-    // Unified Knot geometry
     const p = 2;
     const q = 3;
     const rad = 1.32;
@@ -347,7 +333,6 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     const coreMesh = new THREE.Mesh(coreGeo, mineralMat);
     knotGroup.add(coreMesh);
 
-    // Postprocessing with 0.28 Specular Bloom
     const rt = new THREE.WebGLRenderTarget(width, height, {
       type: THREE.HalfFloatType,
       samples: 4
@@ -358,57 +343,92 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
+    // Lock the 3D object mathematically inside the CSS .plate circle
+    const syncPlateCamera = () => {
+      const cw = container.clientWidth || window.innerWidth;
+      const ch = container.clientHeight || window.innerHeight;
+      const plateEl = plateRef.current;
+
+      if (plateEl) {
+        const rect = plateEl.getBoundingClientRect();
+        const hostRect = container.getBoundingClientRect();
+        const cx = ((rect.left - hostRect.left + rect.width / 2) / cw) * 2 - 1;
+        const cy = -(((rect.top - hostRect.top + rect.height / 2) / ch) * 2 - 1);
+        const minDim = Math.max(240, Math.min(rect.width, rect.height));
+        const dist = 5.4 + (900 / minDim) * 1.25;
+        camera.position.set(0, 0, dist);
+        camera.setViewOffset(cw, ch, (-cx * cw) / 2, (cy * ch) / 2, cw, ch);
+      } else {
+        camera.clearViewOffset();
+        camera.position.set(0, 0.2, 7.6);
+      }
+      camera.aspect = cw / ch;
+      camera.updateProjectionMatrix();
+    };
+    syncPlateCamera();
+
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clock = new THREE.Clock();
-    let frameId = 0;
     let spin = 0;
     let px = 0;
     let py = 0;
     let smoothedScroll = 0;
+    let isHeroVisible = true;
 
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
+    const io = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? true;
+        if (isHeroVisible) clock.getDelta();
+      },
+      { threshold: 0 }
+    );
+    if (heroRef.current) io.observe(heroRef.current);
+
+    const onVisibility = () => {
+      if (!document.hidden) clock.getDelta();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    renderer.setAnimationLoop(() => {
+      if (!isHeroVisible || document.hidden) return;
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Silky exponential damping on ScrollTrigger + Lenis progress
       smoothedScroll += (scrollProgressRef.current - smoothedScroll) * 0.065;
 
       if (!isReduced) {
-        spin += dt * 0.32;
+        spin += dt * 0.3;
       }
 
       px += (pointerRef.current.x - px) * 0.045;
       py += (pointerRef.current.y - py) * 0.045;
 
-      stage.rotation.x = 0.2 + py * 0.08;
-      stage.rotation.z = -0.07 - px * 0.06;
+      stage.rotation.x = 0.22 + py * 0.09 + smoothedScroll * 0.45;
+      stage.rotation.z = -0.08 - px * 0.07;
 
-      knotGroup.rotation.y = spin + smoothedScroll * Math.PI * 1.45;
-      knotGroup.rotation.x = smoothedScroll * Math.PI * 0.6;
-      haloGroup.rotation.z = 0.35 + t * 0.28 + smoothedScroll * 1.35;
+      knotGroup.rotation.y = spin + smoothedScroll * Math.PI * 1.4;
+      knotGroup.rotation.x = smoothedScroll * Math.PI * 0.55;
+      haloGroup.rotation.z = 0.35 + t * 0.26 + smoothedScroll * 1.3;
       coreMesh.rotation.y = -t * 0.7;
 
       composer.render();
-    };
-
-    animate();
+    });
 
     const handleResize = () => {
       if (!container) return;
-      const cw = container.clientWidth || 560;
-      const ch = container.clientHeight || 520;
-      camera.aspect = cw / ch;
-      camera.updateProjectionMatrix();
+      const cw = container.clientWidth || window.innerWidth;
+      const ch = container.clientHeight || window.innerHeight;
       renderer.setSize(cw, ch);
       composer.setSize(cw, ch);
-      updateStageOffset(cw);
+      syncPlateCamera();
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(frameId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      io.disconnect();
+      renderer.setAnimationLoop(null);
       knotGeo.dispose();
       orbitGeo.dispose();
       pipGeo.dispose();
@@ -422,7 +442,7 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
       composer.dispose();
       renderer.dispose();
     };
-  }, [topicSlug, scrollProgressRef, pointerRef]);
+  }, [topicSlug, scrollProgressRef, pointerRef, plateRef, heroRef]);
 
   return (
     <div

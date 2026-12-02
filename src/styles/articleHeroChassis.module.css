@@ -1,634 +1,352 @@
 /* ============================================================================
-   Article Hero Chassis Styles
-   2-Column 3D-Alive Hero with Clear Hierarchy & Mouse-Reactive Depth
-   Pure Monochromatic (#080808 / #111111 / #FFFFFF / #A3A3A3)
+   Article Hero Chassis Styles — Full-Viewport Hero Plate Architecture
+   Full-bleed 100vh stage, technical frame & rulers, SVG observatory plate,
+   shape-outside editorial wrap, and vertical meta rail.
    ============================================================================ */
 
 .heroChassis {
   position: relative;
   width: 100%;
-  min-height: clamp(640px, 84vh, 820px);
-  padding-top: calc(var(--sts-header-height, 52px) + 5rem);
-  padding-bottom: 6.5rem;
-  margin-bottom: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: radial-gradient(circle at 72% 48%, rgba(255, 255, 255, 0.04) 0%, rgba(5, 5, 6, 0.98) 68%), #050506;
-  border-bottom: 1px solid var(--sts-border, rgba(255, 255, 255, 0.08));
+  height: 100vh;
+  min-height: 680px;
+  isolation: isolate;
   overflow: hidden;
+  background: #050506;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   user-select: none;
 }
 
-.readingPocket {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(5, 5, 6, 0.72) 0%,
-    rgba(5, 5, 6, 0.42) 44%,
-    rgba(5, 5, 6, 0) 75%
-  );
-}
-
-/* 4-Corner Observatory Reticle Brackets */
-.reticleTl,
-.reticleTr,
-.reticleBl,
-.reticleBr {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: rgba(255, 255, 255, 0.16);
-  border-style: solid;
-  pointer-events: none;
-  z-index: 6;
-}
-
-.reticleTl {
-  top: calc(var(--sts-header-height, 52px) + 2.25rem);
-  left: clamp(16px, 3vw, 36px);
-  border-width: 1px 0 0 1px;
-}
-
-.reticleTr {
-  top: calc(var(--sts-header-height, 52px) + 2.25rem);
-  right: clamp(16px, 3vw, 36px);
-  border-width: 1px 1px 0 0;
-}
-
-.reticleBl {
-  bottom: 1.5rem;
-  left: clamp(16px, 3vw, 36px);
-  border-width: 0 0 1px 1px;
-}
-
-.reticleBr {
-  bottom: 1.5rem;
-  right: clamp(16px, 3vw, 36px);
-  border-width: 0 1px 1px 0;
-}
-
-.innerContainer {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-  max-width: var(--sts-max-width, 1280px);
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 32px);
-  pointer-events: auto;
-}
-
-/* Top Navigation Breadcrumb Row */
-.breadcrumbRow {
-  margin-bottom: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
-  text-decoration: none;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.backLink:hover {
-  color: #FFFFFF;
-  transform: translateX(-2px);
-}
-
-.metaCluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.65);
-  letter-spacing: 0.05em;
-  flex-wrap: wrap;
-}
-
-.pillarTag {
-  background: #FFFFFF;
-  color: #080808;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.metaInlineItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-/* Full-Bleed Unconfined 3D Stage (Zero Rectangular Box / Natural Bloom Physics) */
-.heroContentFlow {
-  position: relative;
-  z-index: 5;
-  max-width: 720px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.heroBlended3D {
+.plateCanvasWrap {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
   mix-blend-mode: screen;
 }
 
-@media (max-width: 1024px) {
-  .heroBlended3D {
-    opacity: 0.65;
+/* ========== TECHNICAL FRAME & RULERS ========== */
+.axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.11) 12%,
+    rgba(255, 255, 255, 0.11) 88%,
+    transparent
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  inset: 34px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.frame i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.frame i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.frame i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.frame i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.frame i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.ruler {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.11) 0 1px,
+    transparent 1px 28px
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rulerTop {
+  top: 34px;
+}
+
+.rulerBottom {
+  bottom: 34px;
+  transform: scaleY(-1);
+}
+
+/* ========== SVG OBSERVATORY PLATE ========== */
+.plate {
+  position: absolute;
+  top: 52%;
+  left: 59%;
+  transform: translate(-50%, -50%);
+  width: min(62vmin, 640px);
+  height: min(62vmin, 640px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.plate svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tick {
+  transform-origin: 50% 50%;
+  animation: rotTick 90s linear infinite;
+}
+
+@keyframes rotTick {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@media (max-width: 768px) {
-  .heroChassis {
-    min-height: clamp(540px, 72vh, 680px);
-    padding-top: calc(var(--sts-header-height, 52px) + 3.25rem);
-    padding-bottom: 4.5rem;
-  }
-
-  .heroBlended3D {
-    opacity: 0.35;
-  }
+/* ========== EDITORIAL COPY ========== */
+.copy {
+  position: absolute;
+  z-index: 6;
+  left: clamp(48px, 6vw, 120px);
+  top: clamp(120px, 20vh, 195px);
+  width: min(58vw, 920px);
 }
 
-.eyebrow {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.65);
-  margin-bottom: 1rem;
+.crumb {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 9px;
+  color: #a1a1aa;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 28px;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.eyebrowDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
-  animation: pulseDot 2.2s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.4; }
+.crumb:hover {
+  color: #f4f4f5;
+  transform: translateX(-2px);
 }
 
 .headline {
+  position: relative;
+  z-index: 9;
+  mix-blend-mode: difference;
+  color: #c7c7cc;
   font-family: var(--sts-font-display, sans-serif);
-  font-size: clamp(2.2rem, 3.5vw, 3.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.028em;
-  font-weight: 700;
-  text-wrap: balance;
-  max-width: 22ch;
-  margin: 0 0 1.25rem 0;
-  background: linear-gradient(180deg, #FFFFFF 0%, #E4E4E7 52%, #A1A1AA 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.95);
+  font-size: clamp(36px, 5.2vw, 88px);
+  line-height: 0.96;
+  font-weight: 600;
+  letter-spacing: -0.034em;
+  margin: 0;
 }
 
-.headlineSub {
+.line2 {
   display: block;
-  margin-top: 0.45rem;
-  font-size: clamp(1.15rem, 1.75vw, 1.5rem);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  font-weight: 500;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.58) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  padding-left: 10%;
 }
 
-.standfirst {
-  font-size: 1.12rem;
-  line-height: 1.66;
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0 0 2rem 0;
-  font-weight: 400;
-  max-width: 580px;
+.dek {
+  margin: 28px 0 0 0;
+  max-width: 620px;
+  color: #a1a1aa;
+  font-size: clamp(15px, 1.1vw, 18.5px);
+  line-height: 1.62;
 }
 
-.ctaRow {
+.carve {
+  float: right;
+  width: 52%;
+  height: 250px;
+  shape-outside: circle(60% at 112% 44%);
+  -webkit-shape-outside: circle(60% at 112% 44%);
+  shape-margin: 22px;
+}
+
+.acts {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-  margin-bottom: 2.5rem;
+  margin-top: 38px;
 }
 
-.primaryBtn {
-  background: #FFFFFF;
-  color: #080808;
-  border: 1px solid #FFFFFF;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.8rem 1.35rem;
-  border-radius: 999px;
-  cursor: pointer;
+.goBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  gap: 11px;
+  background: #ffffff;
+  color: #09090b;
+  border: 0;
+  border-radius: 999px;
+  padding: 16px 28px;
+  font-family: var(--sts-font-sans, sans-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.012em;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.05);
 }
 
-.primaryBtn:hover {
+.goBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 26px -6px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 13px rgba(255, 255, 255, 0.07);
 }
 
-.secondaryBtn {
-  background: rgba(255, 255, 255, 0.04);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+/* ========== VERTICAL META RAIL & FIGURE INDEX ========== */
+.rail {
+  position: absolute;
+  right: 46px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  gap: 22px;
   font-family: var(--sts-font-mono, monospace);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 0.8rem 1.3rem;
-  border-radius: 999px;
-  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.17em;
+  color: #52525b;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.rail span {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 9px;
 }
 
-.secondaryBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.45);
-  transform: translateY(-2px);
+.railBar {
+  width: 1px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.11);
 }
 
-/* 3 High-Signal Key Stats */
-.statsStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  width: 100%;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+.indexTag {
+  position: absolute;
+  left: 46px;
+  bottom: 62px;
+  z-index: 8;
+  font-family: var(--sts-font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.17em;
+  color: #52525b;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  pointer-events: none;
 }
 
-@media (max-width: 560px) {
-  .statsStrip {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+.indexBar {
+  width: 46px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1180px) {
+  .heroChassis {
+    height: auto;
+    min-height: 100vh;
+    padding-bottom: 120px;
   }
-}
 
-.statItem {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.statNum {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.statDesc {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.58);
-}
-
-/* ============================================================================
-   Right Column: 3D-Tilted Interactive Mini-CRM Workspace
-   ============================================================================ */
-
-.heroRight {
-  perspective: 1400px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 380px;
-}
-
-.crmWindow3D {
-  width: 100%;
-  max-width: 540px;
-  background: linear-gradient(155deg, #131313 0%, #070707 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  overflow: hidden;
-  transform-style: preserve-3d;
-  transition: transform 0.22s ease-out, box-shadow 0.3s ease;
-  box-shadow:
-    0 34px 72px -20px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  animation: float3D 6.5s ease-in-out infinite;
-}
-
-@keyframes float3D {
-  0%, 100% {
-    margin-top: 0px;
+  .plate {
+    left: 50%;
+    top: 58%;
+    width: min(74vmin, 520px);
+    height: min(74vmin, 520px);
+    opacity: 0.45;
   }
-  50% {
-    margin-top: -7px;
+
+  .copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: calc(100% - 56px);
+    margin: 0 auto;
+    padding-top: calc(var(--sts-header-height, 52px) + 5.5rem);
   }
-}
 
-.crmTopBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1.1rem;
-  background: #0c0c0c;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  gap: 0.75rem;
-}
+  .line2 {
+    padding-left: 0;
+  }
 
-.crmBrand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.crmTabs {
-  display: flex;
-  gap: 0.25rem;
-  background: #050505;
-  padding: 3px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.crmTab {
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.35rem 0.7rem;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.crmTab:hover {
-  color: #FFFFFF;
-}
-
-.crmTabActive {
-  background: #FFFFFF;
-  color: #080808;
-}
-
-.crmBody {
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 270px;
-}
-
-.contactHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.contactName {
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.contactMeta {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.6);
-  margin-top: 0.2rem;
-}
-
-.healthPill {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: #FFFFFF;
-  color: #080808;
-  flex-shrink: 0;
-}
-
-.contactFields {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
-}
-
-.fieldBox {
-  background: #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
-}
-
-.fieldLabel {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.48);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.fieldVal {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  margin-top: 0.15rem;
-}
-
-.activityList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.activityRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #090909;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 6px;
-  padding: 0.55rem 0.8rem;
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.activityTime {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.66rem;
-  color: rgba(255, 255, 255, 0.48);
-}
-
-.dealRow {
-  background: #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 8px;
-  padding: 0.8rem 0.95rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.dealInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.dealTitle {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.dealSub {
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.stageBtn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.35rem 0.7rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.stageBtn:hover {
-  background: #FFFFFF;
-  color: #080808;
-}
-
-/* ============================================================================
-   3D WebGL Observatory Stage (Right Column)
-   ============================================================================ */
-.webglStageCard {
-  position: relative;
-  width: 100%;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.045) 0%, #090909 75%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  padding: 1.25rem 1.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  box-shadow: 0 36px 80px -24px rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(12px);
-}
-
-.webglHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.webglCode {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #FFFFFF;
-  text-transform: uppercase;
-}
-
-.webglSub {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.58);
-}
-
-.webglViewport {
-  width: 100%;
-  height: 330px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 10px;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+  .carve,
+  .rail {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
-  .webglViewport {
-    height: 250px;
+  .frame {
+    inset: 16px;
+  }
+
+  .ruler {
+    left: 40px;
+    right: 40px;
+  }
+
+  .rulerTop {
+    top: 16px;
+  }
+
+  .rulerBottom {
+    bottom: 16px;
+  }
+
+  .axis {
+    top: 22px;
+  }
+
+  .indexTag {
+    left: 28px;
+    bottom: 34px;
   }
 }
 
-.webglFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  padding-top: 0.65rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.webglNodeChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.nodeIndex {
-  font-family: var(--sts-font-mono, monospace);
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.45);
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    animation: none;
+  }
 }
