@@ -588,123 +588,123 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
   'sales-force-automation-pipeline-mechanics': {
     slug: 'sales-force-automation-pipeline-mechanics',
     answerIsland:
-      'Sales Force Automation (SFA) is the revenue state machine inside a CRM that turns inbound buying signals into closed contracts. High-velocity teams replace 1D click-counting lead scores with 2D Fit × Time-Decayed Intent gates, map 6–10 buying committee stakeholders per deal, and automate CPQ pricing approvals—because cutting 10 days from the sales cycle denominator boosts daily revenue velocity by +25% faster than chasing small win-rate gains.',
+      'Sales Force Automation (SFA) is the automated sales engine inside a CRM that helps turn interested visitors into signed customers without manual busywork. High-performing teams replace simple click-counting lead scores with a two-part check (does this company actually match our buyers, and did they act recently?), map all 6–10 decision-makers on a deal, and automate standard quote approvals—because cutting 10 days of internal waiting off a 50-day deal boosts daily sales speed by +25%.',
     keyTakeaways: [
-      'The Denominator Leverage Law: Because Sales Cycle Length sits in the denominator of Pipeline Velocity, cutting a 10-day quoting delay on a 50-day cycle raises daily revenue by +25%—beating a +3% win-rate lift (+15%).',
-      'Why 34%–50%+ of Reps Ignore MQLs: 1D point totals get poisoned by security-bot link clicks and 6-month-old downloads; MQL-to-Opportunity conversion below 10% signals structural false positives.',
-      '2D Fit × Half-Life Decay: Great CRMs separate ICP Fit (A–D) from exponential time-decayed intent so dormant leads drop out of active queues automatically.',
-      '6–10 Stakeholder Reality: Modern B2B deals stall when reps single-thread one champion instead of mapping Finance, Legal, and Security inside a Buying Committee Graph.',
-      'Automated CPQ Policy Gates: Pre-approved discount bands eliminate 10–12 day email approval bottlenecks without sacrificing margin governance.'
+      'Why Cutting Waiting Time Wins: Because daily sales speed divides by how many days a deal takes, removing a 10-day quote approval delay on a 50-day deal boosts daily revenue speed by +25%—beating a +3% win-rate bump (+15%).',
+      'Why 34%–50%+ of Reps Ignore Lead Lists: Simple point-counting gets fooled by automated email security bots and 6-month-old PDF downloads; if fewer than 10% of "sales-ready" leads turn into real deals, the scoring rules are broken.',
+      'Fit + Fading Scores: Smart CRMs check whether a lead matches your ideal customer separately from their recent clicks—and slowly fade old points away so cold leads drop out of the queue automatically.',
+      'Mapping 6–10 Decision-Makers: Big B2B deals stall when a rep only talks to one friendly contact instead of tracking the budget owner, IT security, and legal team on one deal map.',
+      'Instant Quote Guardrails: Pre-approved discount rules let standard quotes clear in under a second instead of sitting in Finance email threads for two weeks.'
     ],
     sections: [
       {
         badge: 'Part 01',
-        title: 'The Pipeline Velocity Equation & The Denominator Leverage Law',
+        title: 'The Pipeline Velocity Equation: How Daily Sales Speed Works',
         content: [
-          'Most revenue teams track raw pipeline coverage ("we have 3x quota in open deals") and still miss their quarterly forecast. As [Gartner sales force automation research](https://www.gartner.com/en/topics/sales-force-automation) highlights, fewer than half of sales leaders have high confidence in forecast accuracy because raw volume hides deal stagnation.',
-          'Inside a well-architected [enterprise CRM](/articles/how-enterprise-crm-works), Sales Force Automation (SFA) optimizes a single governing equation—**Pipeline Velocity**—which measures exact revenue generated per day across your funnel. Across B2B SaaS benchmarks ($13k–$15k ACV, 19%–21% win rate, 46–75 day cycles), healthy velocity runs between $743 and $1,850+ per day.'
+          'Most sales teams count total open deals ("we have 3x our target in the pipeline") and still miss their quarterly numbers. As [Gartner sales force automation research](https://www.gartner.com/en/topics/sales-force-automation) highlights, fewer than half of sales leaders trust their own forecasts because raw deal totals hide deals that are quietly stuck.',
+          'Inside a well-built [enterprise CRM](/articles/how-enterprise-crm-works), Sales Force Automation (SFA) focuses on one clear metric—**Pipeline Velocity**—which tells you how much revenue your team generates per day. Across typical software companies ($13k–$15k average deal size, 19%–21% win rate, 46–75 day sales cycle), healthy velocity runs between $743 and $1,850+ per day.'
         ],
         formula: {
-          expression: 'Pipeline Velocity ($/day) = (Qualified Opps × Avg Deal Size × Win Rate) ÷ Sales Cycle Length (Days)',
-          explanation: 'The Denominator Leverage Law: Sales Cycle Length sits in the denominator. Shaving 10 days of internal quoting or handoff drag off a 50-day cycle lifts daily velocity by +25% immediately—whereas grinding out +3% win rate on a 20% baseline yields +15%.'
+          expression: 'Pipeline Velocity ($/day) = (Qualified Deals × Average Deal Size × Win Rate) ÷ Sales Cycle Length (Days)',
+          explanation: 'In plain English: multiply your real deals, average price, and win rate, then divide by how many days deals take to close. Shaving 10 days of quote waiting off a 50-day cycle lifts daily revenue speed by +25% right away.'
         },
         callout: {
           type: 'note',
-          title: 'Weekly Velocity Tracking Outperforms Quarterly Reviews',
-          text: 'Benchmarks show organizations that monitor stage-by-stage cycle velocity weekly or monthly grow revenue significantly faster than teams that audit pipeline health only at quarter-end.'
+          title: 'Weekly Speed Checks Beat End-of-Quarter Scrambles',
+          text: 'Benchmarks show teams that check deal speed every week or month grow revenue noticeably faster than teams that only review their pipeline at the end of the quarter.'
         }
       },
       {
         badge: 'Part 02',
-        title: 'Why 34%–50%+ of Reps Ignore MQLs (1D Vanity Scores vs. 2D Half-Life Decay)',
+        title: 'Why 34%–50%+ of Reps Ignore Lead Scores (And How Fading Scores Fix It)',
         content: [
-          'Roughly 77% of companies using lead scoring report higher ROI, yet 34% to over 50% of sales reps completely ignore their Marketing Qualified Lead (MQL) queues. The culprit is 1D vanity scoring: adding raw points for email opens, blog visits, and whitepaper downloads with zero time decay.',
-          'Without [clean CRM identity resolution](/articles/cdp-identity-resolution-crm) and exponential decay, corporate security scanners clicking links in 2 seconds or a student who downloaded an ebook six months ago easily cross 100 points. When MQL-to-Opportunity conversion drops below 10%, reps abandon the queue. Instead, modern teams use [2D Fit × Engagement scoring](https://www.hubspot.com/products/marketing/lead-scoring) paired with half-life decay.'
+          'Roughly 77% of companies using lead scoring report better results, yet 34% to over 50% of sales reps completely ignore their Marketing Qualified Lead (MQL—leads marked "ready for sales") queues. The reason is simple point-counting: adding points for every email open, blog visit, and PDF download forever.',
+          'Without [clean CRM identity resolution](/articles/cdp-identity-resolution-crm) and point fading, a company email security scanner clicking links in 2 seconds—or a college student who downloaded a guide six months ago—can cross 100 points. When fewer than 10% of those leads turn into real opportunities, reps stop trusting the list. Instead, modern teams use a [two-part Fit + Activity score](https://www.hubspot.com/products/marketing/lead-scoring) where old activity points fade away over time.'
         ],
         table: {
-          headers: ['Scoring Architecture', 'How Intent Is Calculated', 'False Positive Risk', 'Rep Queue Trust'],
+          headers: ['Scoring Method', 'How It Grades Leads', 'False Alarm Risk', 'Do Reps Trust It?'],
           rows: [
             [
-              '1D Vanity Points',
-              'Sum of all historical clicks, opens, and PDF downloads forever.',
-              'Very High (Security bots & 6-month-old zombies hit MQL).',
-              'Low — 34%–50%+ of reps bypass the MQL queue.'
+              'Simple Point-Counting',
+              'Adds up every historical click, email open, and PDF download forever.',
+              'Very High (Security bots & 6-month-old leads look "hot").',
+              'Low — 34%–50%+ of reps ignore the queue.'
             ],
             [
-              '2D Fit + Static Threshold',
-              'Grades ICP Fit (A–D) separately from behavioral engagement.',
-              'Medium (Blocks students, but stale Grade-A leads linger).',
-              'Moderate — good fit, uneven timing.'
+              'Fit + Activity (No Fading)',
+              'Checks if the company matches your buyers separately from clicks.',
+              'Medium (Blocks students, but old good-fit leads linger).',
+              'Moderate — right companies, wrong timing.'
             ],
             [
-              '2D Fit × Half-Life Decay',
-              'Intent(t) = Intent_0 × 0.5^(Days / 14) gated by Grade A/B Fit.',
-              'Low — dormant leads decay automatically; bots filtered.',
-              'High — 20%+ MQL-to-Opportunity conversion.'
+              'Fit × Fading Intent',
+              'Halves old activity points every 14 days and requires a Grade A or B company fit.',
+              'Low — inactive leads fade out automatically; bots filtered.',
+              'High — 20%+ of leads convert into real deals.'
             ]
           ]
         }
       },
       {
         badge: 'Part 03',
-        title: 'Mapping 6–10 Buyers: Buying-Committee Graphs & Stage-Exit Gates',
+        title: 'Mapping 6–10 Buyers: Why Single-Contact Deals Stall',
         content: [
-          'According to [Salesforce State of Sales research](https://www.salesforce.com/resources/research-reports/state-of-sales/), modern B2B buying committees routinely involve 6 to 10 decision-makers across Finance, Legal, IT Security, and Operations—while reps lose massive selling hours to disconnected systems and manual deal administration.',
-          'Tracking a deal through a single "Primary Contact" guarantees late-stage surprises. High-performing SFA engines model every Opportunity as a multi-threaded **Buying Committee Graph** with mandatory Stage-Exit Gates: a deal cannot advance from Evaluation to Negotiation until Security and Economic Buyer nodes are verified.'
+          'According to [Salesforce State of Sales research](https://www.salesforce.com/resources/research-reports/state-of-sales/), a typical B2B purchase now involves 6 to 10 decision-makers across Finance, Legal, IT Security, and Operations—while reps lose hours every week to disconnected tools and manual deal updates.',
+          'Tracking a big deal through just one friendly contact guarantees last-minute surprises. Smart CRMs map every deal as a **Buying Committee Checklist** with clear stage rules: a deal cannot move to final contract negotiation until Security and Budget approval steps are accounted for.'
         ],
         codeBlock: {
           language: 'json',
-          title: 'Enterprise Opportunity State Machine & Buying Committee Gate',
+          title: 'Example: Deal Stage Checklist & Buying Committee Map',
           code: `{
-  "opportunity_id": "opp_8821_acmeglobal",
-  "stage": "Evaluation -> Security & Legal Gate",
-  "fit_grade": "A",
-  "decayed_intent_score": 88.4,
+  "deal_id": "opp_8821_acmeglobal",
+  "stage": "Evaluation -> Waiting on Security & Legal",
+  "company_fit_grade": "A",
+  "recent_intent_score": 88.4,
   "buying_committee": [
-    { "role": "Champion", "contact": "Maya Lin (VP Ops)", "verified": true },
-    { "role": "Economic Buyer", "contact": "David Chen (CFO)", "verified": true },
-    { "role": "Security Reviewer", "contact": "CISO Team", "verified": false }
+    { "role": "Main Champion", "contact": "Maya Lin (VP Ops)", "approved": true },
+    { "role": "Budget Owner", "contact": "David Chen (CFO)", "approved": true },
+    { "role": "Security Reviewer", "contact": "IT Security Team", "approved": false }
   ],
-  "stage_exit_gate": {
-    "can_advance_to_commit": false,
-    "blocking_reason": "Missing Security Reviewer sign-off + MSA redline"
+  "stage_gate_check": {
+    "ready_for_final_commit": false,
+    "blocked_by": "Waiting for IT Security sign-off and legal contract edits"
   }
 }`
         }
       },
       {
         badge: 'Part 04',
-        title: 'Eliminating CPQ Quoting Lag with Automated Policy Gates',
+        title: 'Ending Quote Delays with Automated Pricing Rules (CPQ)',
         content: [
-          'Even when a buying committee is aligned, internal Configure, Price, Quote (CPQ) delays routinely add 10–14 days to the end of a sales cycle. Reps wait on Finance email threads to approve a standard 15% multi-year discount or manually fix SKU pricing errors.',
-          'Replacing ad-hoc email approvals with deterministic **CPQ Policy Gates**—and letting [governed AI agents inside the CRM](/articles/agentic-ai-in-crm-explained) assemble compliant quotes within pre-approved VP margin bands—cuts approval latency from days to seconds while preserving full audit trails.'
+          'Even when all buyers agree to move forward, internal Configure, Price, Quote (CPQ) delays routinely add 10–14 days to the end of a deal. Reps wait on Finance email threads to approve a routine 15% discount or fix manual pricing typos.',
+          'Replacing email back-and-forth with clear **Pricing Guardrails**—and letting [governed AI agents inside the CRM](/articles/agentic-ai-in-crm-explained) build accurate quotes within pre-approved discount limits—cuts quote approval time from days to seconds.'
         ],
         subsections: [
           {
-            title: '1. Pre-Approved Margin Guardrails',
+            title: '1. Pre-Approved Discount Rules',
             content: [
-              'Quotes within policy (e.g., <= 18% discount on 24-month terms) auto-approve in under a second; only out-of-band exceptions escalate to Finance.'
+              'Quotes inside normal limits (such as up to 18% off on a 2-year plan) approve automatically in under a second; only unusual discounts go to Finance for review.'
             ]
           },
           {
-            title: '2. Idempotent Quote-to-Contract Locks',
+            title: '2. Locked Final Price Snapshots',
             content: [
-              'Once a buyer signs an order form, the SFA locks the SKU snapshot and price schedule so downstream ERP invoicing matches the exact closed deal.'
+              'Once a customer signs an order form, the CRM locks the exact product list and price schedule so billing invoices match the signed deal with zero manual re-typing.'
             ]
           }
         ]
       },
       {
         badge: 'Part 05',
-        title: 'Fixing Handoff Friction Across Marketing, SDRs, and AEs',
+        title: 'Fixing Handoff Friction Between Marketing and Sales',
         content: [
-          'As [Forrester revenue operations research](https://www.forrester.com/bold/) emphasizes, pipeline velocity rarely stalls from a shortage of top-of-funnel leads—it stalls from process friction at the Marketing-to-SDR-to-AE handoff.',
-          'Eliminating manual field entry, auto-routing high-fit decayed-intent alerts in under 60 seconds, and enforcing clean stage definitions turn the CRM from a reporting chore into an acceleration engine for frontline reps.'
+          'As [Forrester revenue operations research](https://www.forrester.com/bold/) emphasizes, sales speed rarely slows down because marketing lacks leads—it slows down because leads get stuck between Marketing, Sales Development Reps (SDRs), and Account Executives.',
+          'Removing manual data entry, routing genuinely active buyers in under 60 seconds, and keeping deal stages simple turns the CRM from a chore into a tool reps actually want to use.'
         ],
         callout: {
           type: 'warning',
-          title: 'Never Tie Rep Commissions to "Activity Volume" Inside the CRM',
-          text: 'Forcing reps to log 30+ fields or hit arbitrary call-logging quotas produces garbage data and hidden spreadsheets. Automate email/calendar capture and measure true stage-to-stage velocity instead.'
+          title: 'Never Judge Reps by How Many Fields They Fill Out',
+          text: 'Forcing reps to fill out 30+ fields or hit arbitrary call-logging quotas creates fake notes and hidden spreadsheets. Auto-log emails and calendar meetings, and track real deal speed instead.'
         }
       }
     ],

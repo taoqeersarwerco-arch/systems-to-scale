@@ -24,22 +24,22 @@ const SCENARIOS: Record<ScenarioId, PipelineScenario> = {
   },
   committee: {
     label: '8-Buyer Enterprise Committee',
-    subtitle: 'Champion engaged, Security & Finance awaiting architecture + MSA review',
+    subtitle: 'Main champion engaged, IT Security & Finance still need to approve',
     signals: [
-      { field: 'Account Fit', value: 'Grade A ($48,000 ACV · Series C)' },
-      { field: 'Stakeholders Linked', value: '3 / 8 mapped (Missing CFO & CISO)' },
-      { field: 'Pricing Page Visits', value: '5 sessions in last 48 hours' },
-      { field: 'Stage Gate Check', value: 'Blocked until Security Sign-Off' }
+      { field: 'Company Fit', value: 'Grade A ($48,000/yr · 250-Person Team)' },
+      { field: 'Approvers Mapped', value: '3 / 8 mapped (Missing CFO & IT Security)' },
+      { field: 'Pricing Page Visits', value: '5 visits in last 48 hours' },
+      { field: 'Stage Check', value: 'Paused until Security Sign-Off' }
     ]
   },
   cpq_lag: {
-    label: 'Quarter-End CPQ Discount Bottleneck',
-    subtitle: '15% custom seat discount waiting in manual Finance email thread',
+    label: 'Quarter-End Quote Approval Delay',
+    subtitle: '15% custom seat discount stuck in manual Finance email thread',
     signals: [
-      { field: 'Deal Value (ACV)', value: '$64,000/yr · 120 seats' },
-      { field: 'Requested Discount', value: '15% (Within 20% VP Policy Band)' },
-      { field: 'Baseline Cycle', value: '50 days (12 days stuck in approvals)' },
-      { field: 'Velocity Impact', value: 'Cycle denominator drag: -24%' }
+      { field: 'Deal Value', value: '$64,000/yr · 120 seats' },
+      { field: 'Requested Discount', value: '15% (Within 20% Allowed Limit)' },
+      { field: 'Normal Deal Time', value: '50 days (12 days stuck waiting)' },
+      { field: 'Speed Impact', value: 'Waiting delay slows sales by -24%' }
     ]
   }
 };
@@ -240,13 +240,13 @@ export const SfaPipelineSandbox: React.FC = () => {
           <div className={styles.toggleTop}>
             <span className={styles.toggleTitle}>1. Lead Scoring Engine</span>
             <span className={`${styles.pill} ${matrixScoringOn ? styles.pillOn : styles.pillOff}`}>
-              {matrixScoringOn ? '2D DECAY ON' : '1D VANITY'}
+              {matrixScoringOn ? 'FIT + FADING ON' : 'SIMPLE POINTS'}
             </span>
           </div>
           <span className={styles.toggleDesc}>
             {matrixScoringOn
-              ? 'Separates ICP Fit (A–D) from exponential half-life decayed intent—blocking bot clicks and stale leads.'
-              : 'Adds raw points for every click and download with zero decay—causing false MQL inflation.'}
+              ? 'Checks company fit separately from clicks and fades old points over time—blocking bots and stale leads.'
+              : 'Adds raw points for every click and download with zero fading—causing false MQL alarms.'}
           </span>
         </button>
 
@@ -256,15 +256,15 @@ export const SfaPipelineSandbox: React.FC = () => {
           onClick={() => setAutoCpqGateOn((v) => !v)}
         >
           <div className={styles.toggleTop}>
-            <span className={styles.toggleTitle}>2. CPQ Approval Policy Gate</span>
+            <span className={styles.toggleTitle}>2. Quote Approval Rules (CPQ)</span>
             <span className={`${styles.pill} ${autoCpqGateOn ? styles.pillOn : styles.pillOff}`}>
-              {autoCpqGateOn ? 'AUTO GUARDRAIL' : 'MANUAL 12D LAG'}
+              {autoCpqGateOn ? 'AUTO RULES ON' : 'MANUAL 12D WAIT'}
             </span>
           </div>
           <span className={styles.toggleDesc}>
             {autoCpqGateOn
-              ? 'Auto-approves quotes inside VP margin bands in <1s, compressing the sales cycle denominator.'
-              : 'Routes every custom quote through manual email threads, adding 10–12 days of cycle drag.'}
+              ? 'Auto-approves quotes inside pre-set discount limits in <1s, cutting days off the sales cycle.'
+              : 'Routes every custom quote through manual email threads, adding 10–12 days of waiting.'}
           </span>
         </button>
       </div>

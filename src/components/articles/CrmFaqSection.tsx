@@ -142,37 +142,37 @@ export const SFA_PIPELINE_FAQ_ITEMS: FaqItem[] = [
     category: 'Architecture',
     question: 'What is Sales Force Automation (SFA) inside a CRM?',
     answer:
-      'Sales Force Automation (SFA) is the operational state machine inside a CRM that automates lead scoring, opportunity stage transitions, buying-committee tracking, and CPQ quote approvals so deals progress predictably from inbound signal to closed revenue.'
+      'Sales Force Automation (SFA) is the built-in sales engine inside a CRM that automates lead scoring, deal stage updates, stakeholder tracking, and price quote approvals so deals move smoothly from first interest to a signed contract.'
   },
   {
     category: 'Data & Sync',
     question: 'How is CRM pipeline velocity calculated, and what lever matters most?',
     answer:
-      'Pipeline Velocity equals (Qualified Opportunities × Average Deal Size × Win Rate) ÷ Sales Cycle Length in Days. Because Sales Cycle Length sits in the denominator, removing 10 days of internal quoting or handoff delay on a 50-day cycle boosts daily revenue velocity by +25% immediately.'
+      'Pipeline Velocity equals (Qualified Deals × Average Deal Size × Win Rate) divided by Sales Cycle Length in Days. Because deal speed divides by the number of days a deal takes, removing 10 days of quote waiting on a 50-day deal boosts daily revenue speed by +25% immediately.'
   },
   {
     category: 'Data & Sync',
     question: 'Why do over a third of sales reps ignore MQL lead scores?',
     answer:
-      'Reps abandon MQL queues when 1D vanity scoring awards points for bot link clicks or 6-month-old ebook downloads with zero time decay. Separating ICP Fit (Grade A–D) from exponential half-life decayed intent eliminates false positives and restores rep trust.'
+      'Reps stop trusting lead queues when simple point-counting gives high scores to automated email security bots or 6-month-old PDF downloads. Checking company fit separately from recent clicks—and fading old points over time—stops false alarms.'
   },
   {
     category: 'Architecture',
-    question: 'What is a Buying Committee Graph in enterprise SFA?',
+    question: 'Why do modern CRMs map a whole buying committee instead of one contact?',
     answer:
-      'Because modern B2B deals involve 6 to 10 decision-makers across Finance, Legal, Security, and Operations, a Buying Committee Graph maps each required stakeholder role directly onto the Opportunity and enforces Stage-Exit Gates before a deal can advance to Commit.'
+      'Because a typical B2B purchase now involves 6 to 10 decision-makers across Finance, Legal, IT Security, and Operations, mapping every required approver on the deal prevents last-minute surprises right before closing.'
   },
   {
     category: 'AI & Rollout',
-    question: 'How do automated CPQ policy gates accelerate deal velocity?',
+    question: 'How do automated CPQ quote rules speed up closing?',
     answer:
-      'Automated CPQ policy gates validate custom pricing and discounts against pre-approved VP margin rules in under a second—eliminating 10 to 12 days of manual Finance email approvals while keeping out-of-band exceptions routed to human reviewers.'
+      'Configure, Price, Quote (CPQ) rules check discounts against pre-approved company limits in under a second—eliminating 10 to 12 days of manual Finance email approvals while still flagging unusual discounts for a human manager.'
   },
   {
     category: 'AI & Rollout',
-    question: 'What MQL-to-Opportunity conversion rate indicates a healthy scoring model?',
+    question: 'What lead-to-deal conversion rate indicates a healthy scoring model?',
     answer:
-      'While average B2B lead-to-opportunity conversion sits between 10% and 30%, dropping below 10% is a mathematical signal that your scoring threshold is too low or inflated by vanity metrics and missing time decay.'
+      'While average B2B lead-to-opportunity conversion sits between 10% and 30%, dropping below 10% is a clear sign that your scoring threshold is too loose or inflated by old, inactive clicks.'
   }
 ];
 

@@ -360,7 +360,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
     type: 'Cluster',
     focusKeyword: 'sales force automation pipeline velocity',
     status: 'published',
-    standfirst: 'Algorithmic 2D lead scoring with exponential time decay, multi-stakeholder buying committee graphs, automated CPQ policy gates, and the denominator math behind pipeline velocity.',
+    standfirst: 'Two-part lead scoring with time-fading intent, buying-committee deal maps, automated quote approval rules, and the math behind faster sales velocity.',
     beginnerStandfirst: 'How modern CRMs score leads without false alarms, map 6–10 decision-makers per deal, and remove quoting bottlenecks to accelerate daily revenue velocity.',
     focusQuestion: 'What mathematical models and state machine transitions govern the progression from inbound buying signal to recognized revenue?',
     publishDate: 'Dec 02, 2026',
