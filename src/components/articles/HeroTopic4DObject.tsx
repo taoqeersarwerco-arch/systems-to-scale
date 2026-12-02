@@ -8,9 +8,33 @@ export interface HeroTopic4DObjectProps {
 }
 
 /**
- * Renders a complete, volumetric, monochromatic 3D architectural object
- * inside its own orbital ecosystem (solid shaded core, beveled rings,
- * orbiting satellites, and ambient particle field) driven by ScrollTrigger + pointer.
+ * Custom 3D Lemniscate / Infinity Curve with smooth Z-depth weave
+ * so both loops cross cleanly in 3D space without flat self-intersection.
+ */
+class InfinityLoopCurve extends THREE.Curve<THREE.Vector3> {
+  private scale: number;
+  private depthOffset: number;
+
+  constructor(scale = 1.9, depthOffset = 0) {
+    super();
+    this.scale = scale;
+    this.depthOffset = depthOffset;
+  }
+
+  getPoint(t: number, optionalTarget = new THREE.Vector3()): THREE.Vector3 {
+    const a = t * Math.PI * 2;
+    const x = this.scale * Math.sin(a);
+    const y = this.scale * 0.52 * Math.sin(2 * a);
+    const z = (this.scale * 0.34 + this.depthOffset) * Math.cos(a);
+    return optionalTarget.set(x, y, z);
+  }
+}
+
+/**
+ * Renders a complete, volumetric, monochromatic 3D Infinity ecosystem
+ * (solid sculpted infinity ribbon, platinum tracer loop, orbital rings,
+ * orbiting satellites, and ambient particle field) rotating across X, Y, and Z
+ * axes as the user scrolls with Lenis + GSAP ScrollTrigger.
  */
 export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
   topicSlug,
@@ -28,55 +52,54 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.25, 7.6);
+    camera.position.set(0, 0.15, 7.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.2;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Studio monochromatic lighting rig for volumetric depth
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    // Studio monochromatic lighting rig for crisp metallic & obsidian highlights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.48);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd4d4d8, 1.5);
+    const rimLight = new THREE.DirectionalLight(0xe4e4e7, 1.7);
     rimLight.position.set(-5, -3, -4);
     scene.add(rimLight);
 
-    const topSpot = new THREE.PointLight(0xffffff, 2.2, 18);
+    const topSpot = new THREE.PointLight(0xffffff, 2.4, 20);
     topSpot.position.set(0, 4, 3);
     scene.add(topSpot);
 
     const ecosystem = new THREE.Group();
     scene.add(ecosystem);
 
-    // Shared monochromatic physical materials (obsidian core + brushed platinum)
+    // Smooth monochromatic physical materials
     const obsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x161618,
-      metalness: 0.78,
-      roughness: 0.24,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.15,
-      flatShading: true
+      color: 0x18181b,
+      metalness: 0.82,
+      roughness: 0.18,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12
     });
 
     const platinumMat = new THREE.MeshStandardMaterial({
-      color: 0xe4e4e7,
-      metalness: 0.88,
-      roughness: 0.22
+      color: 0xf4f4f5,
+      metalness: 0.9,
+      roughness: 0.18
     });
 
     const subtleSilverMat = new THREE.MeshStandardMaterial({
       color: 0x71717a,
-      metalness: 0.75,
-      roughness: 0.32
+      metalness: 0.78,
+      roughness: 0.28
     });
 
     const disposables: Array<{ dispose: () => void }> = [
@@ -85,81 +108,78 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
       subtleSilverMat
     ];
 
-    // 1. Central Volumetric Core (distinct complete geometry per topic)
-    let coreMesh: THREE.Mesh;
-    let innerHaloMesh: THREE.Mesh | null = null;
+    // 1. Central Volumetric Infinity Sculpture (or topic-specific twist)
+    const infinityGroup = new THREE.Group();
+    ecosystem.add(infinityGroup);
+
+    const primaryCurve = new InfinityLoopCurve(1.85, 0);
+    const tracerCurve = new InfinityLoopCurve(1.92, 0.14);
 
     if (topicSlug === 'ai-automation' || topicSlug === 'e-commerce') {
-      const knotGeo = new THREE.TorusKnotGeometry(1.05, 0.3, 140, 24, 2, 3);
+      // Interlocked trefoil-infinity hybrid for automation & commerce
+      const knotGeo = new THREE.TorusKnotGeometry(1.12, 0.26, 180, 28, 2, 3);
       disposables.push(knotGeo);
-      coreMesh = new THREE.Mesh(knotGeo, obsidianMat);
-      ecosystem.add(coreMesh);
-    } else if (topicSlug === 'marketing-ads' || topicSlug === 'web-design') {
-      const octGeo = new THREE.OctahedronGeometry(1.35, 1);
-      disposables.push(octGeo);
-      coreMesh = new THREE.Mesh(octGeo, obsidianMat);
-      ecosystem.add(coreMesh);
-    } else {
-      // Customer Service / CRM: Complete faceted Icosahedron Core + inner platinum octahedron shell
-      const icoGeo = new THREE.IcosahedronGeometry(1.18, 1);
-      disposables.push(icoGeo);
-      coreMesh = new THREE.Mesh(icoGeo, obsidianMat);
-      ecosystem.add(coreMesh);
+      const knotMesh = new THREE.Mesh(knotGeo, obsidianMat);
+      infinityGroup.add(knotMesh);
 
-      const shellGeo = new THREE.DodecahedronGeometry(1.26, 0);
-      const shellMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        metalness: 0.3,
-        roughness: 0.1,
-        transmission: 0.35,
-        transparent: true,
-        opacity: 0.22,
-        flatShading: true
-      });
-      disposables.push(shellGeo, shellMat);
-      innerHaloMesh = new THREE.Mesh(shellGeo, shellMat);
-      ecosystem.add(innerHaloMesh);
+      const tracerGeo = new THREE.TubeGeometry(tracerCurve, 180, 0.028, 16, true);
+      disposables.push(tracerGeo);
+      const tracerMesh = new THREE.Mesh(tracerGeo, platinumMat);
+      infinityGroup.add(tracerMesh);
+    } else {
+      // Sculpted 3D Infinity Loop + Platinum Parallel Tracer Ribbon
+      const infinityGeo = new THREE.TubeGeometry(primaryCurve, 220, 0.24, 32, true);
+      const tracerGeo = new THREE.TubeGeometry(tracerCurve, 220, 0.032, 16, true);
+      disposables.push(infinityGeo, tracerGeo);
+
+      const infinityMesh = new THREE.Mesh(infinityGeo, obsidianMat);
+      const tracerMesh = new THREE.Mesh(tracerGeo, platinumMat);
+      infinityGroup.add(infinityMesh);
+      infinityGroup.add(tracerMesh);
     }
 
-    // 2. Complete Solid Orbital Rings (Ecosystem Layers)
-    const ring1Geo = new THREE.TorusGeometry(1.88, 0.032, 20, 100);
-    const ring2Geo = new THREE.TorusGeometry(2.35, 0.022, 18, 110);
-    const ring3Geo = new THREE.TorusGeometry(2.75, 0.015, 16, 120);
-    disposables.push(ring1Geo, ring2Geo, ring3Geo);
+    // 2. Ecosystem Orbital Rings
+    const ring1Geo = new THREE.TorusGeometry(2.38, 0.022, 18, 110);
+    const ring2Geo = new THREE.TorusGeometry(2.78, 0.014, 16, 120);
+    disposables.push(ring1Geo, ring2Geo);
 
     const ring1 = new THREE.Mesh(ring1Geo, platinumMat);
-    ring1.rotation.x = Math.PI / 2.5;
+    ring1.rotation.x = Math.PI / 2.6;
     ring1.rotation.y = 0.35;
     ecosystem.add(ring1);
 
     const ring2 = new THREE.Mesh(ring2Geo, subtleSilverMat);
-    ring2.rotation.x = -Math.PI / 3.2;
-    ring2.rotation.y = -0.5;
+    ring2.rotation.x = -Math.PI / 3.1;
+    ring2.rotation.y = -0.45;
     ecosystem.add(ring2);
 
-    const ring3 = new THREE.Mesh(ring3Geo, subtleSilverMat);
-    ring3.rotation.x = Math.PI / 5;
-    ring3.rotation.y = 0.85;
-    ecosystem.add(ring3);
-
-    // 3. Orbiting Solid Satellites (Moons / Signal Capsules)
-    const satelliteGeo = new THREE.SphereGeometry(0.11, 20, 20);
-    const smallSatGeo = new THREE.SphereGeometry(0.065, 16, 16);
+    // 3. Orbiting Satellites gliding along both the Infinity path & outer rings
+    const satelliteGeo = new THREE.SphereGeometry(0.1, 20, 20);
+    const smallSatGeo = new THREE.SphereGeometry(0.062, 16, 16);
     disposables.push(satelliteGeo, smallSatGeo);
 
-    const satellites: Array<{ mesh: THREE.Mesh; radius: number; speed: number; tilt: number; phase: number }> = [
-      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 1.88, speed: 0.7, tilt: Math.PI / 2.5, phase: 0 },
-      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 2.35, speed: -0.52, tilt: -Math.PI / 3.2, phase: 2.1 },
-      { mesh: new THREE.Mesh(smallSatGeo, platinumMat), radius: 2.75, speed: 0.42, tilt: Math.PI / 5, phase: 4.2 },
-      { mesh: new THREE.Mesh(smallSatGeo, subtleSilverMat), radius: 2.1, speed: -0.65, tilt: 0.4, phase: 1.1 }
-    ];
-    satellites.forEach((s) => ecosystem.add(s.mesh));
+    const infinitySat1 = new THREE.Mesh(satelliteGeo, platinumMat);
+    const infinitySat2 = new THREE.Mesh(smallSatGeo, platinumMat);
+    infinityGroup.add(infinitySat1);
+    infinityGroup.add(infinitySat2);
 
-    // 4. Ambient 3D Particle Ecosystem (Dust / Starfield around the object)
+    const outerSatellites: Array<{
+      mesh: THREE.Mesh;
+      radius: number;
+      speed: number;
+      tilt: number;
+      phase: number;
+    }> = [
+      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 2.38, speed: 0.65, tilt: Math.PI / 2.6, phase: 0 },
+      { mesh: new THREE.Mesh(smallSatGeo, subtleSilverMat), radius: 2.78, speed: -0.48, tilt: -Math.PI / 3.1, phase: 2.2 }
+    ];
+    outerSatellites.forEach((s) => ecosystem.add(s.mesh));
+
+    // 4. Ambient 3D Particle Ecosystem
     const particleCount = 140;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      const r = 1.6 + Math.random() * 2.2;
+      const r = 1.75 + Math.random() * 2.2;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -190,21 +210,22 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
         time += 0.007;
       }
 
-      // Volumetric core + shell rotation driven by time + GSAP ScrollTrigger progress
-      coreMesh.rotation.y = time * 0.45 + scroll * Math.PI * 1.4;
-      coreMesh.rotation.x = time * 0.25 + scroll * Math.PI * 0.6;
-      if (innerHaloMesh) {
-        innerHaloMesh.rotation.y = -time * 0.35 - scroll * Math.PI;
-        innerHaloMesh.rotation.z = time * 0.2;
-      }
+      // Multi-axis X, Y, Z rotation driven smoothly by scroll + time
+      infinityGroup.rotation.y = time * 0.35 + scroll * Math.PI * 1.85;
+      infinityGroup.rotation.x = Math.sin(time * 0.45) * 0.22 + scroll * Math.PI * 1.15;
+      infinityGroup.rotation.z = Math.cos(time * 0.3) * 0.14 + scroll * Math.PI * 0.65;
 
-      // Orbital rings precession
-      ring1.rotation.z = time * 0.28 + scroll * 1.2;
-      ring2.rotation.z = -time * 0.22 - scroll * 0.9;
-      ring3.rotation.z = time * 0.16 + scroll * 0.6;
+      // Glide satellites directly along the 3D infinity trajectory
+      const t1 = (time * 0.14 + scroll * 0.85) % 1;
+      const t2 = (t1 + 0.5) % 1;
+      infinitySat1.position.copy(tracerCurve.getPointAt(t1));
+      infinitySat2.position.copy(tracerCurve.getPointAt(t2));
 
-      // Orbiting satellites
-      satellites.forEach((s) => {
+      // Counter-rotating ecosystem rings
+      ring1.rotation.z = time * 0.26 + scroll * 1.3;
+      ring2.rotation.z = -time * 0.2 - scroll * 0.95;
+
+      outerSatellites.forEach((s) => {
         const a = s.phase + time * s.speed + scroll * s.speed * 2.2;
         s.mesh.position.set(
           Math.cos(a) * s.radius,
@@ -213,12 +234,12 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
         );
       });
 
-      particles.rotation.y = time * 0.08 + scroll * 0.5;
-      particles.rotation.x = scroll * 0.25;
+      particles.rotation.y = time * 0.08 + scroll * 0.6;
+      particles.rotation.x = scroll * 0.35;
 
       // Smooth pointer parallax on the entire ecosystem
-      const targetY = pointerRef.current.x * 0.32;
-      const targetX = -pointerRef.current.y * 0.22;
+      const targetY = pointerRef.current.x * 0.34;
+      const targetX = -pointerRef.current.y * 0.24;
       ecosystem.rotation.y += (targetY - ecosystem.rotation.y) * 0.06;
       ecosystem.rotation.x += (targetX - ecosystem.rotation.x) * 0.06;
 
