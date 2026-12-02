@@ -10,7 +10,7 @@ import { ArticleHeroChassis } from '../components/articles/ArticleHeroChassis';
 import { ArticleExecutiveCockpit } from '../components/articles/ArticleExecutiveCockpit';
 import { CrmArchitectureTopology } from '../components/articles/CrmArchitectureTopology';
 import { CrmFailureModesExplorer } from '../components/articles/CrmFailureModesExplorer';
-import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS, CDP_IDENTITY_FAQ_ITEMS, SFA_PIPELINE_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
+import { CrmFaqSection, CRM_FAQ_ITEMS, AGENTIC_CRM_FAQ_ITEMS, CDP_IDENTITY_FAQ_ITEMS, SFA_PIPELINE_FAQ_ITEMS, SERVICE_DESK_FAQ_ITEMS } from '../components/articles/CrmFaqSection';
 import { ArticleReadingHud } from '../components/articles/ArticleReadingHud';
 import { HeroDistortionCanvas } from '../components/articles/HeroDistortionCanvas';
 import { applyArticleSeo } from '../utils/seo';
@@ -38,6 +38,11 @@ const CdpIdentitySandbox = lazy(() =>
 const SfaPipelineSandbox = lazy(() =>
   import('../components/articles/SfaPipelineSandbox').then((m) => ({
     default: m.SfaPipelineSandbox
+  }))
+);
+const ServiceDeskSlaSandbox = lazy(() =>
+  import('../components/articles/ServiceDeskSlaSandbox').then((m) => ({
+    default: m.ServiceDeskSlaSandbox
   }))
 );
 
@@ -197,6 +202,8 @@ export const ArticleDetailPage: React.FC = () => {
       ? CDP_IDENTITY_FAQ_ITEMS
       : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
       ? SFA_PIPELINE_FAQ_ITEMS
+      : resolvedSlug === 'service-desk-routing-sla-architecture'
+      ? SERVICE_DESK_FAQ_ITEMS
       : resolvedSlug === 'how-enterprise-crm-works'
       ? CRM_FAQ_ITEMS
       : undefined;
@@ -278,6 +285,8 @@ export const ArticleDetailPage: React.FC = () => {
                     ? 'CRM-CDP'
                     : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
                     ? 'CRM-SFA'
+                    : resolvedSlug === 'service-desk-routing-sla-architecture'
+                    ? 'CRM-SLA'
                     : 'CRM-CORE'
                 }
               />
@@ -292,6 +301,8 @@ export const ArticleDetailPage: React.FC = () => {
                   <CdpIdentitySandbox />
                 ) : resolvedSlug === 'sales-force-automation-pipeline-mechanics' ? (
                   <SfaPipelineSandbox />
+                ) : resolvedSlug === 'service-desk-routing-sla-architecture' ? (
+                  <ServiceDeskSlaSandbox />
                 ) : (
                   <Crm3DLiveDemo />
                 )}
@@ -497,6 +508,8 @@ export const ArticleDetailPage: React.FC = () => {
                     ? 'Frequently Asked Questions About CRM Identity Resolution'
                     : resolvedSlug === 'sales-force-automation-pipeline-mechanics'
                     ? 'Frequently Asked Questions About Sales Force Automation'
+                    : resolvedSlug === 'service-desk-routing-sla-architecture'
+                    ? 'Frequently Asked Questions About Service CRM Routing & SLAs'
                     : 'Frequently Asked Questions About Enterprise CRM'
                 }
               />

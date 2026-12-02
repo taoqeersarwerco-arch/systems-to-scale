@@ -82,7 +82,7 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
             title: '2. The Live Action Engine (System of Action)',
             content: [
               'This half is constantly listening. The moment a customer visits your pricing page three times, misses an invoice payment, or opens an urgent support ticket, the Action Engine catches that signal and decides what happens next.',
-              'Instead of forcing employees to dig through old tables, it automatically routes an emergency ticket to a senior engineer, alerts an account manager about a renewal risk, or hands routine workflows to [AI agents working inside the CRM under strict guardrails](/articles/agentic-ai-in-crm-explained).'
+              'Instead of forcing employees to dig through old tables, it [automatically routes an emergency ticket to a senior engineer](/articles/service-desk-routing-sla-architecture), alerts an account manager about a renewal risk, or hands routine workflows to [AI agents working inside the CRM under strict guardrails](/articles/agentic-ai-in-crm-explained).'
             ]
           }
         ],
@@ -732,6 +732,152 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
         publisher: 'Forrester',
         url: 'https://www.forrester.com/bold/',
         note: 'Analysis of Marketing-to-SDR-to-AE handoff bottlenecks and pipeline velocity.'
+      }
+    ]
+  },
+  'service-desk-routing-sla-architecture': {
+    slug: 'service-desk-routing-sla-architecture',
+    answerIsland:
+      'Service CRM routing is the automated traffic controller inside a support helpdesk. Instead of answering tickets first-come, first-served, it looks up the customer’s plan in the CRM, checks how much time is left on their Service Level Agreement (SLA), lets AI handle high-confidence routine questions ($1–$2 vs. $6–$12+ for human replies), and pushes urgent or low-confidence issues straight to a skilled human specialist with full context attached.',
+    keyTakeaways: [
+      'The 86% vs. 95% SLA Gap: Average support teams meet ~86% of their promised response timers, while top performers hit 91%–95%; dropping below 80% triggers sharp customer churn.',
+      'Every Delayed Hour Costs ~12 CSAT Points: Missing a response promise measurably drops Customer Satisfaction, and 50%+ of buyers say they switch brands after repeated bad support.',
+      'Beware "False Deflection": Counting a closed chat as a "win" when an angry user simply gave up hides churn—real AI resolution solves the problem end-to-end.',
+      'The 80% At-Risk Escalation Trigger: Smart CRMs don’t wait for a timer to hit zero; at 80% of the SLA window, they automatically escalate the ticket and alert a backup manager.',
+      'Warm Handoffs Beat Cold Transfers: Passing the full AI summary and customer history to the human agent prevents customers from repeating themselves (87% demand an easy path to a human).'
+    ],
+    sections: [
+      {
+        badge: 'Part 01',
+        title: 'Why First-Come, First-Served Support Breaks Enterprise SLAs',
+        content: [
+          'Picture a support inbox at 9:00 AM on a Monday: 40 people are asking how to reset a password or download an invoice, and ticket #41 is a $72,000/year customer whose live checkout page is down. If your helpdesk works strictly first-come, first-served, that emergency sits behind 40 simple questions.',
+          'In a modern [enterprise CRM](/articles/how-enterprise-crm-works), a Service CRM fixes this by connecting every incoming ticket directly to the customer’s account record and **Service Level Agreement (SLA)**—your promised response deadline. Across industry benchmarks, top-tier teams hit 91%–95% of SLAs, the global average sits near 86%, and every hour delayed past a deadline drops Customer Satisfaction (CSAT) by roughly 12 percentage points.'
+        ],
+        table: {
+          headers: ['Priority Level', 'What Kind of Issue', 'Typical First-Reply Promise', 'Clock Behavior'],
+          rows: [
+            [
+              'P1 — Critical',
+              'Live site outage, payment failure, or security lock.',
+              '15 to 30 minutes',
+              'Runs 24/7 calendar hours for enterprise plans.'
+            ],
+            [
+              'P2 — High',
+              'Major feature broken for a whole team (workaround exists).',
+              '1 to 2 hours',
+              'Business hours or 24/7 depending on contract.'
+            ],
+            [
+              'P3 — Normal',
+              'Single-user bug, billing question, or setup help.',
+              '4 to 8 business hours',
+              'Pauses overnight and on weekends.'
+            ],
+            [
+              'P4 — Low',
+              'Feature request or general how-to question.',
+              '24 hours (next business day)',
+              'Pauses outside local support hours.'
+            ]
+          ]
+        }
+      },
+      {
+        badge: 'Part 02',
+        title: 'How Dynamic Priority & Skills-Based Routing Pick the Right Agent',
+        content: [
+          'Platforms like [Salesforce Service Cloud](https://www.salesforce.com/service/cloud/) and [Zendesk](https://www.zendesk.com/service/ticketing-system/) replace manual ticket sorting with two instant checks: **how urgent is this ticket**, and **which available agent actually has the right skills to solve it**?',
+          'Before a human ever opens the queue, the Service CRM relies on [unified customer profiles](/articles/cdp-identity-resolution-crm) to tag the ticket with the customer’s plan tier, language, and product area—then calculates a live priority score so urgent VIP issues jump straight to the front.'
+        ],
+        formula: {
+          expression: 'Live Ticket Priority = Customer Plan Weight + Issue Severity + SLA Urgency Boost (as timer nears 0)',
+          explanation: 'In plain English: a ticket does not stay at the same rank forever. As its promised reply deadline gets closer, its priority score automatically climbs so it never gets forgotten at the bottom of the inbox.'
+        },
+        callout: {
+          type: 'warning',
+          title: 'Watch Out for the "9-to-5 Clock" Configuration Bug',
+          text: 'One of the most common reasons support teams see fake SLA breaches is running a 24/7 calendar countdown on a 9-to-5 support team. Always match normal P3/P4 timers to your team’s actual business hours.'
+        }
+      },
+      {
+        badge: 'Part 03',
+        title: 'AI Deflection vs. Real Resolution: Avoiding the "Bot Bouncer" Trap',
+        content: [
+          'As [Forrester research](https://www.forrester.com/bold/) shows, resolving a routine question with an AI agent costs roughly $1–$2 compared to $6–$12+ for a human Tier-1 ticket. Naturally, teams want AI to handle simple requests like invoice copies or password resets.',
+          'The trap is celebrating **false deflection**: counting a session as "solved" simply because the customer closed the chat window without opening a ticket—even if they left frustrated and later canceled. As [Gartner customer service research](https://www.gartner.com/en/topics/customer-service-and-support) warns, roughly 87% of customers expect an effortless path to a human agent when a bot cannot solve their problem.'
+        ],
+        subsections: [
+          {
+            title: '1. Confidence-Gated AI Resolution',
+            content: [
+              'If an AI agent is 85%+ confident and connected to [governed live CRM and billing APIs](/articles/agentic-ai-in-crm-explained), it resolves the issue end-to-end; otherwise it hands off immediately.'
+            ]
+          },
+          {
+            title: '2. Frustration & Renewal Triggers',
+            content: [
+              'If a customer types "speak to a human" or shows frustration—especially within 30 days of contract renewal—the router bypasses the bot immediately.'
+            ]
+          }
+        ]
+      },
+      {
+        badge: 'Part 04',
+        title: 'The 80% At-Risk Escalation Rule & Warm Handoff Payloads',
+        content: [
+          'Top-performing service desks don’t wait for an SLA clock to turn red. At **80% of the promised reply window**, an automated escalation rule bumps the ticket’s priority and alerts a team lead.',
+          'Just as important, every AI-to-human escalation uses a **warm handoff**: it passes the AI’s 3-line summary, customer plan, and past billing context directly into the agent’s screen so the buyer never has to repeat their story.'
+        ],
+        codeBlock: {
+          language: 'json',
+          title: 'Example: Warm Escalation & SLA Protection Payload',
+          code: `{
+  "ticket_id": "tkt_4920_vip",
+  "customer_tier": "Enterprise ($72,000/yr)",
+  "sla_policy": "P1_Critical_15m",
+  "sla_elapsed_percent": 80,
+  "required_skills": ["payments_api", "english"],
+  "ai_confidence": 0.41,
+  "handoff_summary": "Customer sees 502 error on Stripe checkout; renewal in 14 days.",
+  "action": "ESCALATE_WARM_TO_SENIOR_PAYMENTS_ENGINEER"
+}`
+        }
+      },
+      {
+        badge: 'Part 05',
+        title: '5 Metrics That Tell You If Your Routing Actually Works',
+        content: [
+          'Healthy Service CRMs look beyond "how many tickets were closed." Tracking First-Contact Resolution (solved without transfers), Internal Transfer Rate, Average Speed to Answer by VIP tier, and CSAT per skill tag shows exactly where routing rules need tuning.',
+          'When transfer rates spike above 15%, it usually means agents are marked "available" for skills they aren’t actually trained on—a quick skill-tag fix that immediately lifts both SLA attainment and team morale.'
+        ]
+      }
+    ],
+    sources: [
+      {
+        title: 'Customer Service & Support: AI, Routing & Benchmarks',
+        publisher: 'Gartner',
+        url: 'https://www.gartner.com/en/topics/customer-service-and-support',
+        note: 'Research on conversational AI adoption, escalation quality, and customer expectations for human handoffs.'
+      },
+      {
+        title: 'Salesforce Service Cloud: Omni-Channel & Skills-Based Routing',
+        publisher: 'Salesforce',
+        url: 'https://www.salesforce.com/service/cloud/',
+        note: 'Reference architecture for connecting case routing, entitlements, and SLA milestones to CRM accounts.'
+      },
+      {
+        title: 'Zendesk Ticketing, SLAs & Omnichannel Support',
+        publisher: 'Zendesk',
+        url: 'https://www.zendesk.com/service/ticketing-system/',
+        note: 'Industry guide on SLA countdown timers, business-hour rules, and customer switching behavior.'
+      },
+      {
+        title: 'Total Economic Impact of AI Customer Service Automation',
+        publisher: 'Forrester',
+        url: 'https://www.forrester.com/bold/',
+        note: 'Benchmarks comparing AI cost-per-resolution ($1–$2) against human Tier-1 support ($6–$12+).'
       }
     ]
   }

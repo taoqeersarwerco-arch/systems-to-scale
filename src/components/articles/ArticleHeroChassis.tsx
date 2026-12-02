@@ -25,14 +25,16 @@ const CTA_LABELS: Record<string, string> = {
   'how-enterprise-crm-works': 'Launch 3D Demo CRM',
   'agentic-ai-in-crm-explained': 'Launch AI Agent Sandbox',
   'cdp-identity-resolution-crm': 'Launch Identity Simulator',
-  'sales-force-automation-pipeline-mechanics': 'Launch Velocity Simulator'
+  'sales-force-automation-pipeline-mechanics': 'Launch Velocity Simulator',
+  'service-desk-routing-sla-architecture': 'Launch SLA Queue Simulator'
 };
 
 const PLATE_LABELS: Record<string, string> = {
   'how-enterprise-crm-works': 'PLATE 01 · UNIFIED RECORD',
   'agentic-ai-in-crm-explained': 'PLATE 02 · AGENTIC GUARDRAILS',
   'cdp-identity-resolution-crm': 'PLATE 03 · GOLDEN IDENTITY',
-  'sales-force-automation-pipeline-mechanics': 'PLATE 04 · PIPELINE VELOCITY'
+  'sales-force-automation-pipeline-mechanics': 'PLATE 04 · PIPELINE VELOCITY',
+  'service-desk-routing-sla-architecture': 'PLATE 05 · SERVICE SLA ROUTING'
 };
 
 /**

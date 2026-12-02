@@ -176,6 +176,45 @@ export const SFA_PIPELINE_FAQ_ITEMS: FaqItem[] = [
   }
 ];
 
+export const SERVICE_DESK_FAQ_ITEMS: FaqItem[] = [
+  {
+    category: 'Architecture',
+    question: 'How does Service CRM ticket routing work?',
+    answer:
+      'Service CRM routing reads incoming support requests, looks up the customer’s account tier and contract SLA in the CRM, and automatically sends the ticket to the right-skilled human agent—or resolves simple requests instantly with AI.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'What is a good SLA attainment rate for a support team?',
+    answer:
+      'Top-performing support teams meet 91% to 95% of their SLA deadlines, while the global average is around 86%. Dropping below 80% usually signals broken routing rules or mismatched business-hour clocks and leads to higher customer churn.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'What is the difference between false deflection and real AI resolution?',
+    answer:
+      'False deflection counts any chat where a user closed the window without opening a ticket—even if they left frustrated. Real AI resolution means the AI actually solved the customer’s issue end-to-end without forcing a follow-up.'
+  },
+  {
+    category: 'Architecture',
+    question: 'Why do modern support teams escalate tickets at 80% of the SLA timer?',
+    answer:
+      'Waiting until an SLA timer hits zero guarantees a breach. Escalating at 80% gives a backup agent or team lead time to step in and reply before the customer promise is broken.'
+  },
+  {
+    category: 'Data & Sync',
+    question: 'What is skills-based routing in a Service CRM?',
+    answer:
+      'Skills-based routing matches each ticket to an agent who has the exact language, product knowledge, or billing authority needed—reducing blind transfers and helping solve issues on the first reply.'
+  },
+  {
+    category: 'AI & Rollout',
+    question: 'How should an AI support bot hand off a ticket to a human?',
+    answer:
+      'It should always use a warm handoff: transferring the chat immediately when confidence is low or frustration is detected, and attaching a short summary plus the customer’s account history so they never have to repeat themselves.'
+  }
+];
+
 interface CrmFaqSectionProps {
   items?: FaqItem[];
   heading?: string;

@@ -245,6 +245,7 @@ function main() {
   const agenticCrmFaqs = extractFaqArray('export const AGENTIC_CRM_FAQ_ITEMS: FaqItem[] = ');
   const cdpIdentityFaqs = extractFaqArray('export const CDP_IDENTITY_FAQ_ITEMS: FaqItem[] = ');
   const sfaPipelineFaqs = extractFaqArray('export const SFA_PIPELINE_FAQ_ITEMS: FaqItem[] = ');
+  const serviceDeskFaqs = extractFaqArray('export const SERVICE_DESK_FAQ_ITEMS: FaqItem[] = ');
   const today = new Date().toISOString().split('T')[0];
 
   const sitemapUrls = [
@@ -386,6 +387,8 @@ function main() {
         ? cdpIdentityFaqs
         : a.slug === 'sales-force-automation-pipeline-mechanics'
         ? sfaPipelineFaqs
+        : a.slug === 'service-desk-routing-sla-architecture'
+        ? serviceDeskFaqs
         : [];
 
     const graph = [

@@ -394,20 +394,22 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
   },
   'service-desk-routing-sla-architecture': {
     slug: 'service-desk-routing-sla-architecture',
-    title: 'Service CRM routing and SLA priority queues',
+    title: 'How Service CRM Routing Works',
     topic: 'Customer Service',
     topicSlug: 'customer-service',
     type: 'Cluster',
     focusKeyword: 'service CRM ticket routing SLA',
-    status: 'planned',
-    standfirst: 'Dynamic priority weight calculations, SLA countdown timers, conversational AI deflection gates, and closed-loop feedback.',
-    beginnerStandfirst: 'How support desks automatically send easy questions to AI and push urgent, high-stakes problems straight to the right person.',
+    status: 'published',
+    standfirst: 'Dynamic SLA countdown timers, skills-based ticket routing, confidence-gated AI resolution, and preventing false deflection across modern support desks.',
+    beginnerStandfirst: 'How support teams use Service CRMs to answer simple questions automatically and rush urgent VIP problems to the right specialist before deadlines expire.',
     focusQuestion: 'How does an enterprise support helpdesk calculate dynamic priority scores and route emergency tickets without breaching contract SLAs?',
+    publishDate: 'Dec 02, 2026',
+    readingTime: '10 min read',
     ghostLinks: [
       'how-enterprise-crm-works',
-      'crm-churn-prediction-ltv-intelligence',
-      'idempotency-keys',
-      'how-task-delegation-works'
+      'agentic-ai-in-crm-explained',
+      'cdp-identity-resolution-crm',
+      'sales-force-automation-pipeline-mechanics'
     ]
   },
   'crm-churn-prediction-ltv-intelligence': {
