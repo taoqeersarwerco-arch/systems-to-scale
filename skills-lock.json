@@ -1,0 +1,348 @@
+{
+  "skills": {
+    "geo": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "fbd1b6f01f53df00865d722dc91bf28874789e2e3e20f00b538b5cede30d0233",
+      "skillPath": "geo/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-audit": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "eefa4f179dd1303378f9a685bd745d6a6a455520d2288f02e57d8fb6cdae6898",
+      "skillPath": "skills/geo-audit/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-brand-mentions": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "75879a61276643a1529c58344551162318f37198e6aa4b3bbadcfe41040ebb2e",
+      "skillPath": "skills/geo-brand-mentions/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-citability": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "004f062c0dac2a8dffa457e59de0e7269cbbe8285c559c23a1394e521d033273",
+      "skillPath": "skills/geo-citability/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-compare": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "9ee649c3b530e3f0e0f5fd146f9a9504d8e7cfa7969a05f91db1057509043ea8",
+      "skillPath": "skills/geo-compare/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-content": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "b0a01c9dd0ab649d11f8feb1d6eba50af9a3c18ac6f1d6cd2ad731e1d5c924c7",
+      "skillPath": "skills/geo-content/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-crawlers": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "ff1b140e60ac1aceec04d64a9b16b67cd71506ef67b2e258b4ff9a133d808144",
+      "skillPath": "skills/geo-crawlers/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-llmstxt": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "03584680d76baa868378a95a1644b4a9af4acf709d897b29bbeead70fd72d3ee",
+      "skillPath": "skills/geo-llmstxt/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-platform-optimizer": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "f57305e0c96508b84b3173576e057126854e7df54a83bb20968b1ca85744c8de",
+      "skillPath": "skills/geo-platform-optimizer/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-proposal": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "3809e32812012afbd8f69376a06b83408cd522c897783318514d718ca768fb1f",
+      "skillPath": "skills/geo-proposal/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-prospect": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "68d4856beca68891f3328e4b49a35b06b0a9e0cf2c7bbd521f1c445862679a24",
+      "skillPath": "skills/geo-prospect/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-report": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "9aeb9b4bf3372df29ef4be16021dd77951e775ab0ee5be45a01e5823e31d4eb9",
+      "skillPath": "skills/geo-report/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-report-pdf": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "b1643498993060047742e1e1c225db493bcbbfaa7aa95c7dae0200c7d2bb9b0a",
+      "skillPath": "skills/geo-report-pdf/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-schema": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "f4dd39286d7a077aaf878b28c40e200470e3328fa7e1893c143e8a6be4fb9cdc",
+      "skillPath": "skills/geo-schema/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-technical": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "a2eec95563ede9fbbd80daf6631d32954478ab526b705616cf80b4845e0a1d6e",
+      "skillPath": "skills/geo-technical/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "geo-update": {
+      "commit": "989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c",
+      "computedHash": "031af0a0e14feb6c3f1b49fc7e8d5b12117a125fa2ddbca65a5fefced66be6b0",
+      "skillPath": "skills/geo-update/SKILL.md",
+      "source": "zubair-trabzada/geo-seo-claude",
+      "sourceType": "github"
+    },
+    "gravitas": {
+      "commit": "3ea97c9461f3ebbff444b46077dd326e371fd396",
+      "computedHash": "1590653ccc374bc3d1309d49751d70273a58e51b029ab9808582e0e89a148b66",
+      "skillPath": "skills/gravitas/SKILL.md",
+      "source": "udaysharmadev/Gravitas",
+      "sourceType": "github"
+    },
+    "gravitas-highstakes": {
+      "commit": "3ea97c9461f3ebbff444b46077dd326e371fd396",
+      "computedHash": "c4db06085e6b6de0d6dc2e26fff3b5f99272c079749044f39f2494c2765f180a",
+      "skillPath": "skills/gravitas-highstakes/SKILL.md",
+      "source": "udaysharmadev/Gravitas",
+      "sourceType": "github"
+    },
+    "gravitas-python": {
+      "commit": "3ea97c9461f3ebbff444b46077dd326e371fd396",
+      "computedHash": "c0931328d16d2c51f0940d053b794c86d91d15f5402725e321c37a12f3206b40",
+      "skillPath": "skills/gravitas-python/SKILL.md",
+      "source": "udaysharmadev/Gravitas",
+      "sourceType": "github"
+    },
+    "gravitas-typescript": {
+      "commit": "3ea97c9461f3ebbff444b46077dd326e371fd396",
+      "computedHash": "287c03f5aafadba852a23e200ce0332f52262a823539cae1accb8f77f1f74f8c",
+      "skillPath": "skills/gravitas-typescript/SKILL.md",
+      "source": "udaysharmadev/Gravitas",
+      "sourceType": "github"
+    },
+    "seo": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "04e62025bbdbb2c6c3b78180e5a1f218c13a5c01debc57d99db80c48b5e308ed",
+      "skillPath": "skills/seo/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-agentic": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "4dc780a9200401d00c273af7189b763d4d86a823c93925b8d20a42f098577a23",
+      "skillPath": "skills/seo-agentic/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "afa2561fe5e0326c379e25e77e556675cfb6a4b112f5183a7745b1f294aa0c31",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-backlinks": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "31dc8e9c7b7f19ab00716f414b7e94d11980fdb2405437a410d72ccf8bff83fb",
+      "skillPath": "skills/seo-backlinks/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-bing": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "11d8f6add13121d8dbc850b94167810a4962d4d123036da3d677fb9b942b25a8",
+      "skillPath": "skills/seo-bing/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-cluster": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "ddf36a8aa92f3ca9a8123882d542fc0ee50e50bc5abb129707f4b1781305f243",
+      "skillPath": "skills/seo-cluster/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-competitor-pages": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "bdfa5bfeea703eaadb45f2d11f1807ad8479bde936b6121ae77be6619f589327",
+      "skillPath": "skills/seo-competitor-pages/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-content": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "6195c66194189ffaf0b996fe9bb71fdfd1ef9cbd5df158540e34dc442ed63cb4",
+      "skillPath": "skills/seo-content/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-content-brief": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "05044d28ba409e89cd6c864c3a32787616aecaf6e5456a1ad53ffe37160755cc",
+      "skillPath": "skills/seo-content-brief/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-dataforseo": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "e14b3706e91685e53476b2bd30b268c0387f384988212cd3af839861339168de",
+      "skillPath": "skills/seo-dataforseo/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-drift": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "6b2977862a051fe19ae8ff4874cf48c4ee64b5060d971e434b58243869ec95bd",
+      "skillPath": "skills/seo-drift/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-ecommerce": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "b7494bf073d7918db99da5b7e3104fe060f492b3841f16e9d002c57eb2d35d47",
+      "skillPath": "skills/seo-ecommerce/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-flow": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "ceb4d1e9673c724f6916209392cf55d6ba9202845a9c285934ef92f3ed68fdcb",
+      "skillPath": "skills/seo-flow/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-geo": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "7555e558fcae234501c07ab81f2f1625c76be24e48037ca1753c9bf7357ca43e",
+      "skillPath": "skills/seo-geo/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-google": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "9f73820d7595d97d1aa8bc129529265701512acefad6b7af16ac0968f83bee7b",
+      "skillPath": "skills/seo-google/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-hreflang": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "558922647b125af62b778046a860fb1fc561846dd20a01858a84ab598fbc3c1c",
+      "skillPath": "skills/seo-hreflang/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-image-gen": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "ef8d426218d6088b7033ef0e9a5c539512979c7a6f365cc7dcaee4f7db3cc93f",
+      "skillPath": "skills/seo-image-gen/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-images": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "d3d770a60d12b302f7e4de490655d4a1cfea0f9a90f0bb50f5971b19e7102405",
+      "skillPath": "skills/seo-images/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-local": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "6efc3f065497dd7626db653a9ef0129456a5f0208ce4316ccb6da618cb0821f2",
+      "skillPath": "skills/seo-local/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-maps": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "d24638dfd747aef44a2eb29bc20fca30a105c491d70023e2595c8edb5cea0bdd",
+      "skillPath": "skills/seo-maps/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-page": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "0c6940e0357ee9282eaea53b8b75f45749a300fb2615b4fb9416fdd70cf46304",
+      "skillPath": "skills/seo-page/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-plan": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "60b8aecd131c665280e5317418c5cbbf8395abb8952046d2d97c0011a2e9cfb8",
+      "skillPath": "skills/seo-plan/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-posthog": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "021112c5e26285d76ea051c1457372baa4b26f39475185acb86c5c69cb216d98",
+      "skillPath": "skills/seo-posthog/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-programmatic": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "f16a39f10da7d8de7465134d32d93314cf4dfea62e076ab7a8d2b59f5d23d53b",
+      "skillPath": "skills/seo-programmatic/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-schema": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "fd84babf5c7c9b62c7b4042b41174de27eb2ca4e088063688b5eb9d545477063",
+      "skillPath": "skills/seo-schema/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-shopify": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "1dcd9f74ee98690149d9f484e37da457fc3765e14f9861c8807001962449e749",
+      "skillPath": "skills/seo-shopify/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-sitemap": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "b4f8b5ff79a5e4921842b7c99638b541604977d283f5e3266a1bba930ce7426f",
+      "skillPath": "skills/seo-sitemap/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-sxo": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "ff9c1bbe69191c8b4b97018d6c800fd97ad57e9470621d84ef29537b9fe58462",
+      "skillPath": "skills/seo-sxo/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    },
+    "seo-technical": {
+      "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+      "computedHash": "6f45e40bff3179ba8a43da3016f59e9b096e0fb4befbf8c503847612a928de61",
+      "skillPath": "skills/seo-technical/SKILL.md",
+      "source": "AgriciDaniel/claude-seo",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

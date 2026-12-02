@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowLeft, Calendar, Clock, Play } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, Play } from 'lucide-react';
 import { HeroDistortionCanvas } from './HeroDistortionCanvas';
 import { HeroTopic4DObject } from './HeroTopic4DObject';
 import { smoothScrollTo } from '../../utils/lenis';
@@ -21,45 +21,10 @@ export interface ArticleHeroChassisProps {
   readingTime?: string;
 }
 
-interface HeroArticleConfig {
-  ctaLabel: string;
-  stats: Array<{ num: string; desc: string }>;
-}
-
-const HERO_CONFIGS: Record<string, HeroArticleConfig> = {
-  'how-enterprise-crm-works': {
-    ctaLabel: 'Launch 3D Demo CRM',
-    stats: [
-      { num: '4+ → 1', desc: 'Signals stitched into one profile' },
-      { num: '< 100ms', desc: 'Live urgent alert routing' },
-      { num: '5 Fixes', desc: 'Real-world CRM traps solved' }
-    ]
-  },
-  'agentic-ai-in-crm-explained': {
-    ctaLabel: 'Launch AI Agent Sandbox',
-    stats: [
-      { num: '30% → 80%', desc: 'Resolution with live CRM APIs' },
-      { num: '40%+', desc: 'Projects canceled without guardrails' },
-      { num: '3 Gates', desc: 'Permission, policy & human review' }
-    ]
-  },
-  'cdp-identity-resolution-crm': {
-    ctaLabel: 'Launch Identity Simulator',
-    stats: [
-      { num: '$12.9M/yr', desc: 'Avg. enterprise poor data cost' },
-      { num: '2.1%/mo', desc: 'Natural B2B contact decay' },
-      { num: '95%+', desc: 'Safe auto-merge threshold' }
-    ]
-  }
-};
-
-const DEFAULT_HERO_CONFIG: HeroArticleConfig = {
-  ctaLabel: 'Launch Interactive Demo',
-  stats: [
-    { num: 'Real-Time', desc: 'Event-driven state coordination' },
-    { num: 'Zero-Guess', desc: 'Deterministic policy validation' },
-    { num: '100%', desc: 'Auditable system architecture' }
-  ]
+const CTA_LABELS: Record<string, string> = {
+  'how-enterprise-crm-works': 'Launch 3D Demo CRM',
+  'agentic-ai-in-crm-explained': 'Launch AI Agent Sandbox',
+  'cdp-identity-resolution-crm': 'Launch Identity Simulator'
 };
 
 export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
@@ -73,11 +38,11 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
 }) => {
   const heroRef = useRef<HTMLElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
-  const sidelineRef = useRef<HTMLDivElement>(null);
+  const stage3DRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollProgressRef = useRef(0);
 
-  const config = (slug && HERO_CONFIGS[slug]) || DEFAULT_HERO_CONFIG;
+  const ctaLabel = (slug && CTA_LABELS[slug]) || 'Launch Interactive Demo';
   const colonIdx = title.indexOf(':');
   const hasColonSplit = colonIdx > 0 && colonIdx < title.length - 1;
   const primaryTitle = hasColonSplit ? title.slice(0, colonIdx).trim() : title;
@@ -100,12 +65,12 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           clearProps: 'transform'
         });
 
-        if (sidelineRef.current) {
-          gsap.from(sidelineRef.current, {
+        if (stage3DRef.current) {
+          gsap.from(stage3DRef.current, {
             opacity: 0,
-            scale: 0.9,
+            scale: 0.92,
             duration: 1.15,
-            delay: 0.15,
+            delay: 0.12,
             ease: 'power3.out',
             clearProps: 'transform'
           });
@@ -125,10 +90,10 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           });
         }
 
-        if (sidelineRef.current) {
-          gsap.to(sidelineRef.current, {
-            y: 56,
-            scale: 1.08,
+        if (stage3DRef.current) {
+          gsap.to(stage3DRef.current, {
+            y: 44,
+            scale: 1.06,
             ease: 'none',
             scrollTrigger: {
               trigger: heroEl,
@@ -159,10 +124,6 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
     pointerRef.current = { x: 0, y: 0 };
   };
 
-  const scrollToSection = (id: string) => {
-    smoothScrollTo(`#${id}`, { offset: -96 });
-  };
-
   return (
     <section
       ref={heroRef}
@@ -173,6 +134,17 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
     >
       {/* Living Atmospheric Distortion Canvas */}
       <HeroDistortionCanvas />
+
+      {/* Blended Right-Side 3D Unified Knot Stage */}
+      <div ref={stage3DRef} className={styles.heroBlended3D} aria-hidden="true">
+        <HeroTopic4DObject
+          topicSlug={topicSlug}
+          scrollProgressRef={scrollProgressRef}
+          pointerRef={pointerRef}
+        />
+      </div>
+
+      {/* Soft Reading Pocket so overlapping long titles stay crisp */}
       <div className={styles.readingPocket} aria-hidden="true" />
 
       {/* 4-Corner Observatory Reticles */}
@@ -201,67 +173,39 @@ export const ArticleHeroChassis: React.FC<ArticleHeroChassisProps> = ({
           </div>
         </div>
 
-        {/* Balanced Asymmetric Split: Editorial Title + Unboxed 3D Ecosystem */}
-        <div className={styles.heroSplitGrid}>
-          <div ref={leftColRef} className={styles.heroContentFlow}>
-            <h1 className={`${styles.headline} sts-hero-stagger`}>
-              {primaryTitle}
-              {secondaryTitle && (
-                <span className={styles.headlineSub}>
-                  <span
-                    style={{
-                      position: 'absolute',
-                      width: 1,
-                      height: 1,
-                      overflow: 'hidden',
-                      clip: 'rect(0,0,0,0)'
-                    }}
-                  >
-                    :{' '}
-                  </span>
-                  {secondaryTitle}
+        {/* Clean, Uncluttered Editorial Hero Flow */}
+        <div ref={leftColRef} className={styles.heroContentFlow}>
+          <h1 className={`${styles.headline} sts-hero-stagger`}>
+            {primaryTitle}
+            {secondaryTitle && (
+              <span className={styles.headlineSub}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    width: 1,
+                    height: 1,
+                    overflow: 'hidden',
+                    clip: 'rect(0,0,0,0)'
+                  }}
+                >
+                  :{' '}
                 </span>
-              )}
-            </h1>
+                {secondaryTitle}
+              </span>
+            )}
+          </h1>
 
-            <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
+          <p className={`${styles.standfirst} sts-hero-stagger`}>{standfirst}</p>
 
-            <div className={`${styles.ctaRow} sts-hero-stagger`}>
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                onClick={() => scrollToSection('demo-3d')}
-              >
-                <Play size={13} fill="currentColor" />
-                <span>{config.ctaLabel}</span>
-              </button>
-
-              <button
-                type="button"
-                className={styles.secondaryBtn}
-                onClick={() => scrollToSection('cockpit')}
-              >
-                <ArrowDown size={13} />
-                <span>Read System Blueprint</span>
-              </button>
-            </div>
-
-            <div className={`${styles.statsStrip} sts-hero-stagger`}>
-              {config.stats.map((st) => (
-                <div key={st.num} className={styles.statItem}>
-                  <span className={styles.statNum}>{st.num}</span>
-                  <span className={styles.statDesc}>{st.desc}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div ref={sidelineRef} className={styles.hero3DColumn} aria-hidden="true">
-            <HeroTopic4DObject
-              topicSlug={topicSlug}
-              scrollProgressRef={scrollProgressRef}
-              pointerRef={pointerRef}
-            />
+          <div className={`${styles.ctaRow} sts-hero-stagger`}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => smoothScrollTo('#demo-3d', { offset: -96 })}
+            >
+              <Play size={13} fill="currentColor" />
+              <span>{ctaLabel}</span>
+            </button>
           </div>
         </div>
       </div>

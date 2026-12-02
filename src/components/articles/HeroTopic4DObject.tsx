@@ -1,5 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export interface HeroTopic4DObjectProps {
   topicSlug: string;
@@ -7,34 +11,208 @@ export interface HeroTopic4DObjectProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
 }
 
-/**
- * Custom 3D Lemniscate / Infinity Curve with smooth Z-depth weave
- * so both loops cross cleanly in 3D space without flat self-intersection.
- */
-class InfinityLoopCurve extends THREE.Curve<THREE.Vector3> {
-  private scale: number;
-  private depthOffset: number;
+const clamp = THREE.MathUtils.clamp;
 
-  constructor(scale = 1.9, depthOffset = 0) {
-    super();
-    this.scale = scale;
-    this.depthOffset = depthOffset;
+function buildStudioEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x090909);
+
+  const panel = (
+    w: number,
+    h: number,
+    color: number,
+    intensity: number,
+    pos: [number, number, number],
+    rot: [number, number, number] = [0, 0, 0]
+  ) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(color).multiplyScalar(intensity),
+        side: THREE.DoubleSide
+      })
+    );
+    m.position.set(...pos);
+    m.rotation.set(...rot);
+    env.add(m);
+  };
+
+  panel(16, 5, 0xffffff, 4.2, [0, 8, 0], [Math.PI / 2, 0, 0]);
+  panel(1.1, 16, 0xffffff, 9.0, [-7, 0, -1], [0, Math.PI / 2, 0]);
+  panel(0.5, 16, 0xffffff, 7.0, [7, 0, 2], [0, -Math.PI / 2, 0]);
+  panel(0.35, 14, 0xdfe6ff, 5.0, [-2, 0, -8]);
+  panel(12, 4, 0xffffff, 0.9, [0, -6, 2], [-Math.PI / 2, 0, 0]);
+
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(env, 0.015);
+  pm.dispose();
+  return rt.texture;
+}
+
+function createFractalNoiseTexture(renderer: THREE.WebGLRenderer, size = 512): THREE.CanvasTexture {
+  const oct = (n: number) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const x = c.getContext('2d')!;
+    const d = x.createImageData(n, n);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random() * 255;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+      d.data[i + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  };
+
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#7f7f7f';
+  ctx.fillRect(0, 0, size, size);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const layers: [number, number][] = [
+    [8, 0.45],
+    [16, 0.26],
+    [32, 0.17],
+    [64, 0.11],
+    [128, 0.07]
+  ];
+  layers.forEach(([n, a]) => {
+    ctx.globalAlpha = a;
+    ctx.drawImage(oct(n), 0, 0, size, size);
+  });
+  ctx.globalAlpha = 1;
+
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(5, 5);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+function sweepGeometry(
+  points: THREE.Vector3[],
+  profile: [number, number][],
+  opts: { closed?: boolean; twistTurns?: number; uvRepeat?: number } = {}
+): THREE.BufferGeometry {
+  const { closed = false, twistTurns = 0, uvRepeat = 8 } = opts;
+  const n = points.length;
+  const tangents: THREE.Vector3[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const a = closed ? points[(i - 1 + n) % n] : points[Math.max(0, i - 1)];
+    const b = closed ? points[(i + 1) % n] : points[Math.min(n - 1, i + 1)];
+    const t = new THREE.Vector3().subVectors(b, a);
+    if (t.lengthSq() < 1e-12) {
+      t.copy(tangents[i - 1] || new THREE.Vector3(0, 0, 1));
+    }
+    tangents.push(t.normalize());
   }
 
-  getPoint(t: number, optionalTarget = new THREE.Vector3()): THREE.Vector3 {
-    const a = t * Math.PI * 2;
-    const x = this.scale * Math.sin(a);
-    const y = this.scale * 0.52 * Math.sin(2 * a);
-    const z = (this.scale * 0.34 + this.depthOffset) * Math.cos(a);
-    return optionalTarget.set(x, y, z);
+  const normals: THREE.Vector3[] = [];
+  const binormals: THREE.Vector3[] = [];
+  const nrm = new THREE.Vector3(0, 1, 0);
+  if (Math.abs(nrm.dot(tangents[0])) > 0.9) nrm.set(1, 0, 0);
+  nrm.crossVectors(tangents[0], nrm).normalize();
+
+  for (let i = 0; i < n; i++) {
+    if (i > 0) {
+      const ax = new THREE.Vector3().crossVectors(tangents[i - 1], tangents[i]);
+      if (ax.lengthSq() > 1e-12) {
+        ax.normalize();
+        nrm.applyAxisAngle(ax, Math.acos(clamp(tangents[i - 1].dot(tangents[i]), -1, 1)));
+      }
+      nrm.addScaledVector(tangents[i], -nrm.dot(tangents[i])).normalize();
+    }
+    normals.push(nrm.clone());
   }
+
+  if (closed) {
+    const t0 = tangents[0];
+    const tl = tangents[n - 1];
+    const v = normals[n - 1].clone();
+    const ax = new THREE.Vector3().crossVectors(tl, t0);
+    if (ax.lengthSq() > 1e-12) {
+      ax.normalize();
+      v.applyAxisAngle(ax, Math.acos(clamp(tl.dot(t0), -1, 1)));
+    }
+    const b0 = new THREE.Vector3().crossVectors(t0, normals[0]);
+    const defect = Math.atan2(v.dot(b0), v.dot(normals[0]));
+    for (let i = 0; i < n; i++) {
+      normals[i].applyAxisAngle(tangents[i], -defect * (i / n));
+    }
+  }
+
+  for (let i = 0; i < n; i++) {
+    binormals.push(new THREE.Vector3().crossVectors(tangents[i], normals[i]).normalize());
+  }
+
+  const pLen = profile.length;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const u = closed ? i / n : i / (n - 1);
+    const ang = twistTurns * u * Math.PI * 2;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    const N = normals[i];
+    const B = binormals[i];
+    const P = points[i];
+    for (let j = 0; j < pLen; j++) {
+      const px = profile[j][0];
+      const py = profile[j][1];
+      const rx = px * ca - py * sa;
+      const ry = px * sa + py * ca;
+      pos.push(P.x + N.x * rx + B.x * ry, P.y + N.y * rx + B.y * ry, P.z + N.z * rx + B.z * ry);
+      uv.push(u * uvRepeat, j / pLen);
+    }
+  }
+
+  const rows = closed ? n : n - 1;
+  for (let i = 0; i < rows; i++) {
+    const i2 = (i + 1) % n;
+    for (let j = 0; j < pLen; j++) {
+      const j2 = (j + 1) % pLen;
+      const a = i * pLen + j;
+      const b = i2 * pLen + j;
+      const c = i2 * pLen + j2;
+      const d = i * pLen + j2;
+      idx.push(a, d, b, b, d, c);
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function chamferProfile(w: number, h: number, b: number): [number, number][] {
+  const hw = w / 2;
+  const hh = h / 2;
+  const bev = Math.min(b, hw * 0.49, hh * 0.49);
+  return [
+    [-hw + bev, -hh],
+    [hw - bev, -hh],
+    [hw, -hh + bev],
+    [hw, hh - bev],
+    [hw - bev, hh],
+    [-hw + bev, hh],
+    [-hw, hh - bev],
+    [-hw, -hh + bev]
+  ];
 }
 
 /**
- * Renders a complete, volumetric, monochromatic 3D Infinity ecosystem
- * (solid sculpted infinity ribbon, platinum tracer loop, orbital rings,
- * orbiting satellites, and ambient particle field) rotating across X, Y, and Z
- * axes as the user scrolls with Lenis + GSAP ScrollTrigger.
+ * Renders the Studio v2 Unified Knot ("Forged Iron" preset + 0.28 Specular Bloom)
+ * with strip-light PMREM reflections, rotation-minimizing chamfered sweep,
+ * and GSAP ScrollTrigger + pointer-reactive motion.
  */
 export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
   topicSlug,
@@ -47,225 +225,182 @@ export const HeroTopic4DObject: React.FC<HeroTopic4DObjectProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 480;
-    const height = container.clientHeight || 480;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 7.8);
+    const width = container.clientWidth || 560;
+    const height = container.clientHeight || 520;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.05;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Studio monochromatic lighting rig for crisp metallic & obsidian highlights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.48);
-    scene.add(ambientLight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+    camera.position.set(0, 0.45, 7.2);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
-    keyLight.position.set(5, 6, 5);
-    scene.add(keyLight);
+    const envTex = buildStudioEnv(renderer);
+    scene.environment = envTex;
 
-    const rimLight = new THREE.DirectionalLight(0xe4e4e7, 1.7);
-    rimLight.position.set(-5, -3, -4);
-    scene.add(rimLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(4, 6, 5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xc9d2ff, 1.6);
+    rim.position.set(-6, -1, -4);
+    scene.add(rim);
 
-    const topSpot = new THREE.PointLight(0xffffff, 2.4, 20);
-    topSpot.position.set(0, 4, 3);
-    scene.add(topSpot);
+    const grain = createFractalNoiseTexture(renderer);
 
-    const backRimLight = new THREE.PointLight(0xffffff, 2.8, 16);
-    backRimLight.position.set(0, 0.5, -4.2);
-    scene.add(backRimLight);
-
-    const ecosystem = new THREE.Group();
-    scene.add(ecosystem);
-
-    // Smooth monochromatic physical materials
-    const obsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x27272c,
-      metalness: 0.82,
-      roughness: 0.18,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.12
+    // Forged Iron preset from Studio v2
+    const primaryMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2d2e33,
+      metalness: 0.8,
+      roughness: 0.62,
+      clearcoat: 0,
+      clearcoatRoughness: 1,
+      roughnessMap: grain,
+      bumpMap: grain,
+      bumpScale: 0.03,
+      envMapIntensity: 0.95,
+      flatShading: true
     });
 
-    const platinumMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f4f5,
+    const mineralMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc9c9ce,
+      metalness: 0.8,
+      roughness: 0.45,
+      clearcoat: 0,
+      roughnessMap: grain,
+      bumpMap: grain,
+      bumpScale: 0.015,
+      envMapIntensity: 0.95,
+      flatShading: true
+    });
+
+    const haloMat = new THREE.MeshStandardMaterial({
+      color: 0xbfc3cc,
       metalness: 0.9,
-      roughness: 0.18
+      roughness: 0.25
     });
 
-    const subtleSilverMat = new THREE.MeshStandardMaterial({
-      color: 0x71717a,
-      metalness: 0.78,
-      roughness: 0.28
-    });
+    const stage = new THREE.Group();
+    stage.rotation.set(0.2, 0, -0.07);
+    scene.add(stage);
 
-    const disposables: Array<{ dispose: () => void }> = [
-      obsidianMat,
-      platinumMat,
-      subtleSilverMat
-    ];
+    const knotGroup = new THREE.Group();
+    stage.add(knotGroup);
 
-    // 1. Central Volumetric Infinity Sculpture (or topic-specific twist)
-    const infinityGroup = new THREE.Group();
-    ecosystem.add(infinityGroup);
-
-    const primaryCurve = new InfinityLoopCurve(1.85, 0);
-    const tracerCurve = new InfinityLoopCurve(1.92, 0.14);
-
-    if (topicSlug === 'ai-automation' || topicSlug === 'e-commerce') {
-      // Interlocked trefoil-infinity hybrid for automation & commerce
-      const knotGeo = new THREE.TorusKnotGeometry(1.12, 0.26, 180, 28, 2, 3);
-      disposables.push(knotGeo);
-      const knotMesh = new THREE.Mesh(knotGeo, obsidianMat);
-      infinityGroup.add(knotMesh);
-
-      const tracerGeo = new THREE.TubeGeometry(tracerCurve, 180, 0.028, 16, true);
-      disposables.push(tracerGeo);
-      const tracerMesh = new THREE.Mesh(tracerGeo, platinumMat);
-      infinityGroup.add(tracerMesh);
-    } else {
-      // Sculpted 3D Infinity Loop + Platinum Parallel Tracer Ribbon
-      const infinityGeo = new THREE.TubeGeometry(primaryCurve, 220, 0.24, 32, true);
-      const tracerGeo = new THREE.TubeGeometry(tracerCurve, 220, 0.032, 16, true);
-      disposables.push(infinityGeo, tracerGeo);
-
-      const infinityMesh = new THREE.Mesh(infinityGeo, obsidianMat);
-      const tracerMesh = new THREE.Mesh(tracerGeo, platinumMat);
-      infinityGroup.add(infinityMesh);
-      infinityGroup.add(tracerMesh);
+    // Unified Knot geometry
+    const p = 2;
+    const q = 3;
+    const rad = 1.32;
+    const N = 360;
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i < N; i++) {
+      const u = (i / N) * Math.PI * 2 * p;
+      const cs = Math.cos((q / p) * u);
+      pts.push(
+        new THREE.Vector3(
+          rad * (2 + cs) * 0.5 * Math.cos(u),
+          rad * (2 + cs) * 0.5 * Math.sin(u),
+          rad * Math.sin((q / p) * u) * 0.5
+        )
+      );
     }
 
-    // 2. Ecosystem Orbital Rings
-    const ring1Geo = new THREE.TorusGeometry(2.38, 0.022, 18, 110);
-    const ring2Geo = new THREE.TorusGeometry(2.78, 0.014, 16, 120);
-    disposables.push(ring1Geo, ring2Geo);
-
-    const ring1 = new THREE.Mesh(ring1Geo, platinumMat);
-    ring1.rotation.x = Math.PI / 2.6;
-    ring1.rotation.y = 0.35;
-    ecosystem.add(ring1);
-
-    const ring2 = new THREE.Mesh(ring2Geo, subtleSilverMat);
-    ring2.rotation.x = -Math.PI / 3.1;
-    ring2.rotation.y = -0.45;
-    ecosystem.add(ring2);
-
-    // 3. Orbiting Satellites gliding along both the Infinity path & outer rings
-    const satelliteGeo = new THREE.SphereGeometry(0.1, 20, 20);
-    const smallSatGeo = new THREE.SphereGeometry(0.062, 16, 16);
-    disposables.push(satelliteGeo, smallSatGeo);
-
-    const infinitySat1 = new THREE.Mesh(satelliteGeo, platinumMat);
-    const infinitySat2 = new THREE.Mesh(smallSatGeo, platinumMat);
-    infinityGroup.add(infinitySat1);
-    infinityGroup.add(infinitySat2);
-
-    const outerSatellites: Array<{
-      mesh: THREE.Mesh;
-      radius: number;
-      speed: number;
-      tilt: number;
-      phase: number;
-    }> = [
-      { mesh: new THREE.Mesh(satelliteGeo, platinumMat), radius: 2.38, speed: 0.65, tilt: Math.PI / 2.6, phase: 0 },
-      { mesh: new THREE.Mesh(smallSatGeo, subtleSilverMat), radius: 2.78, speed: -0.48, tilt: -Math.PI / 3.1, phase: 2.2 }
-    ];
-    outerSatellites.forEach((s) => ecosystem.add(s.mesh));
-
-    // 4. Ambient 3D Particle Ecosystem
-    const particleCount = 140;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const r = 1.75 + Math.random() * 2.2;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      particlePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      particlePositions[i * 3 + 2] = r * Math.cos(phi);
-    }
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.032,
-      transparent: true,
-      opacity: 0.55
+    const knotGeo = sweepGeometry(pts, chamferProfile(0.42, 0.17, 0.05), {
+      closed: true,
+      twistTurns: 2,
+      uvRepeat: 22
     });
-    disposables.push(particleGeo, particleMat);
-    const particles = new THREE.Points(particleGeo, particleMat);
-    ecosystem.add(particles);
+    const knotMesh = new THREE.Mesh(knotGeo, primaryMat);
+    knotGroup.add(knotMesh);
+
+    const haloGroup = new THREE.Group();
+    const orbitGeo = new THREE.TorusGeometry(2.45, 0.013, 8, 220);
+    const orbitMesh = new THREE.Mesh(orbitGeo, haloMat);
+    const pipGeo = new THREE.SphereGeometry(0.072, 24, 18);
+    const pipMesh = new THREE.Mesh(pipGeo, mineralMat);
+    pipMesh.position.set(2.45, 0, 0);
+    haloGroup.add(orbitMesh, pipMesh);
+    haloGroup.rotation.set(1.18, 0.3, 0.35);
+    knotGroup.add(haloGroup);
+
+    const coreGeo = new THREE.OctahedronGeometry(0.36, 0);
+    const coreMesh = new THREE.Mesh(coreGeo, mineralMat);
+    knotGroup.add(coreMesh);
+
+    // Postprocessing with 0.28 Specular Bloom
+    const rt = new THREE.WebGLRenderTarget(width, height, {
+      type: THREE.HalfFloatType,
+      samples: 4
+    });
+    const composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.28, 0.55, 0.82);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
 
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clock = new THREE.Clock();
     let frameId = 0;
-    let time = 0;
+    let spin = 0;
+    let px = 0;
+    let py = 0;
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
       const scroll = scrollProgressRef.current;
 
       if (!isReduced) {
-        time += 0.007;
+        spin += dt * 0.32;
       }
 
-      // Multi-axis X, Y, Z rotation driven smoothly by scroll + time
-      infinityGroup.rotation.y = time * 0.35 + scroll * Math.PI * 1.85;
-      infinityGroup.rotation.x = Math.sin(time * 0.45) * 0.22 + scroll * Math.PI * 1.15;
-      infinityGroup.rotation.z = Math.cos(time * 0.3) * 0.14 + scroll * Math.PI * 0.65;
+      px += (pointerRef.current.x - px) * 0.05;
+      py += (pointerRef.current.y - py) * 0.05;
 
-      // Glide satellites directly along the 3D infinity trajectory
-      const t1 = (time * 0.14 + scroll * 0.85) % 1;
-      const t2 = (t1 + 0.5) % 1;
-      infinitySat1.position.copy(tracerCurve.getPointAt(t1));
-      infinitySat2.position.copy(tracerCurve.getPointAt(t2));
+      stage.rotation.x = 0.2 + py * 0.09;
+      stage.rotation.z = -0.07 - px * 0.07;
 
-      // Counter-rotating ecosystem rings
-      ring1.rotation.z = time * 0.26 + scroll * 1.3;
-      ring2.rotation.z = -time * 0.2 - scroll * 0.95;
+      knotGroup.rotation.y = spin + scroll * Math.PI * 1.5;
+      knotGroup.rotation.x = scroll * Math.PI * 0.65;
+      haloGroup.rotation.z = 0.35 + t * 0.28 + scroll * 1.4;
+      coreMesh.rotation.y = -t * 0.7;
 
-      outerSatellites.forEach((s) => {
-        const a = s.phase + time * s.speed + scroll * s.speed * 2.2;
-        s.mesh.position.set(
-          Math.cos(a) * s.radius,
-          Math.sin(a) * Math.sin(s.tilt) * s.radius * 0.65,
-          Math.sin(a) * Math.cos(s.tilt) * s.radius
-        );
-      });
-
-      particles.rotation.y = time * 0.08 + scroll * 0.6;
-      particles.rotation.x = scroll * 0.35;
-
-      // Smooth pointer parallax on the entire ecosystem
-      const targetY = pointerRef.current.x * 0.34;
-      const targetX = -pointerRef.current.y * 0.24;
-      ecosystem.rotation.y += (targetY - ecosystem.rotation.y) * 0.06;
-      ecosystem.rotation.x += (targetX - ecosystem.rotation.x) * 0.06;
-
-      renderer.render(scene, camera);
+      composer.render();
     };
 
     animate();
 
     const handleResize = () => {
       if (!container) return;
-      const cw = container.clientWidth || 480;
-      const ch = container.clientHeight || 480;
+      const cw = container.clientWidth || 560;
+      const ch = container.clientHeight || 520;
       camera.aspect = cw / ch;
       camera.updateProjectionMatrix();
       renderer.setSize(cw, ch);
+      composer.setSize(cw, ch);
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(frameId);
-      disposables.forEach((d) => d.dispose());
+      knotGeo.dispose();
+      orbitGeo.dispose();
+      pipGeo.dispose();
+      coreGeo.dispose();
+      primaryMat.dispose();
+      mineralMat.dispose();
+      haloMat.dispose();
+      grain.dispose();
+      envTex.dispose();
+      rt.dispose();
+      composer.dispose();
       renderer.dispose();
     };
   }, [topicSlug, scrollProgressRef, pointerRef]);

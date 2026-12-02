@@ -334,7 +334,7 @@ export const SLUG_REGISTRY: Record<string, ArticleEntry> = {
   },
   'agentic-ai-in-crm-explained': {
     slug: 'agentic-ai-in-crm-explained',
-    title: 'How AI Agents Work Inside a CRM (And Why 40% Fail)',
+    title: 'How AI Agents Work Inside a CRM',
     topic: 'Customer Service',
     topicSlug: 'customer-service',
     type: 'Cluster',
