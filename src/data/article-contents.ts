@@ -8,11 +8,18 @@ export interface ArticleTable {
   rows: string[][];
 }
 
+export interface EditorialSpecimen {
+  title: string;
+  detail: string;
+}
+
 export interface EditorialSidenote {
   kicker: string;
   title?: string;
   text?: string;
   metrics?: Array<{ label: string; value: string }>;
+  specimens?: EditorialSpecimen[];
+  specimenFooter?: string;
   source?: string;
 }
 
@@ -33,17 +40,14 @@ export interface EditorialEquation {
   plainEnglish: string;
 }
 
-export interface EditorialScale {
-  ariaLabel: string;
-  trackMinLabel: string;
-  bandStartRatio: number;
-  bandEndRatio: number;
-  bandLabel: string;
-  bandStartLabel: string;
-  bandEndLabel: string;
-  markerRatio: number;
-  markerTopLabel: string;
-  caption: string;
+export interface EditorialMethodBand {
+  name: string;
+  tag: string;
+  desc: string;
+  verdictValue: string;
+  verdictSub: string;
+  badge: string;
+  isBest?: boolean;
 }
 
 export interface EditorialPullQuote {
@@ -54,14 +58,13 @@ export interface EditorialPullQuote {
 export interface ArticleSection {
   badge?: string;
   kicker?: string;
-  spineLabel?: string;
   title: string;
   titleHighlight?: string;
   lede?: string;
   content: string[];
   sidenotes?: EditorialSidenote[];
   equationDisplay?: EditorialEquation;
-  benchmarkScale?: EditorialScale;
+  methodBands?: EditorialMethodBand[];
   pullQuote?: EditorialPullQuote;
   closingContent?: string[];
   closingSidenotes?: EditorialSidenote[];
@@ -119,7 +122,6 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 01',
         kicker: 'The two-engine architecture',
-        spineLabel: 'Vault vs. Engine',
         title: 'The Two Halves of a CRM:',
         titleHighlight: 'Vault of Truth vs. Action Engine',
         lede: 'Most people picture a CRM as a shared spreadsheet for call notes. Under the hood, an enterprise CRM runs two opposite systems side by side.',
@@ -259,7 +261,6 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 04',
         kicker: 'Compute separation',
-        spineLabel: 'Warehouse Sync',
         title: 'Why Heavy Analytics Lives Outside the CRM',
         titleHighlight: '(Warehouse + Sync-Back)',
         lede: 'Running multi-year churn models and Customer Lifetime Value queries inside your live CRM database locks tables and slows down every screen reps open.',
@@ -417,9 +418,8 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 02',
         kicker: 'The integration threshold',
-        spineLabel: '30% vs. 80% Cliff',
         title: 'The 30% vs. 80% Resolution Cliff:',
-        titleHighlight: 'Why Static Docs Aren’t Enough',
+        titleHighlight: '— why static docs aren’t enough',
         lede: 'Many teams launch an AI agent by pointing it at Help Center articles and expecting support tickets to disappear. In practice, read-only bots stall at roughly 30% resolution.',
         content: [
           'Real customer questions are rarely textbook questions—they are account-specific ("Why was I charged $420 instead of $350?", "Can you add 5 seats to our contract?").',
@@ -440,29 +440,33 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
           quote: 'Connecting live CRM and billing APIs more than doubles autonomous resolution—from 30% to 70–80%.',
           cite: 'Static FAQs cannot verify invoices or entitlements'
         },
-        table: {
-          headers: ['Setup Level', 'What the AI Can See', 'Typical Resolution Rate', 'Main Bottleneck'],
-          rows: [
-            [
-              'Docs-Only Chatbot',
-              'Public FAQ pages and static PDFs',
-              '~30%',
-              'Cannot check account status, invoices, or permissions.'
-            ],
-            [
-              'Read-Only CRM Copilot',
-              'Customer profile + past tickets (no actions)',
-              '~45%',
-              'Still forces a human rep to click buttons and issue refunds.'
-            ],
-            [
-              'API-Connected CRM Agent',
-              'Live CRM + Billing + Guardrailed Actions',
-              '70% – 80%',
-              'Escalates ~22% of edge cases cleanly to humans.'
-            ]
-          ]
-        }
+        methodBands: [
+          {
+            name: 'Docs-Only Chatbot',
+            tag: 'PUBLIC FAQ · NO API ACCESS',
+            desc: 'Reads static Help Center pages and PDFs, with no visibility into customer billing, entitlements, or open CRM records.',
+            verdictValue: '~30%',
+            verdictSub: 'resolved end-to-end without human help.',
+            badge: 'STATIC WALL'
+          },
+          {
+            name: 'Read-Only CRM Copilot',
+            tag: 'CONTEXT ONLY · MANUAL ACTIONS',
+            desc: 'Reads the customer profile and past tickets to draft suggested replies, but still forces humans to click every button and issue refunds.',
+            verdictValue: '~45%',
+            verdictSub: 'handled faster, bottlenecked by human clicks.',
+            badge: 'DRAFT ASSISTANT'
+          },
+          {
+            name: 'API-Connected CRM Agent',
+            tag: 'LIVE CRM + BILLING + GUARDRAILS',
+            desc: 'Executes read and scoped write actions directly across CRM and Stripe APIs, while escalating ~22% of complex edge cases cleanly.',
+            verdictValue: '70%–80%',
+            verdictSub: 'autonomous resolution with policy safety gates.',
+            badge: 'PRODUCTION GRADE',
+            isBest: true
+          }
+        ]
       },
       {
         badge: 'Part 03',
@@ -561,7 +565,6 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 01',
         kicker: 'The fragmentation tax',
-        spineLabel: 'Duplicate Cost',
         title: 'Why Duplicate CRM Records Silently Break Revenue & AI',
         lede: 'Every customer touches your company across disconnected tools—leaving breadcrumbs your CRM turns into conflicting shadow records.',
         content: [
@@ -604,9 +607,8 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 02',
         kicker: 'The matching waterfall',
-        spineLabel: 'Match Engine',
         title: 'Deterministic vs. Probabilistic Matching:',
-        titleHighlight: 'How the Engine Links Clues',
+        titleHighlight: '— how the engine links clues',
         lede: 'Production identity engines never bet on a single matching rule—they run a two-stage waterfall pairing hard identifiers with scored similarity.',
         content: [
           'Platforms like [Salesforce Data Cloud](https://www.salesforce.com/data/customer-data-platform/) and [Twilio Segment Unify](https://www.twilio.com/en-us/segment) link verified emails and Stripe IDs deterministically first, then score typos and soft clues through a confidence gate.'
@@ -635,46 +637,37 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
           plainEnglish:
             'In plain English: exact unique IDs jump straight to 100% certainty; when missing, weighted name, domain, and location signals must pass 95% before auto-merging.'
         },
-        benchmarkScale: {
-          ariaLabel: 'Identity match confidence bands showing 96% within auto-merge band',
-          trackMinLabel: '0%',
-          bandStartRatio: 0.75,
-          bandEndRatio: 0.95,
-          bandLabel: 'QUARANTINE REVIEW',
-          bandStartLabel: '75%',
-          bandEndLabel: '95% AUTO-MERGE',
-          markerRatio: 0.96,
-          markerTopLabel: '96% · SAFE MERGE',
-          caption:
-            'Matches scoring below 75% stay isolated; gray-area pairs between 75% and 94% pause for steward review; only 95%+ stitches automatically.'
-        },
         formula: {
           expression: 'Match Confidence = (Exact Key Weight × Key Match) + (0.45 × Jaro-Winkler Name) + (0.35 × Domain Match) + (0.20 × Phone/Geo Match)',
           explanation: 'In plain English: exact unique IDs jump straight to 100% confidence; when exact keys are missing, the engine scores name similarity, domain overlap, and phone/location clues before deciding whether to merge.'
         },
-        table: {
-          headers: ['Matching Mode', 'How It Links Records', 'Accuracy vs. Reach', 'Best Used For'],
-          rows: [
-            [
-              'Deterministic (Exact Key)',
-              'Matches 100% identical verified emails, user_ids, tax IDs, or Stripe customer IDs.',
-              '~100% precision; misses typos, personal emails, and anonymous sessions.',
-              'Billing, contracts, login authentication, and GDPR/CCPA compliance.'
-            ],
-            [
-              'Probabilistic / Fuzzy',
-              'Scores string similarity (Jaro-Winkler), IP/device overlap, and company domains.',
-              'High reach across messy forms; risks false merges below 95% confidence.',
-              'Lead enrichment, typo recovery ("Acme Inc" vs "Acme Corp"), and anonymous stitching.'
-            ],
-            [
-              'Hybrid Confidence-Banded',
-              'Deterministic keys first; fuzzy matches >=95% auto-merge; 75%–94% pause for human review.',
-              'Best balance: captures cross-channel reach while blocking accidental merges.',
-              'Enterprise Golden Customer Records feeding both CRM reps and AI agents.'
-            ]
-          ]
-        }
+        methodBands: [
+          {
+            name: 'Deterministic (Exact Key)',
+            tag: 'EMAIL · USER_ID · STRIPE ID',
+            desc: 'Matches 100% identical verified email addresses, login IDs, tax IDs, or Stripe billing IDs with zero ambiguity.',
+            verdictValue: '~100%',
+            verdictSub: 'precision; misses typos and anonymous sessions.',
+            badge: 'BILLING & AUTH'
+          },
+          {
+            name: 'Probabilistic / Fuzzy',
+            tag: 'JARO-WINKLER · DOMAIN · IP',
+            desc: 'Scores string similarity, IP/device overlap, and domain heuristics across messy forms—risks false merges below 95%.',
+            verdictValue: 'Broad Reach',
+            verdictSub: 'recovers typos, risks merging wrong accounts.',
+            badge: 'MEDIUM FALSE-MERGE RISK'
+          },
+          {
+            name: 'Hybrid Confidence-Banded',
+            tag: 'EXACT FIRST · 95%+ AUTO · QUARANTINE',
+            desc: 'Links exact keys immediately, auto-merges fuzzy matches at >=95%, and quarantines 75%–94% pairs for human review.',
+            verdictValue: '95%+',
+            verdictSub: 'captures cross-channel reach without leaking records.',
+            badge: 'GOLDEN RECORD GRADE',
+            isBest: true
+          }
+        ]
       },
       {
         badge: 'Part 03',
@@ -778,9 +771,8 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       {
         badge: 'Part 01',
         kicker: 'The core metric',
-        spineLabel: 'Pipeline Velocity',
         title: 'The Pipeline Velocity Equation:',
-        titleHighlight: 'How Daily Sales Speed Works',
+        titleHighlight: '— how daily sales speed works',
         lede: 'Most sales teams count total open deals — "we have 3× our target in the pipeline" — and still miss their quarterly numbers.',
         content: [
           'As [Gartner sales force automation research](https://www.gartner.com/en/topics/sales-force-automation) highlights, fewer than half of sales leaders trust their own forecasts, because raw deal totals hide deals that are quietly stuck. A pipeline measured by volume alone says nothing about movement, and movement is the only thing that turns into revenue.',
@@ -816,19 +808,6 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
           plainEnglish:
             'In plain English: multiply your real deals, your average price, and your win rate, then divide by how long deals take to close.'
         },
-        benchmarkScale: {
-          ariaLabel: 'Velocity scale showing $1,568 within the healthy band',
-          trackMinLabel: '$0',
-          bandStartRatio: 0.235,
-          bandEndRatio: 0.605,
-          bandLabel: 'HEALTHY BAND',
-          bandStartLabel: '$743',
-          bandEndLabel: '$1,850',
-          markerRatio: 0.506,
-          markerTopLabel: '$1,568 · THIS EXAMPLE',
-          caption:
-            'A typical software company sits inside that band. Below it, the pipeline is either too thin or too slow to hit a quarterly number; well above it usually means deal size or win rate has been measured optimistically.'
-        },
         pullQuote: {
           quote: 'Shaving ten days off a fifty-day cycle lifts daily revenue speed by 25% — without adding a single deal.',
           cite: 'Cycle length is the only variable under the bar'
@@ -855,33 +834,80 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
       },
       {
         badge: 'Part 02',
-        title: 'Why 34%–50%+ of Reps Ignore Lead Scores (And How Fading Scores Fix It)',
+        kicker: 'Scoring models',
+        title: 'Why 34%–50%+ of Reps Ignore Lead Scores',
+        titleHighlight: '— and how fading scores fix it',
+        lede: 'Roughly 77% of companies using lead scoring report better results. Between 34% and over 50% of their sales reps never open the queue it produces.',
         content: [
-          'Roughly 77% of companies using lead scoring report better results, yet 34% to over 50% of sales reps completely ignore their Marketing Qualified Lead (MQL—leads marked "ready for sales") queues. The reason is simple point-counting: adding points for every email open, blog visit, and PDF download forever.',
-          'Without [clean CRM identity resolution](/articles/cdp-identity-resolution-crm) and point fading, a company email security scanner clicking links in 2 seconds—or a college student who downloaded a guide six months ago—can cross 100 points. When fewer than 10% of those leads turn into real opportunities, reps stop trusting the list. Instead, modern teams use a [two-part Fit + Activity score](https://www.hubspot.com/products/marketing/lead-scoring) where old activity points fade away over time.'
+          'Both things are true at once, and the reason is arithmetic rather than attitude. Most scoring models count points: a few for an email open, a few more for a blog visit, a few more for a PDF download — and those points are never taken away. A score built that way can only go up.',
+          'Without [clean CRM identity resolution](/articles/cdp-identity-resolution-crm) and point fading, the queue fills with records that cleared the threshold for reasons nobody would defend out loud. When fewer than 10% of flagged leads turn into real opportunities, reps stop trusting the list — which is the rational response to a list that is mostly wrong.',
+          'The fix is to split the score in two. A **fit** score asks whether this is the kind of company you sell to, and it does not change week to week. An **activity** score asks whether anything happened recently — and it [decays](https://www.hubspot.com/products/marketing/lead-scoring), halving roughly every fourteen days, so a lead has to keep doing something to stay in the queue.'
         ],
-        table: {
-          headers: ['Scoring Method', 'How It Grades Leads', 'False Alarm Risk', 'Do Reps Trust It?'],
-          rows: [
-            [
-              'Simple Point-Counting',
-              'Adds up every historical click, email open, and PDF download forever.',
-              'Very High (Security bots & 6-month-old leads look "hot").',
-              'Low — 34%–50%+ of reps ignore the queue.'
+        sidenotes: [
+          {
+            kicker: 'Specimens · both scored "hot"',
+            specimens: [
+              {
+                title: 'Email security scanner',
+                detail: 'Clicked every link in the sequence in 2 seconds. Not a person.'
+              },
+              {
+                title: 'Postgraduate student',
+                detail: 'Downloaded one guide 6 months ago. Never a buyer.'
+              }
             ],
-            [
-              'Fit + Activity (No Fading)',
-              'Checks if the company matches your buyers separately from clicks.',
-              'Medium (Blocks students, but old good-fit leads linger).',
-              'Moderate — right companies, wrong timing.'
-            ],
-            [
-              'Fit × Fading Intent',
-              'Halves old activity points every 14 days and requires a Grade A or B company fit.',
-              'Low — inactive leads fade out automatically; bots filtered.',
-              'High — 20%+ of leads convert into real deals.'
+            specimenFooter: 'BOTH CROSS 100 POINTS UNDER SIMPLE COUNTING.'
+          },
+          {
+            kicker: 'Half-life · 14 days',
+            text: 'What 75 activity points are worth after a stretch of silence:',
+            metrics: [
+              { label: 'Day 0', value: '75.0 pts' },
+              { label: 'Day 14', value: '37.5 pts' },
+              { label: 'Day 28', value: '18.8 pts' },
+              { label: 'Day 42', value: '9.4 pts' },
+              { label: 'Day 56', value: '4.7 pts' }
             ]
-          ]
+          }
+        ],
+        methodBands: [
+          {
+            name: 'Simple Point-Counting',
+            tag: 'CUMULATIVE · NO EXPIRY',
+            desc: 'Adds up every historical click, email open, and PDF download forever. Security bots and six-month-old downloads look identical to live intent.',
+            verdictValue: '34%–50%+',
+            verdictSub: 'of reps ignore the queue entirely.',
+            badge: 'VERY HIGH FALSE ALARM'
+          },
+          {
+            name: 'Fit + Activity',
+            tag: 'SPLIT SCORE · NO FADING',
+            desc: 'Checks whether the company matches your buyers separately from clicks. Filters students and consumers, but a good-fit lead never falls out of the list.',
+            verdictValue: 'Moderate',
+            verdictSub: 'right companies, indefinitely wrong timing.',
+            badge: 'MEDIUM FALSE ALARM'
+          },
+          {
+            name: 'Fit × Fading Intent',
+            tag: 'SPLIT SCORE · 14-DAY HALF-LIFE',
+            desc: 'Halves activity points every 14 days and requires a Grade A or B company fit. Inactive leads fall out on their own; bots never accumulate.',
+            verdictValue: '20%+',
+            verdictSub: 'of flagged leads convert into real deals.',
+            badge: 'LOW FALSE ALARM',
+            isBest: true
+          }
+        ],
+        pullQuote: {
+          quote: 'A score that can only go up is a score that can only be wrong for longer.',
+          cite: 'Decay is what makes a queue trustworthy'
+        },
+        closingContent: [
+          'The practical test is whether a lead can ever leave the list without a human removing it. If the answer is no, reps will eventually work the list from the bottom up, or not at all — and the 77% of companies reporting better results are reporting on a model their own team has quietly stopped using.'
+        ],
+        callout: {
+          type: 'note',
+          title: 'Fit and activity should never be summed into one number',
+          text: 'Collapsing them hides which half fired. A Grade A company with no recent activity and a Grade D company clicking constantly can land on the same total — and they need opposite responses.'
         }
       },
       {
@@ -988,47 +1014,54 @@ export const ARTICLE_CONTENTS: Record<string, DetailedArticleContent> = {
     sections: [
       {
         badge: 'Part 01',
+        kicker: 'Queue architecture',
         title: 'Why First-Come, First-Served Support Breaks Enterprise SLAs',
+        lede: 'Picture a support inbox at 9:00 AM on Monday: 40 password resets sit ahead of ticket #41 — a $72,000/year customer whose live checkout page is down.',
         content: [
-          'Picture a support inbox at 9:00 AM on a Monday: 40 people are asking how to reset a password or download an invoice, and ticket #41 is a $72,000/year customer whose live checkout page is down. If your helpdesk works strictly first-come, first-served, that emergency sits behind 40 simple questions.',
-          'In a modern [enterprise CRM](/articles/how-enterprise-crm-works), a Service CRM fixes this by connecting every incoming ticket directly to the customer’s account record and **Service Level Agreement (SLA)**—your promised response deadline. Across industry benchmarks, top-tier teams hit 91%–95% of SLAs, the global average sits near 86%, and every hour delayed past a deadline drops Customer Satisfaction (CSAT) by roughly 12 percentage points.'
+          'In a modern [enterprise CRM](/articles/how-enterprise-crm-works), a Service CRM connects every incoming ticket directly to the customer’s account record and **Service Level Agreement (SLA)**—your promised response deadline.',
+          'Across industry benchmarks, top-tier teams hit 91%–95% of SLAs, the global average sits near 86%, and every hour delayed past a deadline drops Customer Satisfaction (CSAT) by roughly 12 percentage points.'
         ],
-        table: {
-          headers: ['Priority Level', 'What Kind of Issue', 'Typical First-Reply Promise', 'Clock Behavior'],
-          rows: [
-            [
-              'P1 — Critical',
-              'Live site outage, payment failure, or security lock.',
-              '15 to 30 minutes',
-              'Runs 24/7 calendar hours for enterprise plans.'
-            ],
-            [
-              'P2 — High',
-              'Major feature broken for a whole team (workaround exists).',
-              '1 to 2 hours',
-              'Business hours or 24/7 depending on contract.'
-            ],
-            [
-              'P3 — Normal',
-              'Single-user bug, billing question, or setup help.',
-              '4 to 8 business hours',
-              'Pauses overnight and on weekends.'
-            ],
-            [
-              'P4 — Low',
-              'Feature request or general how-to question.',
-              '24 hours (next business day)',
-              'Pauses outside local support hours.'
-            ]
-          ]
-        }
+        methodBands: [
+          {
+            name: 'P1 — Critical',
+            tag: '24/7 CALENDAR CLOCK · ENTERPRISE',
+            desc: 'Live site outage, payment failure, or security lock affecting active revenue or production users.',
+            verdictValue: '15–30 min',
+            verdictSub: 'promised first response; escalates at 80% elapsed.',
+            badge: 'HIGHEST PRIORITY',
+            isBest: true
+          },
+          {
+            name: 'P2 — High',
+            tag: 'BUSINESS OR 24/7 CONTRACT',
+            desc: 'Major feature broken for an entire customer team when a temporary manual workaround still exists.',
+            verdictValue: '1–2 hrs',
+            verdictSub: 'routed to domain specialist on first hop.',
+            badge: 'URGENT QUEUE'
+          },
+          {
+            name: 'P3 — Normal',
+            tag: 'PAUSES OVERNIGHT & WEEKENDS',
+            desc: 'Single-user bug, billing question, or configuration help during standard support hours.',
+            verdictValue: '4–8 hrs',
+            verdictSub: 'handled by AI agent or business-hour tier.',
+            badge: 'STANDARD SLA'
+          },
+          {
+            name: 'P4 — Low',
+            tag: 'LOCAL BUSINESS HOURS ONLY',
+            desc: 'Feature requests, product feedback, or general how-to documentation questions.',
+            verdictValue: '24 hrs',
+            verdictSub: 'next business day response window.',
+            badge: 'DEFLECTION ELIGIBLE'
+          }
+        ]
       },
       {
         badge: 'Part 02',
         kicker: 'Real-time prioritization',
-        spineLabel: 'Priority & SLA',
         title: 'How Dynamic Priority & Skills-Based Routing',
-        titleHighlight: 'Pick the Right Agent',
+        titleHighlight: '— pick the right agent',
         lede: 'Platforms like Salesforce Service Cloud and Zendesk replace manual triage with two instant checks: how urgent is this ticket right now, and which online specialist can actually solve it?',
         content: [
           'Before a human ever opens the queue, [Salesforce Service Cloud](https://www.salesforce.com/service/cloud/) and [Zendesk](https://www.zendesk.com/service/ticketing-system/) rely on [unified customer profiles](/articles/cdp-identity-resolution-crm) to tag incoming cases with contract tier, language, and product area.',

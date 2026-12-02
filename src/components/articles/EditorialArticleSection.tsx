@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArticleSection } from '../../data/article-contents';
 import { CrmArchitectureTopology } from './CrmArchitectureTopology';
@@ -93,55 +93,15 @@ export function renderRichText(text: string, linkClassName?: string): React.Reac
 export interface EditorialArticleSectionProps {
   section: ArticleSection;
   index: number;
-  totalSections: number;
+  totalSections?: number;
 }
 
 export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = ({
   section,
-  index,
-  totalSections
+  index
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [threadPct, setThreadPct] = useState(0);
-
   const ordLabel = String(index + 1).padStart(2, '0');
-  const shortSpine = useMemo(() => {
-    if (section.spineLabel) return section.spineLabel;
-    const words = section.title.replace(/[:()]/g, '').split(/\s+/).filter(Boolean);
-    return words.slice(0, 3).join(' ');
-  }, [section.spineLabel, section.title]);
-
-  const readMins = useMemo(() => {
-    const allText = [
-      section.lede ?? '',
-      ...section.content,
-      ...(section.closingContent ?? []),
-      ...(section.subsections?.flatMap((s) => s.content) ?? []),
-      section.callout?.text ?? ''
-    ].join(' ');
-    const words = allText.trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 180));
-  }, [section]);
-
-  // Scoped vertical spine thread progress for this section
-  useEffect(() => {
-    const updateProgress = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const span = Math.max(rect.height, 1);
-      const raw = (-rect.top + window.innerHeight * 0.35) / span;
-      setThreadPct(Math.max(0, Math.min(100, Math.round(raw * 100))));
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-    };
-  }, []);
 
   // Gentle intersection reveal scoped to `.rv` children
   useEffect(() => {
@@ -168,7 +128,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
     );
 
     targets.forEach((el, idx) => {
-      el.style.transitionDelay = `${(idx % 3) * 65}ms`;
+      el.style.transitionDelay = `${(idx % 3) * 60}ms`;
       observer.observe(el);
     });
 
@@ -180,17 +140,6 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
     section.closingSidenotes && section.closingSidenotes.length > 0
   );
 
-  // SVG scale coordinates across track [20..880] (width 860)
-  const scaleCoords = useMemo(() => {
-    if (!section.benchmarkScale) return null;
-    const s = section.benchmarkScale;
-    const xStart = 20 + s.bandStartRatio * 860;
-    const xEnd = 20 + s.bandEndRatio * 860;
-    const xMark = 20 + s.markerRatio * 860;
-    const xBandMid = (xStart + xEnd) / 2;
-    return { xStart, xEnd, xMark, xBandMid };
-  }, [section.benchmarkScale]);
-
   return (
     <article
       ref={sectionRef}
@@ -198,25 +147,8 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
       className={styles.docShell}
     >
       <div className={styles.docGrid}>
-        {/* Left Sticky Reading Spine */}
-        <aside className={styles.spine} aria-label={`Section ${ordLabel} progress`}>
-          <div className={styles.spineIn}>
-            <div className={styles.sK}>Section</div>
-            <div className={styles.sNum}>{ordLabel}</div>
-            <div className={styles.sTitle}>{shortSpine}</div>
-            <div className={styles.sThread} aria-hidden="true">
-              <i className={styles.sThreadFill} style={{ height: `${threadPct}%` }} />
-            </div>
-            <div className={styles.sRead}>
-              {readMins} MIN READ
-              <br />
-              PART {index + 1} OF {totalSections}
-            </div>
-          </div>
-        </aside>
-
-        {/* Opening Reading Column */}
-        <div className={hasTopSidenotes ? styles.col : styles.colWide}>
+        {/* Full-Span Header Row (Flush Left) */}
+        <header className={styles.headerBand}>
           {(section.kicker || section.badge) && (
             <div className={`${styles.kicker} ${styles.rv}`}>
               {section.kicker || section.badge}
@@ -232,7 +164,11 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
               </>
             )}
           </h2>
+          <div className={styles.headerRule} />
+        </header>
 
+        {/* Opening Reading Column (Full Width Unless Accompanied by Margin Sidenotes) */}
+        <div className={hasTopSidenotes ? styles.col : styles.colFull}>
           {section.lede && (
             <p className={`${styles.lede} ${styles.rv}`}>
               {renderRichText(section.lede, styles.proseLink)}
@@ -246,16 +182,27 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           ))}
         </div>
 
-        {/* Right Margin Sidenotes */}
+        {/* Optional Right Margin Sidenotes */}
         {hasTopSidenotes && (
           <div className={styles.side}>
             {section.sidenotes!.map((sn, snIdx) => (
-              <div
-                key={snIdx}
-                className={`${styles.sn} ${snIdx === 0 ? styles.snTop : ''} ${styles.rv}`}
-              >
+              <div key={snIdx} className={`${styles.sn} ${styles.rv}`}>
                 <div className={styles.snK}>{sn.kicker}</div>
                 {sn.title && <div className={styles.snT}>{sn.title}</div>}
+                {sn.text && (
+                  <p className={styles.snP}>{renderRichText(sn.text, styles.proseLink)}</p>
+                )}
+                {sn.specimens && sn.specimens.length > 0 && (
+                  <div>
+                    {sn.specimens.map((sp, spIdx) => (
+                      <div key={spIdx} className={styles.spec}>
+                        <b>{sp.title}</b>
+                        <span>{sp.detail}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {sn.specimenFooter && <div className={styles.snX}>{sn.specimenFooter}</div>}
                 {sn.metrics && sn.metrics.length > 0 && (
                   <div className={styles.snList}>
                     {sn.metrics.map((m, mIdx) => (
@@ -266,16 +213,13 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
                     ))}
                   </div>
                 )}
-                {sn.text && (
-                  <p className={styles.snP}>{renderRichText(sn.text, styles.proseLink)}</p>
-                )}
                 {sn.source && <div className={styles.snSrc}>{sn.source}</div>}
               </div>
             ))}
           </div>
         )}
 
-        {/* Structured Display Equation (Fraction or Linear) */}
+        {/* Full-Span Structured Display Equation (Typographic, No Graphs) */}
         {section.equationDisplay ? (
           <div className={`${styles.eqw} ${styles.rv}`}>
             <div className={styles.eqK}>{section.equationDisplay.kicker}</div>
@@ -338,76 +282,32 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           )
         )}
 
-        {/* Static Benchmark SVG Scale */}
-        {section.benchmarkScale && scaleCoords && (
-          <div className={`${styles.scale} ${styles.rv}`}>
-            <svg
-              className={styles.scaleSvg}
-              viewBox="0 0 900 96"
-              aria-label={section.benchmarkScale.ariaLabel}
-            >
-              <line className={styles.scTrack} x1="20" y1="44" x2="880" y2="44" />
-              <line
-                className={styles.scBand}
-                x1={scaleCoords.xStart}
-                y1="44"
-                x2={scaleCoords.xEnd}
-                y2="44"
-              />
-              <line
-                className={styles.scTick}
-                x1={scaleCoords.xStart}
-                y1="34"
-                x2={scaleCoords.xStart}
-                y2="54"
-              />
-              <line
-                className={styles.scTick}
-                x1={scaleCoords.xEnd}
-                y1="34"
-                x2={scaleCoords.xEnd}
-                y2="54"
-              />
-              <line
-                className={styles.scMark}
-                x1={scaleCoords.xMark}
-                y1="26"
-                x2={scaleCoords.xMark}
-                y2="62"
-              />
-              <circle cx={scaleCoords.xMark} cy="44" r="4.5" fill="#ffffff" />
-              <text className={styles.scT} x="20" y="78">
-                {section.benchmarkScale.trackMinLabel}
-              </text>
-              <text className={styles.scT} x={scaleCoords.xStart} y="78" textAnchor="middle">
-                {section.benchmarkScale.bandStartLabel}
-              </text>
-              <text className={styles.scT} x={scaleCoords.xEnd} y="78" textAnchor="middle">
-                {section.benchmarkScale.bandEndLabel}
-              </text>
-              <text
-                className={`${styles.scT} ${styles.scTHi}`}
-                x={scaleCoords.xMark}
-                y="18"
-                textAnchor="middle"
+        {/* Full-Span Text-Only Method Comparison Bands (Zero Sparklines) */}
+        {section.methodBands && section.methodBands.length > 0 && (
+          <div className={`${styles.meth} ${styles.rv}`}>
+            {section.methodBands.map((band, bIdx) => (
+              <div
+                key={bIdx}
+                className={`${styles.mb} ${band.isBest ? styles.mbBest : ''}`}
               >
-                {section.benchmarkScale.markerTopLabel}
-              </text>
-              <text
-                className={styles.scT}
-                x={scaleCoords.xBandMid}
-                y="78"
-                textAnchor="middle"
-                opacity="0.6"
-              >
-                {section.benchmarkScale.bandLabel}
-              </text>
-            </svg>
-            <p className={styles.scCap}>{section.benchmarkScale.caption}</p>
+                <div className={styles.mbName}>
+                  {band.name}
+                  <span className={styles.mbTag}>{band.tag}</span>
+                </div>
+                <div className={styles.mbDesc}>
+                  {renderRichText(band.desc, styles.proseLink)}
+                </div>
+                <div className={styles.mbVerdict}>
+                  <b>{band.verdictValue}</b>
+                  <span>{band.verdictSub}</span>
+                  <em className={styles.mbBadge}>{band.badge}</em>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Editorial Pull Quote */}
+        {/* Full-Span Editorial Pull Quote */}
         {section.pullQuote && (
           <blockquote className={`${styles.pq} ${styles.rv}`}>
             <p className={styles.pqP}>{section.pullQuote.quote}</p>
@@ -419,7 +319,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
 
         {/* Closing Editorial Paragraphs */}
         {section.closingContent && section.closingContent.length > 0 && (
-          <div className={hasClosingSidenotes ? styles.col : styles.colWide}>
+          <div className={hasClosingSidenotes ? styles.col : styles.colFull}>
             {section.closingContent.map((p, pIdx) => (
               <p key={pIdx} className={`${styles.proseP} ${styles.rv}`}>
                 {renderRichText(p, styles.proseLink)}
@@ -435,7 +335,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
               <div
                 key={snIdx}
                 className={`${styles.sn} ${styles.rv}`}
-                style={{ marginTop: snIdx === 0 ? '24px' : undefined }}
+                style={{ marginTop: snIdx === 0 ? '20px' : undefined }}
               >
                 <div className={styles.snK}>{sn.kicker}</div>
                 {sn.title && <div className={styles.snT}>{sn.title}</div>}
@@ -447,7 +347,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           </div>
         )}
 
-        {/* Hairline Subsections Split Grid */}
+        {/* Full-Span Hairline Subsections Split Grid */}
         {section.subsections && section.subsections.length > 0 && (
           <div className={`${styles.subGrid} ${styles.rv}`}>
             {section.subsections.map((sub, subIdx) => (
@@ -466,7 +366,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           </div>
         )}
 
-        {/* Architecture Topology / ASCII Diagram */}
+        {/* Full-Span Architecture Topology / ASCII Diagram */}
         {section.diagramAscii && (
           <div className={`${styles.wideBlock} ${styles.rv}`}>
             {section.diagramTitle?.includes('Reference Topology') ? (
@@ -482,7 +382,7 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           </div>
         )}
 
-        {/* Code Block */}
+        {/* Full-Span Code Block */}
         {section.codeBlock && (
           <div className={`${styles.wideBlock} ${styles.rv}`}>
             <div className={styles.monoLabel}>// {section.codeBlock.title}</div>
@@ -520,12 +420,12 @@ export const EditorialArticleSection: React.FC<EditorialArticleSectionProps> = (
           </div>
         )}
 
-        {/* Closing Left-Hairline Note / Caution */}
+        {/* Full-Span Closing Note / Caution */}
         {section.callout && (
           <div
             className={`${styles.note} ${
-              !hasTopSidenotes && !hasClosingSidenotes ? styles.noteWide : ''
-            } ${section.callout.type === 'warning' ? styles.noteWarn : ''} ${styles.rv}`}
+              section.callout.type === 'warning' ? styles.noteWarn : ''
+            } ${styles.rv}`}
           >
             <div className={styles.noteK}>
               {section.callout.type === 'warning' ? 'Caution' : 'Editorial Note'}
